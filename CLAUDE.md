@@ -91,6 +91,12 @@ Visual check after UI tasks:
   Replace a route's `StubScreen` when its real screen is built. Screen states are not routes.
 - **Generated code** (`*.g.dart`, `*.freezed.dart`, `lib/l10n/gen/`) is gitignored — run
   `flutter gen-l10n` and `build_runner` after pulling.
+- **Auth:** `AuthRepository` (`features/auth/data/`) is the only code that talks to Supabase
+  Auth. Routing reads `AuthStatus` from the stored session (offline-safe); redirect rules live
+  in `core/router/auth_redirect.dart`. Tests use `test/helpers/pump_app.dart` with a fake repo —
+  never a real Supabase client.
+- **Migrations:** `supabase/migrations/<timestamp>_<name>.sql`, RLS on every table, clients get
+  column-level grants only for fields they may edit.
 - **Providers:** use `riverpod_generator` (`@riverpod`), not hand-written providers.
 - **Models:** `freezed` + `json_serializable`. Generated files (`*.g.dart`, `*.freezed.dart`)
   are excluded from analysis.

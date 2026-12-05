@@ -1,0 +1,270 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:bakas/features/auth/data/auth_repository.dart';
+import 'package:bakas/features/auth/domain/auth_failure.dart';
+import 'package:bakas/features/auth/domain/auth_status.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+class _MockSupabaseClient extends Mock implements SupabaseClient {}
+
+class _MockGoTrueClient extends Mock implements GoTrueClient {}
+
+/// Stands in for the awaitable builder returned by `SupabaseClient.rpc`.
+class _FakeRpc<T> extends Fake implements PostgrestFilterBuilder<T> {
+  _FakeRpc(this._result);
+
+  final Future<T> _result;
+
+  @override
+  Future<R> then<R>(
+    FutureOr<R> Function(T value) onValue, {
+    Function? onError,
+  }) => _result.then(onValue, onError: onError);
+}
+
+Session _session({Map<String, dynamic>? metadata}) => Session(
+  accessToken: 'token',
+  tokenType: 'bearer',
+  user: User(
+    id: 'u1',
+    appMetadata: const {},
+    userMetadata: metadata,
+    aud: 'authenticated',
+    createdAt: '2026-12-06T00:00:00Z',
+  ),
+);
+
+void main() {
+  late _MockSupabaseClient client;
+  late _MockGoTrueClient auth;
+  late AuthRepository repository;
+
+  setUpAll(() => registerFallbackValue(OtpType.email));
+
+  setUp(() {
+    client = _MockSupabaseClient();
+    auth = _MockGoTrueClient();
+    when(() => client.auth).thenReturn(auth);
+    repository = AuthRepository(client);
+  });
+
+  group('statusFromSession', () {
+    test('no session is signed out', () {
+      expect(statusFromSession(null), const AuthStatus.signedOut());
+    });
+
+    test('session without a username needs one', () {
+      expect(
+        statusFromSession(_session()),
+        const AuthStatus.needsUsername(userId: 'u1'),
+      );
+      expect(
+        statusFromSession(_session(metadata: {'username': ''})),
+        const AuthStatus.needsUsername(userId: 'u1'),
+      );
+    });
+
+    test('session with a username is signed in', () {
+      expect(
+        statusFromSession(_session(metadata: {'username': 'sainty'})),
+        const AuthStatus.signedIn(userId: 'u1', username: 'sainty'),
+      );
+    });
+  });
+
+  group('AuthRepository', () {
+    test('currentStatus reads the stored session', () {
+      when(() => auth.currentSession).thenReturn(_session());
+
+      expect(
+        repository.currentStatus,
+        const AuthStatus.needsUsername(userId: 'u1'),
+      );
+    });
+
+    test('watchStatus maps auth events and skips repeats', () async {
+      final events = StreamController<AuthState>();
+      when(() => auth.onAuthStateChange).thenAnswer((_) => events.stream);
+
+      final statuses = repository.watchStatus().take(3).toList();
+      events
+        ..add(const AuthState(AuthChangeEvent.initialSession, null))
+        ..add(AuthState(AuthChangeEvent.signedIn, _session()))
+        ..add(AuthState(AuthChangeEvent.tokenRefreshed, _session()))
+        ..add(
+          AuthState(
+            AuthChangeEvent.userUpdated,
+            _session(metadata: {'username': 'sainty'}),
+          ),
+        );
+
+      expect(await statuses, const [
+        AuthStatus.signedOut(),
+        AuthStatus.needsUsername(userId: 'u1'),
+        AuthStatus.signedIn(userId: 'u1', username: 'sainty'),
+      ]);
+      await events.close();
+    });
+
+    test('sendEmailCode sends a code to the trimmed email', () async {
+      when(
+        () => auth.signInWithOtp(email: any(named: 'email')),
+      ).thenAnswer((_) async {});
+
+      await repository.sendEmailCode('  sainty@example.com ');
+
+      verify(() => auth.signInWithOtp(email: 'sainty@example.com')).called(1);
+    });
+
+    test('verifyEmailCode verifies an email OTP', () async {
+      when(
+        () => auth.verifyOTP(
+          type: any(named: 'type'),
+          email: any(named: 'email'),
+          token: any(named: 'token'),
+        ),
+      ).thenAnswer((_) async => AuthResponse());
+
+      await repository.verifyEmailCode(
+        email: 'sainty@example.com',
+        code: ' 123456 ',
+      );
+
+      verify(
+        () => auth.verifyOTP(
+          type: OtpType.email,
+          email: 'sainty@example.com',
+          token: '123456',
+        ),
+      ).called(1);
+    });
+
+    test(
+      'claimUsername calls claim_username and refreshes the session',
+      () async {
+        when(
+          () => client.rpc<void>(any(), params: any(named: 'params')),
+        ).thenAnswer((_) => _FakeRpc<void>(Future.value()));
+        when(
+          () => auth.refreshSession(),
+        ).thenAnswer((_) async => AuthResponse());
+
+        await repository.claimUsername(' Sainty ');
+
+        verifyInOrder([
+          () => client.rpc<void>(
+            'claim_username',
+            params: {'new_username': 'sainty'},
+          ),
+          () => auth.refreshSession(),
+        ]);
+      },
+    );
+
+    test(
+      'claimUsername rejects an invalid name without calling the server',
+      () {
+        expect(
+          () => repository.claimUsername('a b'),
+          throwsA(isA<UsernameInvalid>()),
+        );
+        verifyNever(
+          () => client.rpc<void>(any(), params: any(named: 'params')),
+        );
+      },
+    );
+
+    test('claimUsername reports a taken name', () {
+      when(
+        () => client.rpc<void>(any(), params: any(named: 'params')),
+      ).thenAnswer(
+        (_) => _FakeRpc<void>(
+          Future.error(const PostgrestException(message: 'dup', code: '23505')),
+        ),
+      );
+
+      expect(
+        () => repository.claimUsername('sainty'),
+        throwsA(isA<UsernameTaken>()),
+      );
+    });
+
+    test('network errors become NetworkFailure', () {
+      when(
+        () => auth.signInWithOtp(email: any(named: 'email')),
+      ).thenThrow(const SocketException('offline'));
+
+      expect(
+        () => repository.sendEmailCode('sainty@example.com'),
+        throwsA(isA<NetworkFailure>()),
+      );
+    });
+
+    test('signOut signs out', () async {
+      when(() => auth.signOut()).thenAnswer((_) async {});
+
+      await repository.signOut();
+
+      verify(() => auth.signOut()).called(1);
+    });
+  });
+
+  group('mapAuthException', () {
+    test('maps known Supabase error codes', () {
+      expect(
+        mapAuthException(const AuthException('x', code: 'otp_expired')),
+        isA<InvalidCode>(),
+      );
+      expect(
+        mapAuthException(
+          const AuthException('x', code: 'email_address_invalid'),
+        ),
+        isA<InvalidEmail>(),
+      );
+      expect(
+        mapAuthException(
+          const AuthException('x', code: 'over_email_send_rate_limit'),
+        ),
+        isA<RateLimited>(),
+      );
+      expect(
+        mapAuthException(const AuthException('x', statusCode: '429')),
+        isA<RateLimited>(),
+      );
+      expect(
+        mapAuthException(AuthRetryableFetchException()),
+        isA<NetworkFailure>(),
+      );
+      expect(
+        mapAuthException(const AuthException('x', code: 'something_new')),
+        isA<UnknownAuthFailure>(),
+      );
+    });
+  });
+
+  group('mapPostgrestException', () {
+    test('maps unique and check violations', () {
+      expect(
+        mapPostgrestException(
+          const PostgrestException(message: 'x', code: '23505'),
+        ),
+        isA<UsernameTaken>(),
+      );
+      expect(
+        mapPostgrestException(
+          const PostgrestException(message: 'x', code: '23514'),
+        ),
+        isA<UsernameInvalid>(),
+      );
+      expect(
+        mapPostgrestException(
+          const PostgrestException(message: 'x', code: '42501'),
+        ),
+        isA<UnknownAuthFailure>(),
+      );
+    });
+  });
+}

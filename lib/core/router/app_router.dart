@@ -1,7 +1,12 @@
+import 'dart:async';
+
 import 'package:bakas/core/router/app_route.dart';
+import 'package:bakas/core/router/auth_redirect.dart';
 import 'package:bakas/core/router/stub_screen.dart';
+import 'package:bakas/features/auth/data/auth_repository.dart';
+import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -9,17 +14,33 @@ part 'app_router.g.dart';
 
 /// The app's single [GoRouter].
 ///
-/// Auth redirects arrive with the Supabase auth task. Until then every route
-/// is reachable directly.
+/// Redirects follow the locally stored [AuthStatus] (see [authRedirect]), so
+/// routing never waits on the network.
 @Riverpod(keepAlive: true)
 GoRouter appRouter(Ref ref) {
+  final auth = ref.watch(authRepositoryProvider);
+  final status = ValueNotifier<AuthStatus>(auth.currentStatus);
+  final subscription = auth.watchStatus().listen((next) => status.value = next);
+
   final router = GoRouter(
     initialLocation: '/',
     routes: appRoutes,
+    refreshListenable: status,
+    redirect: (context, state) {
+      final target = authRedirect(
+        status: status.value,
+        route: AppRoute.values.asNameMap()[state.topRoute?.name],
+      );
+      return target == null ? null : state.namedLocation(target.name);
+    },
     // Unknown deep links go home instead of showing an undesigned error page.
     onException: (context, state, router) => router.go('/'),
   );
-  ref.onDispose(router.dispose);
+  ref.onDispose(() {
+    unawaited(subscription.cancel());
+    router.dispose();
+    status.dispose();
+  });
   return router;
 }
 

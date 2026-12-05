@@ -1,10 +1,10 @@
-import 'package:bakas/app.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/pump_app.dart';
 
 void main() {
   BuildContext homeContext(WidgetTester tester) =>
@@ -19,9 +19,7 @@ void main() {
     });
 
     testWidgets('loads English strings for the en locale', (tester) async {
-      await tester.pumpWidget(
-        const ProviderScope(child: BakasApp(locale: Locale('en'))),
-      );
+      await pumpBakasApp(tester, locale: const Locale('en'));
 
       final l10n = homeContext(tester).l10n;
       expect(l10n.localeName, 'en');
@@ -31,9 +29,7 @@ void main() {
     testWidgets('loads Filipino strings and Material localizations for fil', (
       tester,
     ) async {
-      await tester.pumpWidget(
-        const ProviderScope(child: BakasApp(locale: Locale('fil'))),
-      );
+      await pumpBakasApp(tester, locale: const Locale('fil'));
 
       final context = homeContext(tester);
       expect(context.l10n.localeName, 'fil');
@@ -51,7 +47,7 @@ void main() {
       tester.platformDispatcher.localesTestValue = const [Locale('ja')];
       addTearDown(tester.platformDispatcher.clearLocalesTestValue);
 
-      await tester.pumpWidget(const ProviderScope(child: BakasApp()));
+      await pumpBakasApp(tester);
 
       expect(homeContext(tester).l10n.localeName, 'en');
     });

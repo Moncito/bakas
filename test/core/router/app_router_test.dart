@@ -1,12 +1,15 @@
-import 'package:bakas/app.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/router/app_router.dart';
+import 'package:bakas/core/router/auth_redirect.dart';
 import 'package:bakas/core/router/stub_screen.dart';
+import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+
+import '../../helpers/fake_auth_repository.dart';
+import '../../helpers/pump_app.dart';
 
 /// Expected location for every route, with sample path parameters.
 const Map<AppRoute, String> _locations = {
@@ -46,17 +49,23 @@ const Map<String, String> _params = {
 };
 
 void main() {
-  late ProviderContainer container;
   late GoRouter router;
 
-  Future<void> pumpApp(WidgetTester tester) async {
-    container = ProviderContainer();
-    addTearDown(container.dispose);
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    AuthStatus status = signedInStatus,
+    FakeAuthRepository? auth,
+  }) async {
+    final container = await pumpBakasApp(tester, status: status, auth: auth);
     router = container.read(appRouterProvider);
-    await tester.pumpWidget(
-      UncontrolledProviderScope(container: container, child: const BakasApp()),
-    );
   }
+
+  /// The status that is allowed to open [route].
+  AuthStatus statusFor(AppRoute route) => signedOutRoutes.contains(route)
+      ? const AuthStatus.signedOut()
+      : route == AppRoute.username
+      ? needsUsernameStatus
+      : signedInStatus;
 
   Finder stubFor(AppRoute route) => find.byWidgetPredicate(
     (widget) => widget is StubScreen && widget.route == route,
@@ -90,9 +99,8 @@ void main() {
     });
 
     testWidgets('every location opens its screen', (tester) async {
-      await pumpApp(tester);
-
       for (final MapEntry(key: route, value: location) in _locations.entries) {
+        await pumpApp(tester, status: statusFor(route));
         router.go(location);
         await tester.pumpAndSettle();
 
@@ -154,6 +162,36 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(HomeScreen), findsOneWidget);
+    });
+
+    testWidgets('signed-out users land on Welcome', (tester) async {
+      await pumpApp(tester, status: const AuthStatus.signedOut());
+
+      expect(stubFor(AppRoute.welcome), findsOneWidget);
+
+      router.go('/habits/h1');
+      await tester.pumpAndSettle();
+      expect(stubFor(AppRoute.welcome), findsOneWidget);
+    });
+
+    testWidgets('follows sign-in, username claim and sign-out live', (
+      tester,
+    ) async {
+      final auth = FakeAuthRepository();
+      await pumpApp(tester, auth: auth);
+      expect(stubFor(AppRoute.welcome), findsOneWidget);
+
+      auth.emit(needsUsernameStatus);
+      await tester.pumpAndSettle();
+      expect(stubFor(AppRoute.username), findsOneWidget);
+
+      auth.emit(signedInStatus);
+      await tester.pumpAndSettle();
+      expect(find.byType(HomeScreen), findsOneWidget);
+
+      auth.emit(const AuthStatus.signedOut());
+      await tester.pumpAndSettle();
+      expect(stubFor(AppRoute.welcome), findsOneWidget);
     });
   });
 }
