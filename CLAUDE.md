@@ -86,6 +86,11 @@ Visual check after UI tasks:
   first, then a sync queue pushes to Supabase. Conflicts: last-write-wins on `updated_at`;
   check-ins unique per (habit_id, date).
 - **Privacy:** personal notes, voice memos and mood stay in Drift only (on device).
+- **Routing:** every screen is an `AppRoute` (`lib/core/router/app_route.dart`, named after its
+  design artboard). Navigate by name: `context.goNamed(AppRoute.x.name, pathParameters: …)`.
+  Replace a route's `StubScreen` when its real screen is built. Screen states are not routes.
+- **Generated code** (`*.g.dart`, `*.freezed.dart`, `lib/l10n/gen/`) is gitignored — run
+  `flutter gen-l10n` and `build_runner` after pulling.
 - **Providers:** use `riverpod_generator` (`@riverpod`), not hand-written providers.
 - **Models:** `freezed` + `json_serializable`. Generated files (`*.g.dart`, `*.freezed.dart`)
   are excluded from analysis.
