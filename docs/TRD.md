@@ -60,12 +60,24 @@ All schema changes are SQL migrations in `supabase/migrations/`. **TODO (M1):** 
 - Config via `--dart-define-from-file=.env`; `.env.example` is the template; `.env` is gitignored.
 - LLM / third-party keys live only in Edge Functions.
 
+## 4A. Authentication (M1)
+
+- Email one-time code (`signInWithOtp` → `verifyOTP`, type `email`). Google / Apple: later task.
+- `public.users` row created by `on_auth_user_created` trigger; `username` NULL until onboarding.
+- `claim_username(text)` (security definer) sets the username and mirrors it into auth user
+  metadata, so `AuthStatus` (signedOut / needsUsername / signedIn) is derived from the stored
+  session offline.
+- Router redirects: signed out → Welcome; needs username → Username; signed in → never back
+  to Get started screens.
+
 ## 5. Security / RLS
 
 - RLS on every table; users read/write only their rows; friends read public grids.
 - Shared locations rounded to ≈1 km.
 - Account deletion removes Supabase rows, storage objects and local Drift data.
-- **TODO (M1):** port and review Groove RLS policies.
+- `users`: readable by signed-in users; owners may update only `display_name`, `bio`,
+  `avatar_url` (column grants — fixes Groove letting users set their own `is_pro`).
+- **TODO:** port and review Groove RLS for the remaining tables with their tasks.
 
 ## 6. Performance budgets
 
