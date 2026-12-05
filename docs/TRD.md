@@ -1,0 +1,98 @@
+# Bakas — Technical Requirements (TRD)
+
+> Skeleton pre-filled from PROJECT_PLAN.md. Sections marked **TODO** are filled in as the
+> milestones land. **[DECIDE]** = open (PROJECT_PLAN.md §11).
+
+## 1. Stack
+
+| Layer | Choice |
+|---|---|
+| Framework | Flutter stable, Dart 3, Impeller |
+| State | `flutter_riverpod` + `riverpod_generator` |
+| Navigation | `go_router` |
+| Backend | Supabase via `supabase_flutter` (no ORM) |
+| Local DB | `drift` (SQLite) |
+| Models | `freezed` + `json_serializable` |
+| Grid | `CustomPainter` |
+| Effects | GLSL fragment shaders (glow / light / wear-in) |
+| Lints / tests | `very_good_analysis`; `flutter_test`, `mocktail`, `alchemist`, `integration_test`, Maestro |
+
+Bundle ID: `com.blacksaint.bakas` (Android + iOS).
+
+## 2. Architecture
+
+Feature-first: `lib/features/<feature>/{data,domain,presentation}`, shared code in `lib/core/`
+and `lib/shared/`. See CLAUDE.md for the tree.
+
+### 2.1 Data ownership **[DECIDE: confirm]**
+
+| Data | Where | Visible to |
+|---|---|---|
+| Habits, check-in dates, streaks, grid | Drift + Supabase | User; friends if profile public |
+| Photos the user chooses to post | Supabase Storage | Friends / community |
+| Personal notes, voice memos, mood | Drift only | Only the user |
+| Encrypted backup of private data | Later | Only the user |
+
+### 2.2 Offline-first sync
+
+- Writes go to Drift first; a sync queue pushes to Supabase when online.
+- Last-write-wins per row on `updated_at`; check-ins unique per (habit_id, date).
+- UI reads only from Drift; Riverpod streams Drift queries.
+- **TODO (M2):** queue table design, retry/backoff, media upload policy.
+
+## 3. Data model
+
+Start from Groove's `supabase/schema.sql` + `rls.sql`: `users`, `habits`, `check_ins`, `follows`,
+`communities`, `community_members`, `reactions`; edge function `calculate-streaks`.
+
+Additions (draft):
+- `check_ins.updated_at timestamptz`
+- `check_ins.mood smallint` (only if shared)
+- `day_context` (date, rounded lat/lng, weather code, temp, sunrise, sunset)
+- `memory_embeddings` (pgvector) — M6 only
+
+All schema changes are SQL migrations in `supabase/migrations/`. **TODO (M1):** Drift tables.
+
+## 4. Environments & secrets
+
+- Supabase projects: `bakas-dev` (development, Claude Code) and `bakas-prod` (release only).
+  **[DECIDE]** fresh projects vs reuse Groove (recommended: fresh).
+- Config via `--dart-define-from-file=.env`; `.env.example` is the template; `.env` is gitignored.
+- LLM / third-party keys live only in Edge Functions.
+
+## 5. Security / RLS
+
+- RLS on every table; users read/write only their rows; friends read public grids.
+- Shared locations rounded to ≈1 km.
+- Account deletion removes Supabase rows, storage objects and local Drift data.
+- **TODO (M1):** port and review Groove RLS policies.
+
+## 6. Performance budgets
+
+- Target device: ₱8–10k Android, 2–3 GB RAM.
+- Grid scroll at 60 fps on the low-end profile.
+- Motion 150–600 ms (time-dial scrub 1:1 with finger).
+- Shaders disabled on low-end; grid stays static-lit.
+- Photos compressed to ~1600 px, ~70% JPEG/WebP in low-data mode.
+- **TODO:** cold-start and memory budgets.
+
+## 7. Design system
+
+Tokens in `lib/core/theme/` (day + night palettes, "light" grid scale, type scale).
+Fonts: Inter, Instrument Serif **[DECIDE]**, Space Mono — `google_fonts` in dev, bundled before
+release. Full tables: PROJECT_PLAN.md §3.
+
+## 8. AI pipeline (M6)
+
+- Taglish speech-to-text via Supabase Edge Function; on-device later.
+- Ask-your-past: pgvector for shared data; on-device search for private notes **[DECIDE]**.
+
+## 9. Testing & CI
+
+- CI (GitHub Actions): `dart format --set-exit-if-changed .` → `flutter analyze` → `flutter test`.
+- Unit, widget, golden (day/night, text scale), integration, Maestro E2E.
+- Device matrix: 1 budget Android, 1 mid-range Android, 1 iPhone.
+
+## 10. Monitoring
+
+`sentry_flutter` (errors), `posthog_flutter` (funnel) — M4.
