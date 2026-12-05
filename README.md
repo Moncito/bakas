@@ -28,6 +28,7 @@ Bundle ID: `com.blacksaint.bakas` (Android + iOS).
 
 ```bash
 flutter pub get           # also generates localizations (lib/l10n/gen)
+dart run build_runner build --delete-conflicting-outputs   # Riverpod / freezed / Drift code
 cp .env.example .env      # fill in bakas-dev values only — never commit .env
 flutter run --dart-define-from-file=.env
 ```
@@ -62,6 +63,9 @@ flutter test
 - **`feature/m1-l10n`** — Milestone 1, task 1. Localization: `flutter_localizations` + `intl`,
   ARB files for English (`en`) and Filipino (`fil`), `context.l10n` helper, iOS language list,
   CI step to generate localizations, and locale tests.
+- **`feature/m1-router`** — Milestone 1, task 2. go_router with every designed screen as a named
+  route (`AppRoute`), stub screens, a Riverpod-provided router, `MaterialApp.router`, CI code
+  generation, and router tests.
 
 ## Workflow
 
