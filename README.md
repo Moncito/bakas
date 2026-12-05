@@ -84,6 +84,9 @@ The app never connects to the production project during development.
 - **`feature/m1-drift`** — Milestone 1, task 4. Offline-first local database: Drift with
   `habits` and `check_ins` tables, sync columns and tombstones, DAOs with live queries,
   schema snapshots for future migrations, and in-memory database tests.
+- **`feature/m1-theme`** — Milestone 1, task 5. Design system: day/night palettes, amber grid
+  scale, Inter / Instrument Serif / Space Mono bundled, type scale, spacing and radii from
+  Groove, and ambient night mode (22:00–05:00 or system dark).
 
 ## Workflow
 

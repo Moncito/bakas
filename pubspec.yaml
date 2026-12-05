@@ -75,6 +75,27 @@ flutter:
   generate: true
   uses-material-design: true
 
+  # Bundled so text renders offline (ground rule 9). Licences: assets/fonts/*/OFL.txt
+  assets:
+    - assets/fonts/inter/OFL.txt
+    - assets/fonts/instrument_serif/OFL.txt
+    - assets/fonts/space_mono/OFL.txt
+
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/inter/Inter-Variable.ttf
+    - family: InstrumentSerif
+      fonts:
+        - asset: assets/fonts/instrument_serif/InstrumentSerif-Regular.ttf
+        - asset: assets/fonts/instrument_serif/InstrumentSerif-Italic.ttf
+          style: italic
+    - family: SpaceMono
+      fonts:
+        - asset: assets/fonts/space_mono/SpaceMono-Regular.ttf
+        - asset: assets/fonts/space_mono/SpaceMono-Bold.ttf
+          weight: 700
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg
