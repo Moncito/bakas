@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appTitle": "Bakas",
+  "@appTitle": {
+    "description": "App name shown by the OS (task switcher, accessibility). Brand name, not translated."
+  }
+}

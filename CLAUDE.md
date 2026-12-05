@@ -15,8 +15,8 @@ milestones. Read it before starting a task. If chat conflicts with it, ask Saint
 6. Stay faithful to the design system. No hard-coded colors, sizes or fonts in widgets — use
    theme tokens (`lib/core/theme/`).
 7. When unsure about product behavior, ask — don't invent features.
-8. No hard-coded user-facing strings — everything goes through ARB files (`en`, `fil`).
-   (ARB setup lands in M1; until then only `Brand.wordmark` exists.)
+8. No hard-coded user-facing strings — everything goes through ARB files (`en`, `fil`) in
+   `lib/l10n/arb/`, read with `context.l10n.<key>`. Only `Brand.wordmark` lives outside ARB.
 9. Never block the UI on the network. Every screen works offline or shows a friendly offline state.
 10. Stay inside the current milestone's scope. Roadmap items are context, not tasks.
 11. **No ORM** (no Prisma, no Drizzle). Talk to Supabase via `supabase_flutter` + RLS. Schema
@@ -63,6 +63,7 @@ docs/                      # PRD.md, TRD.md, design/
 
 ```bash
 flutter pub get
+flutter gen-l10n                                           # after editing lib/l10n/arb/*.arb
 dart run build_runner build --delete-conflicting-outputs   # riverpod / freezed / drift codegen
 flutter run --dart-define-from-file=.env                   # .env copied from .env.example (dev keys only)
 ```
@@ -88,6 +89,8 @@ Visual check after UI tasks:
 - **Providers:** use `riverpod_generator` (`@riverpod`), not hand-written providers.
 - **Models:** `freezed` + `json_serializable`. Generated files (`*.g.dart`, `*.freezed.dart`)
   are excluded from analysis.
+- **Strings:** add every key to `app_en.arb` (with an `@key` description) and `app_fil.arb`.
+  Generated code in `lib/l10n/gen/` is gitignored; import `package:bakas/l10n/l10n.dart`.
 - **Theme:** colors from `BakasColors` / `ThemeData`, text styles from `Theme.of(context).textTheme`.
 - **Motion:** springs, 150–600 ms, haptic on meaningful actions, respect Reduce Motion.
 - **Low-end first:** must run smoothly on a ₱8–10k Android phone; disable shaders on low-end.
