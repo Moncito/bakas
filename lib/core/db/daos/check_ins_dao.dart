@@ -1,0 +1,115 @@
+import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/db/tables/check_ins.dart';
+import 'package:bakas/core/utils/ids.dart';
+import 'package:bakas/core/utils/local_date.dart';
+import 'package:drift/drift.dart';
+
+part 'check_ins_dao.g.dart';
+
+/// Reads and writes check-ins. One live check-in per habit per day.
+@DriftAccessor(tables: [CheckIns])
+class CheckInsDao extends DatabaseAccessor<AppDatabase>
+    with _$CheckInsDaoMixin {
+  CheckInsDao(super.attachedDatabase);
+
+  /// Live check-ins for [habitId] between [from] and [to] (inclusive),
+  /// oldest first — the data behind a habit's grid.
+  Stream<List<CheckInRow>> watchCheckIns(
+    String habitId, {
+    required LocalDate from,
+    required LocalDate to,
+  }) {
+    final query = select(checkIns)
+      ..where(
+        (c) =>
+            c.habitId.equals(habitId) &
+            c.deletedAt.isNull() &
+            c.checkedDate.isBetweenValues(from.iso, to.iso),
+      )
+      ..orderBy([(c) => OrderingTerm.asc(c.checkedDate)]);
+    return query.watch();
+  }
+
+  /// Every live check-in of the user on [date] — the data behind a Day.
+  Stream<List<CheckInRow>> watchDay(String userId, LocalDate date) {
+    final query = select(checkIns)
+      ..where(
+        (c) =>
+            c.userId.equals(userId) &
+            c.checkedDate.equals(date.iso) &
+            c.deletedAt.isNull(),
+      );
+    return query.watch();
+  }
+
+  /// Checks in [habitId] on [date] and returns the check-in id.
+  ///
+  /// Checking in again on the same day updates that day's check-in (and
+  /// revives it if it was undone) instead of creating a duplicate.
+  Future<String> checkIn({
+    required String habitId,
+    required String userId,
+    required LocalDate date,
+    String? note,
+    String? photoPath,
+    DateTime? now,
+  }) {
+    final timestamp = (now ?? DateTime.now()).toUtc();
+    return transaction(() async {
+      final existing =
+          await (select(checkIns)..where(
+                (c) =>
+                    c.habitId.equals(habitId) & c.checkedDate.equals(date.iso),
+              ))
+              .getSingleOrNull();
+
+      if (existing != null) {
+        await (update(checkIns)..where((c) => c.id.equals(existing.id))).write(
+          CheckInsCompanion(
+            note: Value(note),
+            photoPath: Value(photoPath),
+            deletedAt: const Value(null),
+            updatedAt: Value(timestamp),
+          ),
+        );
+        return existing.id;
+      }
+
+      final id = newId();
+      await into(checkIns).insert(
+        CheckInsCompanion.insert(
+          id: id,
+          habitId: habitId,
+          userId: userId,
+          checkedDate: date.iso,
+          note: Value(note),
+          photoPath: Value(photoPath),
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        ),
+      );
+      return id;
+    });
+  }
+
+  /// Undoes the check-in for [habitId] on [date], if there is one.
+  Future<void> undoCheckIn({
+    required String habitId,
+    required LocalDate date,
+    DateTime? now,
+  }) async {
+    final timestamp = (now ?? DateTime.now()).toUtc();
+    await (update(checkIns)..where(
+          (c) =>
+              c.habitId.equals(habitId) &
+              c.checkedDate.equals(date.iso) &
+              c.deletedAt.isNull(),
+        ))
+        .write(
+          CheckInsCompanion(
+            deletedAt: Value(timestamp),
+            updatedAt: Value(timestamp),
+          ),
+        );
+  }
+}
