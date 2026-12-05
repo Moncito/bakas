@@ -95,6 +95,11 @@ Visual check after UI tasks:
   Auth. Routing reads `AuthStatus` from the stored session (offline-safe); redirect rules live
   in `core/router/auth_redirect.dart`. Tests use `test/helpers/pump_app.dart` with a fake repo —
   never a real Supabase client.
+- **Drift:** tables in `core/db/tables/`, DAOs in `core/db/daos/`. Synced tables use
+  `SyncColumns` (client UUID, UTC `createdAt`/`updatedAt`, `deletedAt` tombstone — never hard
+  delete). Days are `LocalDate` (`yyyy-MM-dd`). Changing a table: bump `schemaVersion`, run
+  `dart run drift_dev make-migrations`, write the step, commit `drift_schemas/`.
+  DAO tests use `test/core/db/test_database.dart` (in-memory).
 - **Migrations:** `supabase/migrations/<timestamp>_<name>.sql`, RLS on every table, clients get
   column-level grants only for fields they may edit.
 - **Providers:** use `riverpod_generator` (`@riverpod`), not hand-written providers.

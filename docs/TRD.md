@@ -51,7 +51,22 @@ Additions (draft):
 - `day_context` (date, rounded lat/lng, weather code, temp, sunrise, sunset)
 - `memory_embeddings` (pgvector) — M6 only
 
-All schema changes are SQL migrations in `supabase/migrations/`. **TODO (M1):** Drift tables.
+All schema changes are SQL migrations in `supabase/migrations/`.
+
+### 3.1 Local database (Drift, schema v1)
+
+| Table | Columns | Notes |
+|---|---|---|
+| `habits` | id, user_id, name (1–60), icon, color, frequency (`daily`/`custom`), custom_days (JSON weekdays 0=Sun), is_active, created_at, updated_at, deleted_at | Mirrors Groove `habits` + sync columns |
+| `check_ins` | id, habit_id → habits, user_id, checked_date (`yyyy-MM-dd`), note, photo_path, created_at, updated_at, deleted_at | Unique (habit_id, checked_date). `note` and `photo_path` never sync (§2.1) |
+
+- Ids are client-generated UUID v4 (rows are created offline).
+- Timestamps are stored as ISO-8601 UTC text, matching Postgres `timestamptz`.
+- Deletes are tombstones (`deleted_at`) so they can sync; re-checking an undone day revives
+  the same row.
+- `drift_schemas/` keeps a JSON snapshot per schema version; CI fails if tables change without
+  one.
+- **TODO (M2):** sync queue, Supabase `updated_at`/`deleted_at` columns on `habits`/`check_ins`.
 
 ## 4. Environments & secrets
 

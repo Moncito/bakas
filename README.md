@@ -81,6 +81,9 @@ The app never connects to the production project during development.
 - **`feature/m1-auth`** — Milestone 1, task 3. Supabase init from `.env`, `users` table
   migration with RLS (ported from Groove, hardened), email one-time-code sign-in, username
   claim, sign-out, auth-aware routing, and tests. No auth screens yet (waiting on designs).
+- **`feature/m1-drift`** — Milestone 1, task 4. Offline-first local database: Drift with
+  `habits` and `check_ins` tables, sync columns and tombstones, DAOs with live queries,
+  schema snapshots for future migrations, and in-memory database tests.
 
 ## Workflow
 
