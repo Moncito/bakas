@@ -27,7 +27,7 @@ Bundle ID: `com.blacksaint.bakas` (Android + iOS).
 ## Getting started
 
 ```bash
-flutter pub get
+flutter pub get           # also generates localizations (lib/l10n/gen)
 cp .env.example .env      # fill in bakas-dev values only — never commit .env
 flutter run --dart-define-from-file=.env
 ```
@@ -59,6 +59,9 @@ flutter test
 - **`feature/m0-setup`** — Milestone 0. Flutter scaffold for Android + iOS, core dependencies,
   feature-first folder structure, `CLAUDE.md`, PRD/TRD skeletons, `.env` handling, GitHub Actions
   CI (format → analyze → test), and a placeholder home screen with a widget test.
+- **`feature/m1-l10n`** — Milestone 1, task 1. Localization: `flutter_localizations` + `intl`,
+  ARB files for English (`en`) and Filipino (`fil`), `context.l10n` helper, iOS language list,
+  CI step to generate localizations, and locale tests.
 
 ## Workflow
 
