@@ -106,8 +106,13 @@ All schema changes are SQL migrations in `supabase/migrations/`.
 ## 7. Design system
 
 Tokens in `lib/core/theme/` (day + night palettes, "light" grid scale, type scale).
-Fonts: Inter, Instrument Serif **[DECIDE]**, Space Mono — `google_fonts` in dev, bundled before
-release. Full tables: PROJECT_PLAN.md §3.
+Decided (Dec 2026): Inter (UI), **Instrument Serif** (memories / day titles), Space Mono
+(dates, numbers), all **bundled** in `assets/fonts/` (OFL) — no runtime font downloads.
+Grid: **amber "light" scale**. Night theme: 22:00–05:00 or system dark, re-checked at each
+boundary and on app resume. Full tables: PROJECT_PLAN.md §3.
+
+Placeholders pending the Tokens board: night `accentSoft` (#3A1F17), night shadow, night empty
+grid square (= night `surfaceRaised`).
 
 ## 8. AI pipeline (M6)
 

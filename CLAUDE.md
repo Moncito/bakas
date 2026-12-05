@@ -107,7 +107,11 @@ Visual check after UI tasks:
   are excluded from analysis.
 - **Strings:** add every key to `app_en.arb` (with an `@key` description) and `app_fil.arb`.
   Generated code in `lib/l10n/gen/` is gitignored; import `package:bakas/l10n/l10n.dart`.
-- **Theme:** colors from `BakasColors` / `ThemeData`, text styles from `Theme.of(context).textTheme`.
+- **Theme:** colors via `context.palette.<role>` (day/night aware; grid: `gridLevel(0–4)`),
+  text via `Theme.of(context).textTheme` (Inter scale), `.serif` for memory titles, `.mono`
+  for dates/numbers, `context.bakasText.wordmark`. `Spacing`, `Radii`, `GridMetrics` from
+  `tokens.dart`. Night theme: 22:00–05:00 or system dark (`ambient_mode.dart`). Fonts are
+  bundled in `assets/fonts/` (no runtime downloads).
 - **Motion:** springs, 150–600 ms, haptic on meaningful actions, respect Reduce Motion.
 - **Low-end first:** must run smoothly on a ₱8–10k Android phone; disable shaders on low-end.
 - **Env:** `--dart-define-from-file=.env`; read with `String.fromEnvironment`. Never commit `.env`.
