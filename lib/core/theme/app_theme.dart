@@ -1,18 +1,61 @@
+import 'package:bakas/core/theme/palette.dart';
 import 'package:bakas/core/theme/tokens.dart';
+import 'package:bakas/core/theme/typography.dart';
 import 'package:flutter/material.dart';
 
-/// Builds the app's [ThemeData]. Night mode is added in M1.
+/// Day and night [ThemeData] built from the Bakas tokens.
 abstract final class AppTheme {
-  static ThemeData get day {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: BakasColors.accent,
-      primary: BakasColors.accent,
-      surface: BakasColors.background,
-      onSurface: BakasColors.ink,
+  static final ThemeData day = _build(BakasPalette.day, Brightness.light);
+  static final ThemeData night = _build(BakasPalette.night, Brightness.dark);
+
+  static ThemeData _build(BakasPalette p, Brightness brightness) {
+    final colorScheme = ColorScheme(
+      brightness: brightness,
+      primary: p.accent,
+      onPrimary: DayColors.surfaceRaised,
+      primaryContainer: p.accentSoft,
+      onPrimaryContainer: p.ink,
+      secondary: p.inkSecondary,
+      onSecondary: p.background,
+      error: p.accent,
+      onError: DayColors.surfaceRaised,
+      surface: p.background,
+      onSurface: p.ink,
+      onSurfaceVariant: p.inkSecondary,
+      surfaceContainerLowest: p.background,
+      surfaceContainerLow: p.surface,
+      surfaceContainer: p.surface,
+      surfaceContainerHigh: p.surfaceRaised,
+      surfaceContainerHighest: p.surfaceRaised,
+      outline: p.border,
+      outlineVariant: p.border,
+      shadow: p.shadow,
     );
+    final textTheme = bakasTextTheme(p.ink);
+
     return ThemeData(
+      brightness: brightness,
       colorScheme: colorScheme,
-      scaffoldBackgroundColor: BakasColors.background,
+      scaffoldBackgroundColor: p.background,
+      canvasColor: p.background,
+      dividerColor: p.border,
+      fontFamily: FontFamilies.inter,
+      textTheme: textTheme,
+      appBarTheme: AppBarTheme(
+        backgroundColor: p.background,
+        foregroundColor: p.ink,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        titleTextStyle: textTheme.titleMedium,
+      ),
+      extensions: [p, BakasTextStyles.forInk(p.ink)],
     );
   }
+}
+
+/// Short access to the Bakas theme extensions.
+extension BakasThemeX on BuildContext {
+  BakasPalette get palette => Theme.of(this).extension<BakasPalette>()!;
+
+  BakasTextStyles get bakasText => Theme.of(this).extension<BakasTextStyles>()!;
 }

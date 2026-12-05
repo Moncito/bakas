@@ -1,0 +1,149 @@
+import 'package:bakas/core/theme/tokens.dart';
+import 'package:flutter/material.dart';
+
+/// Builds an Inter style. Inter ships as one variable font, so the weight is
+/// set both as [FontWeight] and as the `wght` axis.
+TextStyle _inter({
+  required double size,
+  required double lineHeight,
+  required FontWeight weight,
+  double letterSpacing = 0,
+}) {
+  return TextStyle(
+    fontFamily: FontFamilies.inter,
+    fontSize: size,
+    height: lineHeight / size,
+    letterSpacing: letterSpacing,
+    fontWeight: weight,
+    fontVariations: [FontVariation.weight(weight.value.toDouble())],
+  );
+}
+
+/// Bakas type scale (PROJECT_PLAN.md §3.4, Groove `typography`) mapped onto
+/// Material's [TextTheme] so Material widgets pick it up too.
+///
+/// | Bakas | Material | size / line | spacing |
+/// |---|---|---|---|
+/// | display | displayLarge | 72 / 76 | -1.5 |
+/// | displaySm | displayMedium | 48 / 52 | -1.5 |
+/// | h1 | headlineLarge | 48 / 52 | -1 |
+/// | h1Sm | headlineMedium | 36 / 40 | -1 |
+/// | h2 | headlineSmall | 28 / 32 | -0.5 |
+/// | h2Sm | titleLarge | 24 / 28 | -0.5 |
+/// | bodyLg | bodyLarge | 16 / 24 | 0 |
+/// | body | bodyMedium | 15 / 22 | 0 |
+/// | label | labelLarge | 13 / 18 | 0.5 |
+/// | labelSm | labelMedium | 12 / 16 | 0.5 |
+/// | caption | labelSmall | 11 / 15 | 0.2 |
+TextTheme bakasTextTheme(Color ink) {
+  final theme = TextTheme(
+    displayLarge: _inter(
+      size: 72,
+      lineHeight: 76,
+      letterSpacing: -1.5,
+      weight: FontWeight.w700,
+    ),
+    displayMedium: _inter(
+      size: 48,
+      lineHeight: 52,
+      letterSpacing: -1.5,
+      weight: FontWeight.w700,
+    ),
+    headlineLarge: _inter(
+      size: 48,
+      lineHeight: 52,
+      letterSpacing: -1,
+      weight: FontWeight.w700,
+    ),
+    headlineMedium: _inter(
+      size: 36,
+      lineHeight: 40,
+      letterSpacing: -1,
+      weight: FontWeight.w700,
+    ),
+    headlineSmall: _inter(
+      size: 28,
+      lineHeight: 32,
+      letterSpacing: -0.5,
+      weight: FontWeight.w600,
+    ),
+    titleLarge: _inter(
+      size: 24,
+      lineHeight: 28,
+      letterSpacing: -0.5,
+      weight: FontWeight.w600,
+    ),
+    titleMedium: _inter(size: 16, lineHeight: 24, weight: FontWeight.w600),
+    titleSmall: _inter(size: 15, lineHeight: 22, weight: FontWeight.w600),
+    bodyLarge: _inter(size: 16, lineHeight: 24, weight: FontWeight.w400),
+    bodyMedium: _inter(size: 15, lineHeight: 22, weight: FontWeight.w400),
+    bodySmall: _inter(size: 13, lineHeight: 18, weight: FontWeight.w400),
+    labelLarge: _inter(
+      size: 13,
+      lineHeight: 18,
+      letterSpacing: 0.5,
+      weight: FontWeight.w500,
+    ),
+    labelMedium: _inter(
+      size: 12,
+      lineHeight: 16,
+      letterSpacing: 0.5,
+      weight: FontWeight.w500,
+    ),
+    labelSmall: _inter(
+      size: 11,
+      lineHeight: 15,
+      letterSpacing: 0.2,
+      weight: FontWeight.w400,
+    ),
+  );
+  return theme.apply(bodyColor: ink, displayColor: ink);
+}
+
+/// Text styles outside Material's [TextTheme]. Read with `context.bakasText`.
+@immutable
+class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
+  const BakasTextStyles({required this.wordmark});
+
+  factory BakasTextStyles.forInk(Color ink) => BakasTextStyles(
+    wordmark: _inter(
+      size: 28,
+      lineHeight: 32,
+      letterSpacing: -1.5,
+      weight: FontWeight.w900,
+    ).copyWith(color: ink),
+  );
+
+  /// The "bakas" wordmark (Groove `typography.wordmark`).
+  final TextStyle wordmark;
+
+  @override
+  BakasTextStyles copyWith({TextStyle? wordmark}) =>
+      BakasTextStyles(wordmark: wordmark ?? this.wordmark);
+
+  @override
+  BakasTextStyles lerp(BakasTextStyles? other, double t) {
+    if (other == null) return this;
+    return BakasTextStyles(
+      wordmark: TextStyle.lerp(wordmark, other.wordmark, t)!,
+    );
+  }
+}
+
+/// Switches any scale style to the memory or timestamp font while keeping its
+/// size, line height and color: `textTheme.headlineLarge!.serif`.
+extension BakasFontRoles on TextStyle {
+  /// Instrument Serif — memory headings and day titles. Single weight.
+  TextStyle get serif => copyWith(
+    fontFamily: FontFamilies.serif,
+    fontWeight: FontWeight.w400,
+    fontVariations: const [],
+  );
+
+  /// Space Mono — dates, times and streak numbers.
+  TextStyle get mono => copyWith(
+    fontFamily: FontFamilies.mono,
+    fontVariations: const [],
+    letterSpacing: 0,
+  );
+}
