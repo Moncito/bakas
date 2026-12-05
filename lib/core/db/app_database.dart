@@ -1,0 +1,38 @@
+import 'package:bakas/core/db/daos/check_ins_dao.dart';
+import 'package:bakas/core/db/daos/habits_dao.dart';
+import 'package:bakas/core/db/tables/check_ins.dart';
+import 'package:bakas/core/db/tables/habits.dart';
+import 'package:drift/drift.dart';
+import 'package:drift_flutter/drift_flutter.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+
+part 'app_database.g.dart';
+
+/// The on-device database. The UI always reads from here (offline-first);
+/// Supabase sync pushes and pulls in the background (PROJECT_PLAN.md §5.2).
+@DriftDatabase(tables: [Habits, CheckIns], daos: [HabitsDao, CheckInsDao])
+class AppDatabase extends _$AppDatabase {
+  AppDatabase(super.e);
+
+  /// Opens `bakas.sqlite` in the app's documents directory.
+  factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'bakas'));
+
+  /// Bump when a table changes, then run
+  /// `dart run drift_dev make-migrations` and write the migration step.
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    beforeOpen: (details) async {
+      await customStatement('PRAGMA foreign_keys = ON');
+    },
+  );
+}
+
+@Riverpod(keepAlive: true)
+AppDatabase appDatabase(Ref ref) {
+  final db = AppDatabase.open();
+  ref.onDispose(db.close);
+  return db;
+}
