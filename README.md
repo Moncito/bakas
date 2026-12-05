@@ -1,1 +1,76 @@
 # bakas
+
+**Bakas** (Filipino: *trace, footprint*) is a habit tracker where every day you show up becomes a
+memory you can step back into.
+
+- Build habits on a **contribution grid**; every square is a day you can open.
+- Check-ins carry a photo, a note, a place, a mood (and later a Taglish voice note).
+- A **time-dial** gesture scrubs through weeks, months and years.
+- **Offline-first** and built to run smoothly on budget Android phones — Philippines first.
+
+> Privacy promise: *your memories stay on your phone unless you choose to share them.*
+
+## Status
+
+**Milestone 0 — Setup: done.** The app boots to a placeholder screen. Next up is Milestone 1
+(foundation: theme, localization, router, Supabase auth, Drift database, shared widgets).
+See [`PROJECT_PLAN.md`](PROJECT_PLAN.md) §7 for all milestones.
+
+## Stack
+
+Flutter (stable, Dart 3) · Riverpod + riverpod_generator · go_router · Supabase (`supabase_flutter`,
+no ORM — SQL migrations only) · Drift (SQLite) · freezed + json_serializable ·
+very_good_analysis · mocktail · alchemist (golden tests).
+
+Bundle ID: `com.blacksaint.bakas` (Android + iOS).
+
+## Getting started
+
+```bash
+flutter pub get
+cp .env.example .env      # fill in bakas-dev values only — never commit .env
+flutter run --dart-define-from-file=.env
+```
+
+Code generation (Riverpod, freezed, Drift):
+
+```bash
+dart run build_runner build --delete-conflicting-outputs
+```
+
+Checks (the same ones CI runs):
+
+```bash
+dart format --set-exit-if-changed .
+flutter analyze
+flutter test
+```
+
+## Branches
+
+| Branch | Purpose | Merges into |
+|---|---|---|
+| `main` | Released, store-ready code only. Every commit here is a tagged release. Never commit directly. | — |
+| `develop` | Integration branch. Each finished milestone task lands here through a reviewed PR with green CI. | `main` (on release) |
+| `feature/<milestone>-<short-name>` | One milestone task per branch, e.g. `feature/m0-setup`, `feature/m1-l10n`. Small Conventional Commits. Deleted after merge. | `develop` |
+
+### Branch history
+
+- **`feature/m0-setup`** — Milestone 0. Flutter scaffold for Android + iOS, core dependencies,
+  feature-first folder structure, `CLAUDE.md`, PRD/TRD skeletons, `.env` handling, GitHub Actions
+  CI (format → analyze → test), and a placeholder home screen with a widget test.
+
+## Workflow
+
+- Commits follow [Conventional Commits](https://www.conventionalcommits.org): `feat:`, `fix:`,
+  `chore:`, `docs:`, `test:`, `ci:`.
+- One task per PR into `develop`; CI must pass before merge.
+- Supabase: `bakas-dev` for development, `bakas-prod` for releases only.
+
+## Project docs
+
+- [`PROJECT_PLAN.md`](PROJECT_PLAN.md) — source of truth: scope, design system, architecture, milestones
+- [`CLAUDE.md`](CLAUDE.md) — stack, commands, conventions and ground rules
+- [`docs/PRD.md`](docs/PRD.md) — product requirements
+- [`docs/TRD.md`](docs/TRD.md) — technical requirements
+- [`docs/design/`](docs/design/) — exported screen designs and motion spec
