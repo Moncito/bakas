@@ -16,7 +16,7 @@ void main() {
       final context = tester.element(find.byType(Scaffold));
       final background =
           scaffold.backgroundColor ?? Theme.of(context).scaffoldBackgroundColor;
-      expect(background, BakasColors.background);
+      expect(background, DayColors.background);
     });
   });
 }
