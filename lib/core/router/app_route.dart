@@ -1,0 +1,60 @@
+/// Every navigable screen in Bakas, named after its design artboard
+/// (PROJECT_PLAN.md §2A).
+///
+/// Screen *states* (EmptyHome, ErrorState, Offline, Skeleton, Night,
+/// EmptyMemories, EmptyFeed) are not routes; they render inside their screen.
+///
+/// Navigate by name so paths can change without touching call sites:
+/// `context.goNamed(AppRoute.habitDetail.name, pathParameters: {...})`.
+enum AppRoute {
+  // Get started
+  splash,
+  welcome,
+  emailEntry,
+  emailCode,
+  authCallback,
+  username,
+  firstHabit,
+  firstSquare,
+  permissions,
+
+  // Daily loop
+  home,
+  checkIn,
+  camera,
+  voiceRecord,
+  checkInDone,
+  streakBroken,
+
+  // Habits
+  createHabit,
+  habitDetail,
+  editHabit,
+
+  // Memories
+  memories,
+  timeDial,
+  day,
+
+  // You
+  profile,
+  editProfile,
+  settings,
+  deleteAccount,
+
+  // Friends (v1.1)
+  feed,
+  friendProfile,
+}
+
+/// Path parameter keys shared by the router and call sites.
+abstract final class RouteParams {
+  /// Habit primary key.
+  static const String habitId = 'habitId';
+
+  /// Calendar date in ISO-8601 form, `yyyy-MM-dd`.
+  static const String date = 'date';
+
+  /// Public username, without the `@`.
+  static const String username = 'username';
+}

@@ -50,3 +50,10 @@ app.*.map.json
 !.env.example
 *.env.json
 !env.example.json
+
+# Generated localizations (rebuilt by `flutter gen-l10n` / `flutter pub get`)
+/lib/l10n/gen/
+
+# Code generation output (rebuilt by `dart run build_runner build`)
+*.g.dart
+*.freezed.dart

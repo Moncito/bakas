@@ -1,0 +1,13 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          # Keep a JSON snapshot of every schema version so migrations can be
+          # generated and tested: `dart run drift_dev make-migrations`.
+          databases:
+            bakas: lib/core/db/app_database.dart
+          schema_dir: drift_schemas/
+          test_dir: test/core/db/drift/
+          # ISO-8601 UTC text: round-trips as UTC and matches Postgres timestamptz.
+          store_date_time_values_as_text: true

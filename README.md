@@ -27,8 +27,9 @@ Bundle ID: `com.blacksaint.bakas` (Android + iOS).
 ## Getting started
 
 ```bash
-flutter pub get
-cp .env.example .env      # fill in bakas-dev values only — never commit .env
+flutter pub get           # also generates localizations (lib/l10n/gen)
+dart run build_runner build --delete-conflicting-outputs   # Riverpod / freezed / Drift code
+cp .env.example .env      # bakas-dev URL + publishable key only — never commit .env
 flutter run --dart-define-from-file=.env
 ```
 
@@ -46,6 +47,18 @@ flutter analyze
 flutter test
 ```
 
+## Supabase (bakas-dev)
+
+Schema lives in [`supabase/migrations/`](supabase/migrations/) — the single source of truth, no ORM.
+One-time dashboard setup for email sign-in with a 6-digit code:
+
+1. **Authentication → Sign In / Providers → Email:** enabled, "Confirm email" on.
+2. **Authentication → Emails → Magic Link** template: include `{{ .Token }}` so the email
+   carries the code (the app asks for the code, not a link).
+3. Apply the migrations (Supabase CLI `supabase db push`, or the SQL editor in order).
+
+The app never connects to the production project during development.
+
 ## Branches
 
 | Branch | Purpose | Merges into |
@@ -59,6 +72,24 @@ flutter test
 - **`feature/m0-setup`** — Milestone 0. Flutter scaffold for Android + iOS, core dependencies,
   feature-first folder structure, `CLAUDE.md`, PRD/TRD skeletons, `.env` handling, GitHub Actions
   CI (format → analyze → test), and a placeholder home screen with a widget test.
+- **`feature/m1-l10n`** — Milestone 1, task 1. Localization: `flutter_localizations` + `intl`,
+  ARB files for English (`en`) and Filipino (`fil`), `context.l10n` helper, iOS language list,
+  CI step to generate localizations, and locale tests.
+- **`feature/m1-router`** — Milestone 1, task 2. go_router with every designed screen as a named
+  route (`AppRoute`), stub screens, a Riverpod-provided router, `MaterialApp.router`, CI code
+  generation, and router tests.
+- **`feature/m1-auth`** — Milestone 1, task 3. Supabase init from `.env`, `users` table
+  migration with RLS (ported from Groove, hardened), email one-time-code sign-in, username
+  claim, sign-out, auth-aware routing, and tests. No auth screens yet (waiting on designs).
+- **`feature/m1-drift`** — Milestone 1, task 4. Offline-first local database: Drift with
+  `habits` and `check_ins` tables, sync columns and tombstones, DAOs with live queries,
+  schema snapshots for future migrations, and in-memory database tests.
+- **`feature/m1-theme`** — Milestone 1, task 5. Design system: day/night palettes, amber grid
+  scale, Inter / Instrument Serif / Space Mono bundled, type scale, spacing and radii from
+  Groove, and ambient night mode (22:00–05:00 or system dark).
+- **`feature/m1-shared-widgets`** — Milestone 1, task 6. Shared widgets from the design canvas:
+  buttons, icon button, cards, bottom sheet, empty state, with alchemist golden tests in day,
+  night and large text.
 
 ## Workflow
 

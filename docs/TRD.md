@@ -51,7 +51,22 @@ Additions (draft):
 - `day_context` (date, rounded lat/lng, weather code, temp, sunrise, sunset)
 - `memory_embeddings` (pgvector) — M6 only
 
-All schema changes are SQL migrations in `supabase/migrations/`. **TODO (M1):** Drift tables.
+All schema changes are SQL migrations in `supabase/migrations/`.
+
+### 3.1 Local database (Drift, schema v1)
+
+| Table | Columns | Notes |
+|---|---|---|
+| `habits` | id, user_id, name (1–60), icon, color, frequency (`daily`/`custom`), custom_days (JSON weekdays 0=Sun), is_active, created_at, updated_at, deleted_at | Mirrors Groove `habits` + sync columns |
+| `check_ins` | id, habit_id → habits, user_id, checked_date (`yyyy-MM-dd`), note, photo_path, created_at, updated_at, deleted_at | Unique (habit_id, checked_date). `note` and `photo_path` never sync (§2.1) |
+
+- Ids are client-generated UUID v4 (rows are created offline).
+- Timestamps are stored as ISO-8601 UTC text, matching Postgres `timestamptz`.
+- Deletes are tombstones (`deleted_at`) so they can sync; re-checking an undone day revives
+  the same row.
+- `drift_schemas/` keeps a JSON snapshot per schema version; CI fails if tables change without
+  one.
+- **TODO (M2):** sync queue, Supabase `updated_at`/`deleted_at` columns on `habits`/`check_ins`.
 
 ## 4. Environments & secrets
 
@@ -60,12 +75,24 @@ All schema changes are SQL migrations in `supabase/migrations/`. **TODO (M1):** 
 - Config via `--dart-define-from-file=.env`; `.env.example` is the template; `.env` is gitignored.
 - LLM / third-party keys live only in Edge Functions.
 
+## 4A. Authentication (M1)
+
+- Email one-time code (`signInWithOtp` → `verifyOTP`, type `email`). Google / Apple: later task.
+- `public.users` row created by `on_auth_user_created` trigger; `username` NULL until onboarding.
+- `claim_username(text)` (security definer) sets the username and mirrors it into auth user
+  metadata, so `AuthStatus` (signedOut / needsUsername / signedIn) is derived from the stored
+  session offline.
+- Router redirects: signed out → Welcome; needs username → Username; signed in → never back
+  to Get started screens.
+
 ## 5. Security / RLS
 
 - RLS on every table; users read/write only their rows; friends read public grids.
 - Shared locations rounded to ≈1 km.
 - Account deletion removes Supabase rows, storage objects and local Drift data.
-- **TODO (M1):** port and review Groove RLS policies.
+- `users`: readable by signed-in users; owners may update only `display_name`, `bio`,
+  `avatar_url` (column grants — fixes Groove letting users set their own `is_pro`).
+- **TODO:** port and review Groove RLS for the remaining tables with their tasks.
 
 ## 6. Performance budgets
 
@@ -79,8 +106,18 @@ All schema changes are SQL migrations in `supabase/migrations/`. **TODO (M1):** 
 ## 7. Design system
 
 Tokens in `lib/core/theme/` (day + night palettes, "light" grid scale, type scale).
-Fonts: Inter, Instrument Serif **[DECIDE]**, Space Mono — `google_fonts` in dev, bundled before
-release. Full tables: PROJECT_PLAN.md §3.
+Decided (Dec 2026): Inter (UI), **Instrument Serif** (memories / day titles), Space Mono
+(dates, numbers), all **bundled** in `assets/fonts/` (OFL) — no runtime font downloads.
+Grid: **amber "light" scale**. Night theme: 22:00–05:00 or system dark, re-checked at each
+boundary and on app resume. Full tables: PROJECT_PLAN.md §3.
+
+Prototype-only roles (from the v1 screens on the design canvas): `inkBody` #4F4A40,
+`accentInk` #B9321A, `onAccent` (ink), sheet `handle` #D3CCC1, `scrim` (ink 75 %). Control
+heights 56 / 52 / 44, card radius 20, sheet radius 28.
+
+Placeholders pending the Tokens board: night `accentSoft` (#3A1F17), night shadow, night empty
+grid square (= night `surfaceRaised`), and night `inkBody`, `accentInk`, `onAccent`, `handle`,
+`scrim`.
 
 ## 8. AI pipeline (M6)
 

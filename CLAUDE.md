@@ -15,8 +15,8 @@ milestones. Read it before starting a task. If chat conflicts with it, ask Saint
 6. Stay faithful to the design system. No hard-coded colors, sizes or fonts in widgets — use
    theme tokens (`lib/core/theme/`).
 7. When unsure about product behavior, ask — don't invent features.
-8. No hard-coded user-facing strings — everything goes through ARB files (`en`, `fil`).
-   (ARB setup lands in M1; until then only `Brand.wordmark` exists.)
+8. No hard-coded user-facing strings — everything goes through ARB files (`en`, `fil`) in
+   `lib/l10n/arb/`, read with `context.l10n.<key>`. Only `Brand.wordmark` lives outside ARB.
 9. Never block the UI on the network. Every screen works offline or shows a friendly offline state.
 10. Stay inside the current milestone's scope. Roadmap items are context, not tasks.
 11. **No ORM** (no Prisma, no Drizzle). Talk to Supabase via `supabase_flutter` + RLS. Schema
@@ -63,6 +63,7 @@ docs/                      # PRD.md, TRD.md, design/
 
 ```bash
 flutter pub get
+flutter gen-l10n                                           # after editing lib/l10n/arb/*.arb
 dart run build_runner build --delete-conflicting-outputs   # riverpod / freezed / drift codegen
 flutter run --dart-define-from-file=.env                   # .env copied from .env.example (dev keys only)
 ```
@@ -74,6 +75,7 @@ dart format --set-exit-if-changed .
 flutter analyze
 flutter test
 flutter test --update-goldens   # only when a UI change is intended — say so in the report
+                                # (CI checks goldens/ci; goldens/macos are checked locally)
 ```
 
 Visual check after UI tasks:
@@ -85,10 +87,36 @@ Visual check after UI tasks:
   first, then a sync queue pushes to Supabase. Conflicts: last-write-wins on `updated_at`;
   check-ins unique per (habit_id, date).
 - **Privacy:** personal notes, voice memos and mood stay in Drift only (on device).
+- **Routing:** every screen is an `AppRoute` (`lib/core/router/app_route.dart`, named after its
+  design artboard). Navigate by name: `context.goNamed(AppRoute.x.name, pathParameters: …)`.
+  Replace a route's `StubScreen` when its real screen is built. Screen states are not routes.
+- **Generated code** (`*.g.dart`, `*.freezed.dart`, `lib/l10n/gen/`) is gitignored — run
+  `flutter gen-l10n` and `build_runner` after pulling.
+- **Auth:** `AuthRepository` (`features/auth/data/`) is the only code that talks to Supabase
+  Auth. Routing reads `AuthStatus` from the stored session (offline-safe); redirect rules live
+  in `core/router/auth_redirect.dart`. Tests use `test/helpers/pump_app.dart` with a fake repo —
+  never a real Supabase client.
+- **Drift:** tables in `core/db/tables/`, DAOs in `core/db/daos/`. Synced tables use
+  `SyncColumns` (client UUID, UTC `createdAt`/`updatedAt`, `deletedAt` tombstone — never hard
+  delete). Days are `LocalDate` (`yyyy-MM-dd`). Changing a table: bump `schemaVersion`, run
+  `dart run drift_dev make-migrations`, write the step, commit `drift_schemas/`.
+  DAO tests use `test/core/db/test_database.dart` (in-memory).
+- **Migrations:** `supabase/migrations/<timestamp>_<name>.sql`, RLS on every table, clients get
+  column-level grants only for fields they may edit.
 - **Providers:** use `riverpod_generator` (`@riverpod`), not hand-written providers.
 - **Models:** `freezed` + `json_serializable`. Generated files (`*.g.dart`, `*.freezed.dart`)
   are excluded from analysis.
-- **Theme:** colors from `BakasColors` / `ThemeData`, text styles from `Theme.of(context).textTheme`.
+- **Shared widgets** (`lib/shared/widgets/`, built from the design canvas): `BakasButton`
+  (primary / accent / secondary / text), `BakasIconButton`, `BakasCard` (raised / filled),
+  `BakasSheet` + `showBakasSheet`, `EmptyState`. Reuse them; new shared widgets get a golden
+  test via `test/helpers/golden.dart` (day, night, 1.5× text).
+- **Strings:** add every key to `app_en.arb` (with an `@key` description) and `app_fil.arb`.
+  Generated code in `lib/l10n/gen/` is gitignored; import `package:bakas/l10n/l10n.dart`.
+- **Theme:** colors via `context.palette.<role>` (day/night aware; grid: `gridLevel(0–4)`),
+  text via `Theme.of(context).textTheme` (Inter scale), `.serif` for memory titles, `.mono`
+  for dates/numbers, `context.bakasText.wordmark`. `Spacing`, `Radii`, `GridMetrics` from
+  `tokens.dart`. Night theme: 22:00–05:00 or system dark (`ambient_mode.dart`). Fonts are
+  bundled in `assets/fonts/` (no runtime downloads).
 - **Motion:** springs, 150–600 ms, haptic on meaningful actions, respect Reduce Motion.
 - **Low-end first:** must run smoothly on a ₱8–10k Android phone; disable shaders on low-end.
 - **Env:** `--dart-define-from-file=.env`; read with `String.fromEnvironment`. Never commit `.env`.

@@ -1,14 +1,14 @@
-import 'package:bakas/app.dart';
 import 'package:bakas/core/brand.dart';
 import 'package:bakas/core/theme/tokens.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../../../helpers/pump_app.dart';
 
 void main() {
   group('HomeScreen', () {
     testWidgets('shows the wordmark on the cream background', (tester) async {
-      await tester.pumpWidget(const ProviderScope(child: BakasApp()));
+      await pumpBakasApp(tester);
 
       expect(find.text(Brand.wordmark), findsOneWidget);
 
@@ -16,7 +16,7 @@ void main() {
       final context = tester.element(find.byType(Scaffold));
       final background =
           scaffold.backgroundColor ?? Theme.of(context).scaffoldBackgroundColor;
-      expect(background, BakasColors.background);
+      expect(background, DayColors.background);
     });
   });
 }
