@@ -75,6 +75,7 @@ dart format --set-exit-if-changed .
 flutter analyze
 flutter test
 flutter test --update-goldens   # only when a UI change is intended — say so in the report
+                                # (CI checks goldens/ci; goldens/macos are checked locally)
 ```
 
 Visual check after UI tasks:
@@ -105,6 +106,10 @@ Visual check after UI tasks:
 - **Providers:** use `riverpod_generator` (`@riverpod`), not hand-written providers.
 - **Models:** `freezed` + `json_serializable`. Generated files (`*.g.dart`, `*.freezed.dart`)
   are excluded from analysis.
+- **Shared widgets** (`lib/shared/widgets/`, built from the design canvas): `BakasButton`
+  (primary / accent / secondary / text), `BakasIconButton`, `BakasCard` (raised / filled),
+  `BakasSheet` + `showBakasSheet`, `EmptyState`. Reuse them; new shared widgets get a golden
+  test via `test/helpers/golden.dart` (day, night, 1.5× text).
 - **Strings:** add every key to `app_en.arb` (with an `@key` description) and `app_fil.arb`.
   Generated code in `lib/l10n/gen/` is gitignored; import `package:bakas/l10n/l10n.dart`.
 - **Theme:** colors via `context.palette.<role>` (day/night aware; grid: `gridLevel(0–4)`),

@@ -87,6 +87,9 @@ The app never connects to the production project during development.
 - **`feature/m1-theme`** — Milestone 1, task 5. Design system: day/night palettes, amber grid
   scale, Inter / Instrument Serif / Space Mono bundled, type scale, spacing and radii from
   Groove, and ambient night mode (22:00–05:00 or system dark).
+- **`feature/m1-shared-widgets`** — Milestone 1, task 6. Shared widgets from the design canvas:
+  buttons, icon button, cards, bottom sheet, empty state, with alchemist golden tests in day,
+  night and large text.
 
 ## Workflow
 

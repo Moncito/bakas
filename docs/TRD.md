@@ -111,8 +111,13 @@ Decided (Dec 2026): Inter (UI), **Instrument Serif** (memories / day titles), Sp
 Grid: **amber "light" scale**. Night theme: 22:00–05:00 or system dark, re-checked at each
 boundary and on app resume. Full tables: PROJECT_PLAN.md §3.
 
+Prototype-only roles (from the v1 screens on the design canvas): `inkBody` #4F4A40,
+`accentInk` #B9321A, `onAccent` (ink), sheet `handle` #D3CCC1, `scrim` (ink 75 %). Control
+heights 56 / 52 / 44, card radius 20, sheet radius 28.
+
 Placeholders pending the Tokens board: night `accentSoft` (#3A1F17), night shadow, night empty
-grid square (= night `surfaceRaised`).
+grid square (= night `surfaceRaised`), and night `inkBody`, `accentInk`, `onAccent`, `handle`,
+`scrim`.
 
 ## 8. AI pipeline (M6)
 
