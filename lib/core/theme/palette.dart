@@ -18,6 +18,11 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     required this.accent,
     required this.accentSoft,
     required this.shadow,
+    required this.inkBody,
+    required this.accentInk,
+    required this.onAccent,
+    required this.handle,
+    required this.scrim,
     required this.gridEmpty,
     required this.glow1,
     required this.glow2,
@@ -36,6 +41,11 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     accent: DayColors.accent,
     accentSoft: DayColors.accentSoft,
     shadow: DayColors.shadow,
+    inkBody: DayColors.inkBody,
+    accentInk: DayColors.accentInk,
+    onAccent: DayColors.onAccent,
+    handle: DayColors.handle,
+    scrim: DayColors.scrim,
     gridEmpty: GridColors.empty,
     glow1: GridColors.glow1,
     glow2: GridColors.glow2,
@@ -54,6 +64,11 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     accent: NightColors.accent,
     accentSoft: NightColors.accentSoft,
     shadow: NightColors.shadow,
+    inkBody: NightColors.inkBody,
+    accentInk: NightColors.accentInk,
+    onAccent: NightColors.onAccent,
+    handle: NightColors.handle,
+    scrim: NightColors.scrim,
     gridEmpty: GridColors.emptyNight,
     glow1: GridColors.glow1,
     glow2: GridColors.glow2,
@@ -71,6 +86,23 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
   final Color accent;
   final Color accentSoft;
   final Color shadow;
+
+  /// Body copy under headings — softer than [ink], stronger than
+  /// [inkSecondary].
+  final Color inkBody;
+
+  /// Accent for text and destructive actions.
+  final Color accentInk;
+
+  /// Text and icons on [accent] fills.
+  final Color onAccent;
+
+  /// Bottom-sheet drag handle.
+  final Color handle;
+
+  /// Backdrop behind sheets and dialogs.
+  final Color scrim;
+
   final Color gridEmpty;
   final Color glow1;
   final Color glow2;
@@ -99,6 +131,11 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     Color? accent,
     Color? accentSoft,
     Color? shadow,
+    Color? inkBody,
+    Color? accentInk,
+    Color? onAccent,
+    Color? handle,
+    Color? scrim,
     Color? gridEmpty,
     Color? glow1,
     Color? glow2,
@@ -116,6 +153,11 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
       accent: accent ?? this.accent,
       accentSoft: accentSoft ?? this.accentSoft,
       shadow: shadow ?? this.shadow,
+      inkBody: inkBody ?? this.inkBody,
+      accentInk: accentInk ?? this.accentInk,
+      onAccent: onAccent ?? this.onAccent,
+      handle: handle ?? this.handle,
+      scrim: scrim ?? this.scrim,
       gridEmpty: gridEmpty ?? this.gridEmpty,
       glow1: glow1 ?? this.glow1,
       glow2: glow2 ?? this.glow2,
@@ -139,6 +181,11 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
       accent: mix(accent, other.accent),
       accentSoft: mix(accentSoft, other.accentSoft),
       shadow: mix(shadow, other.shadow),
+      inkBody: mix(inkBody, other.inkBody),
+      accentInk: mix(accentInk, other.accentInk),
+      onAccent: mix(onAccent, other.onAccent),
+      handle: mix(handle, other.handle),
+      scrim: mix(scrim, other.scrim),
       gridEmpty: mix(gridEmpty, other.gridEmpty),
       glow1: mix(glow1, other.glow1),
       glow2: mix(glow2, other.glow2),

@@ -20,6 +20,23 @@ abstract final class DayColors {
 
   /// Groove `shadow`: ink at 8 %.
   static const Color shadow = Color(0x14111008);
+
+  // From the v1 prototype screens (design canvas), beyond the Tokens board.
+
+  /// Body copy under headings (EmptyMemories, ErrorState, EmailEntry).
+  static const Color inkBody = Color(0xFF4F4A40);
+
+  /// Coral for text and destructive actions ("Save", "Delete account").
+  static const Color accentInk = Color(0xFFB9321A);
+
+  /// Text on coral buttons ("Leave today's bakas").
+  static const Color onAccent = ink;
+
+  /// Bottom-sheet drag handle.
+  static const Color handle = Color(0xFFD3CCC1);
+
+  /// Backdrop behind sheets: ink at 75 % (renders as #4A4740 over cream).
+  static const Color scrim = Color(0xBF111008);
 }
 
 /// Night (ambient) palette (§3.3).
@@ -39,6 +56,24 @@ abstract final class NightColors {
 
   /// Not in the plan: a deeper shadow for dark surfaces. Placeholder.
   static const Color shadow = Color(0x52000000);
+
+  // Night versions of the prototype-only roles: placeholders, the prototype
+  // has no night screens for them yet.
+
+  /// Placeholder: lighter than inkSecondary, as day inkBody is darker.
+  static const Color inkBody = Color(0xFFC9C1B5);
+
+  /// Placeholder: the night accent already reads well on dark surfaces.
+  static const Color accentInk = accent;
+
+  /// Placeholder: dark text on the coral button, like day.
+  static const Color onAccent = background;
+
+  /// Placeholder.
+  static const Color handle = inkTertiary;
+
+  /// Placeholder: black at 60 %.
+  static const Color scrim = Color(0x99000000);
 }
 
 /// Contribution grid "light" scale (§3.2) — squares glow like lit windows.
@@ -84,6 +119,24 @@ abstract final class Radii {
   static const double lg = 16;
   static const double xl = 24;
   static const double full = 9999;
+
+  /// Raised content cards (Home grid card, CreateHabit name card).
+  static const double card = 20;
+
+  /// Top corners of bottom sheets (ErrorState).
+  static const double sheet = 28;
+}
+
+/// Control heights from the prototype screens.
+abstract final class ControlSizes {
+  /// Large pill buttons and text fields.
+  static const double large = 56;
+
+  /// Paired / secondary pill buttons.
+  static const double medium = 52;
+
+  /// Minimum touch target and round icon buttons.
+  static const double touch = 44;
 }
 
 /// Contribution grid geometry (Groove `grid`; 53 weeks per PROJECT_PLAN.md M2).
