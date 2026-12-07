@@ -35,27 +35,20 @@ tests: `flutter_test`, `mocktail`, `alchemist` (goldens), `integration_test`, Ma
 
 Later milestones add (from §4, only when their task starts): `flutter_animate`, `image_picker`,
 `cached_network_image`, `record`, `just_audio`, `geolocator`, `flutter_local_notifications`,
-FCM, `sentry_flutter`, `posthog_flutter`, `google_fonts`.
-
-LLM / AI calls happen only in Supabase Edge Functions — never ship API keys in the app.
+FCM, `sentry_flutter`, `posthog_flutter`, `google_fonts`. LLM / AI calls happen only in
+Supabase Edge Functions — never ship API keys in the app.
 
 ## Folder structure (feature-first)
 
 ```
 lib/
-  main.dart                # ProviderScope + runApp
-  app.dart                 # MaterialApp (→ .router in M1), theme
-  core/
-    brand.dart             # untranslated brand constants
-    theme/                 # tokens.dart, app_theme.dart (day/night), typography
+  main.dart  app.dart      # ProviderScope + runApp · MaterialApp.router, theme
+  core/                    # brand.dart, theme/ (tokens, app_theme, typography),
     router/  supabase/  db/  sync/  utils/
   features/<feature>/      # auth, habits (+ grid/), memories, community, profile, ai
-    data/                  # repositories, DTOs
-    domain/                # models, logic
-    presentation/          # screens, widgets, providers
+    data/  domain/  presentation/   # repos + DTOs · models + logic · screens + providers
   shared/widgets/          # buttons, cards, sheets, empty states
-test/                      # mirrors lib/
-integration_test/  maestro/  shaders/  supabase/migrations/
+test/ (mirrors lib/)  integration_test/  maestro/  shaders/  supabase/migrations/
 docs/                      # PRD.md, TRD.md, design/
 ```
 
@@ -74,28 +67,30 @@ Verification after every task, in this order (CI runs the first three):
 dart format --set-exit-if-changed .
 flutter analyze
 flutter test
-flutter test --update-goldens   # only when a UI change is intended — say so in the report
-                                # (CI checks goldens/ci; goldens/macos are checked locally)
 ```
 
-Visual check after UI tasks:
-`adb exec-out screencap -p > shot.png` (Android) · `xcrun simctl io booted screenshot shot.png` (iOS).
+**Goldens** (only after an intended UI change — say so in the report): `goldens/macos` (real
+fonts, local only) → `flutter test --update-goldens` on a Mac. `goldens/ci` (Linux-made, compared
+exactly on CI only) → push, `gh workflow run update-goldens.yml --ref <branch>`, then
+`gh run download --name ci-goldens --dir test` and commit them (README). Never commit
+`goldens/ci` made on macOS; the workflow never commits (sole author).
+
+Visual check after UI tasks: `adb exec-out screencap -p > shot.png` (Android) ·
+`xcrun simctl io booted screenshot shot.png` (iOS).
 
 ## Conventions
 
-- **Architecture:** UI reads from Drift; Riverpod streams Drift queries. All writes go to Drift
-  first, then a sync queue pushes to Supabase. Conflicts: last-write-wins on `updated_at`;
-  check-ins unique per (habit_id, date).
+- **Architecture:** UI reads from Drift (Riverpod streams its queries); writes go to Drift, then
+  a sync queue pushes to Supabase. Last-write-wins on `updated_at`; one check-in per habit/day.
 - **Privacy:** personal notes, voice memos and mood stay in Drift only (on device).
 - **Routing:** every screen is an `AppRoute` (`lib/core/router/app_route.dart`, named after its
   design artboard). Navigate by name: `context.goNamed(AppRoute.x.name, pathParameters: …)`.
   Replace a route's `StubScreen` when its real screen is built. Screen states are not routes.
-- **Generated code** (`*.g.dart`, `*.freezed.dart`, `lib/l10n/gen/`) is gitignored — run
-  `flutter gen-l10n` and `build_runner` after pulling.
-- **Auth:** `AuthRepository` (`features/auth/data/`) is the only code that talks to Supabase
-  Auth. Routing reads `AuthStatus` from the stored session (offline-safe); redirect rules live
-  in `core/router/auth_redirect.dart`. Tests use `test/helpers/pump_app.dart` with a fake repo —
-  never a real Supabase client.
+- **Generated code** (`*.g.dart`, `*.freezed.dart`, `lib/l10n/gen/`) is gitignored and not
+  analyzed — run `flutter gen-l10n` and `build_runner` after pulling.
+- **Auth:** only `AuthRepository` (`features/auth/data/`) talks to Supabase Auth. Routing reads
+  `AuthStatus` from the stored session (offline-safe); redirects in `core/router/auth_redirect.dart`.
+  Tests use `test/helpers/pump_app.dart` with a fake repo — never a real Supabase client.
 - **Drift:** tables in `core/db/tables/`, DAOs in `core/db/daos/`. Synced tables use
   `SyncColumns` (client UUID, UTC `createdAt`/`updatedAt`, `deletedAt` tombstone — never hard
   delete). Days are `LocalDate` (`yyyy-MM-dd`). Changing a table: bump `schemaVersion`, run
@@ -103,29 +98,25 @@ Visual check after UI tasks:
   DAO tests use `test/core/db/test_database.dart` (in-memory).
 - **Migrations:** `supabase/migrations/<timestamp>_<name>.sql`, RLS on every table, clients get
   column-level grants only for fields they may edit.
-- **Providers:** use `riverpod_generator` (`@riverpod`), not hand-written providers.
-- **Models:** `freezed` + `json_serializable`. Generated files (`*.g.dart`, `*.freezed.dart`)
-  are excluded from analysis.
+- **Providers / models:** `@riverpod` (riverpod_generator, never hand-written); `freezed` + json.
 - **Shared widgets** (`lib/shared/widgets/`, built from the design canvas): `BakasButton`
   (primary / accent / secondary / text), `BakasIconButton`, `BakasCard` (raised / filled),
   `BakasSheet` + `showBakasSheet`, `EmptyState`. Reuse them; new shared widgets get a golden
   test via `test/helpers/golden.dart` (day, night, 1.5× text).
-- **Strings:** add every key to `app_en.arb` (with an `@key` description) and `app_fil.arb`.
-  Generated code in `lib/l10n/gen/` is gitignored; import `package:bakas/l10n/l10n.dart`.
-- **Theme:** colors via `context.palette.<role>` (day/night aware; grid: `gridLevel(0–4)`),
-  text via `Theme.of(context).textTheme` (Inter scale), `.serif` for memory titles, `.mono`
-  for dates/numbers, `context.bakasText.wordmark`. `Spacing`, `Radii`, `GridMetrics` from
-  `tokens.dart`. Night theme: 22:00–05:00 or system dark (`ambient_mode.dart`). Fonts are
-  bundled in `assets/fonts/` (no runtime downloads).
+- **Strings:** add every key to `app_en.arb` (with an `@key` description) and `app_fil.arb`;
+  import `package:bakas/l10n/l10n.dart`.
+- **Theme:** colors via `context.palette.<role>` (day/night; grid: `gridLevel(0–4)`), text via
+  `Theme.of(context).textTheme` (Inter), `.serif` memory titles, `.mono` dates/numbers,
+  `context.bakasText.wordmark`. `Spacing`, `Radii`, `GridMetrics` from `tokens.dart`. Night:
+  22:00–05:00 or system dark (`ambient_mode.dart`). Fonts bundled in `assets/fonts/`.
 - **Motion:** springs, 150–600 ms, haptic on meaningful actions, respect Reduce Motion.
 - **Low-end first:** must run smoothly on a ₱8–10k Android phone; disable shaders on low-end.
 - **Env:** `--dart-define-from-file=.env`; read with `String.fromEnvironment`. Never commit `.env`.
-- **Tests:** unit (logic, repos with mocktail), widget (loading/empty/error/data states),
-  golden (day + night, small + large text scale), integration, Maestro E2E.
+- **Tests:** unit (logic, repos with mocktail), widget (loading/empty/error/data), golden (day +
+  night, small + large text — see **Goldens** above), integration, Maestro E2E.
 
 ## Git workflow
 
 - Branches: `main` (releases) ← `develop` ← `feature/<milestone>-<short-name>`.
 - Conventional Commits: `feat:`, `fix:`, `chore:`, `test:`, `docs:`, `ci:`. Small, logical commits.
-- One task per PR into `develop`; CI must pass; Sainty reviews and merges.
-- No `Co-Authored-By` or Claude attribution anywhere.
+- One task per PR into `develop`; CI must pass; Sainty reviews and merges. No attribution (rule 1).
