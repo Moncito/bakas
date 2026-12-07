@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
+import 'package:bakas/core/media/photo_store.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
 import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/tokens.dart';
@@ -11,8 +12,11 @@ import 'package:bakas/core/utils/today.dart';
 import 'package:bakas/features/habits/presentation/home_providers.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_button.dart';
+import 'package:bakas/shared/widgets/bakas_card.dart';
 import 'package:bakas/shared/widgets/bakas_icon_button.dart';
+import 'package:bakas/shared/widgets/bakas_sheet.dart';
 import 'package:bakas/shared/widgets/emphasized_text.dart';
+import 'package:bakas/shared/widgets/local_photo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -39,6 +43,9 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
   Mood? _mood;
   bool _saving = false;
 
+  /// The chosen photo's relative path in the private photo folder.
+  String? _photo;
+
   @override
   void dispose() {
     _note.dispose();
@@ -54,6 +61,60 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
         data.habits.firstOrNull?.habit.id;
   }
 
+  Future<void> _addPhoto() async {
+    final l10n = context.l10n;
+    final source = await showBakasSheet<PhotoSource>(
+      context: context,
+      builder: (sheetContext) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          BakasButton(
+            label: l10n.checkInTakePhoto,
+            icon: Icons.photo_camera_outlined,
+            onPressed: () => Navigator.pop(sheetContext, PhotoSource.camera),
+          ),
+          const SizedBox(height: Spacing.sm),
+          BakasButton(
+            label: l10n.checkInChoosePhoto,
+            icon: Icons.photo_library_outlined,
+            variant: BakasButtonVariant.secondary,
+            onPressed: () => Navigator.pop(sheetContext, PhotoSource.gallery),
+          ),
+          const SizedBox(height: Spacing.smd),
+          Text(
+            l10n.checkInPhotoHint,
+            textAlign: TextAlign.center,
+            style: Theme.of(sheetContext).textTheme.labelMedium!.copyWith(
+              color: sheetContext.palette.inkSecondary,
+              letterSpacing: 0,
+            ),
+          ),
+        ],
+      ),
+    );
+    if (source == null || !mounted) return;
+    final store = await ref.read(photoStoreProvider.future);
+    final path = await store.add(source);
+    if (path == null || !mounted) return;
+    final previous = _photo;
+    setState(() => _photo = path);
+    if (previous != null) await store.remove(previous);
+  }
+
+  Future<void> _removePhoto() async {
+    final path = _photo;
+    if (path == null) return;
+    setState(() => _photo = null);
+    await (await ref.read(photoStoreProvider.future)).remove(path);
+  }
+
+  /// Leaving without saving: don't keep a photo nobody will see.
+  Future<void> _close() async {
+    await _removePhoto();
+    if (mounted) context.pop();
+  }
+
   Future<void> _submit(HomeData data, String habitId) async {
     setState(() => _saving = true);
     final habit = data.habits.firstWhere((h) => h.habit.id == habitId).habit;
@@ -66,6 +127,7 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
           userId: habit.userId,
           date: ref.read(todayProvider),
           note: note.isEmpty ? null : note,
+          photoPath: _photo,
           mood: _mood,
         );
     unawaited(HapticFeedback.mediumImpact());
@@ -119,7 +181,7 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
               BakasIconButton(
                 icon: Icons.close_rounded,
                 semanticLabel: l10n.checkInClose,
-                onPressed: () => context.pop(),
+                onPressed: _close,
               ),
             ],
           ),
@@ -140,6 +202,12 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
                   onTap: () => setState(() => _habitId = item.habit.id),
                 ),
             ],
+          ),
+          const SizedBox(height: Spacing.md),
+          _PhotoTile(
+            photo: _photo,
+            onAdd: _addPhoto,
+            onRemove: _removePhoto,
           ),
           const SizedBox(height: Spacing.md),
           Text(l10n.checkInNoteLabel, style: label),
@@ -219,6 +287,78 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
         borderRadius: BorderRadius.circular(Radii.lg),
         borderSide: BorderSide(color: color, width: width),
       );
+}
+
+/// "Photo" tile (prototype CheckIn), or the chosen photo with a remove
+/// button.
+class _PhotoTile extends StatelessWidget {
+  const _PhotoTile({
+    required this.photo,
+    required this.onAdd,
+    required this.onRemove,
+  });
+
+  final String? photo;
+  final VoidCallback onAdd;
+  final VoidCallback onRemove;
+
+  static const double height = 92;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    if (photo case final path?) {
+      return SizedBox(
+        height: height * 2,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Semantics(
+              button: true,
+              label: l10n.checkInPhoto,
+              child: GestureDetector(
+                onTap: onAdd,
+                child: LocalPhoto(path: path, radius: Radii.lg),
+              ),
+            ),
+            Positioned(
+              top: Spacing.sm,
+              right: Spacing.sm,
+              child: BakasIconButton(
+                icon: Icons.close_rounded,
+                semanticLabel: l10n.checkInRemovePhoto,
+                onPressed: onRemove,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return SizedBox(
+      height: height,
+      child: BakasCard(
+        radius: Radii.lg,
+        padding: EdgeInsets.zero,
+        onTap: onAdd,
+        child: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.photo_camera_outlined, size: 22, color: p.ink),
+              const SizedBox(height: 6),
+              Text(
+                l10n.checkInPhoto,
+                style: Theme.of(
+                  context,
+                ).textTheme.labelMedium!.copyWith(letterSpacing: 0),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// The localized name of a [Mood].

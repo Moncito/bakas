@@ -60,7 +60,9 @@ class BakasSheet extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 18),
-              child,
+              // Lets scrollable content (e.g. the check-in sheet) shrink to
+              // the screen instead of overflowing on small phones.
+              Flexible(child: child),
             ],
           ),
         ),

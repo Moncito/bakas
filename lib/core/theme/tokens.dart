@@ -88,9 +88,10 @@ abstract final class GridColors {
   /// `0 0 6px rgba(224,137,47,0.55)`).
   static const Color glow = Color(0x8CE0892F);
 
-  /// Not in the plan: empty squares at night use the raised night surface so
-  /// they don't glare. Placeholder until the Tokens board defines it.
-  static const Color emptyNight = NightColors.surfaceRaised;
+  /// Not in the plan: empty squares at night — dim, but a step lighter than
+  /// the night cards (#26231C) so they don't disappear into them. Placeholder
+  /// until the Tokens board defines it.
+  static const Color emptyNight = Color(0xFF3B372E);
 }
 
 /// The habit colors offered in CreateHabit (prototype), stored on the habit

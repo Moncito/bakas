@@ -17,6 +17,7 @@ import 'package:bakas/shared/widgets/bakas_button.dart';
 import 'package:bakas/shared/widgets/bakas_card.dart';
 import 'package:bakas/shared/widgets/bakas_icon_button.dart';
 import 'package:bakas/shared/widgets/emphasized_text.dart';
+import 'package:bakas/shared/widgets/local_photo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -429,15 +430,27 @@ class _RecentRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // Photo thumbnail: a placeholder until photo check-ins land.
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(
-              color: p.surface,
-              borderRadius: BorderRadius.circular(Radii.smd),
-            ),
-            child: Icon(Icons.image_outlined, size: 18, color: p.inkTertiary),
+          SizedBox.square(
+            dimension: 52,
+            child: switch (checkIn.photoPath) {
+              final path? => LocalPhoto(
+                path: path,
+                radius: Radii.smd,
+                // 52 pt at up to 3× — decode small for the list.
+                cacheWidth: 156,
+              ),
+              null => DecoratedBox(
+                decoration: BoxDecoration(
+                  color: p.surface,
+                  borderRadius: BorderRadius.circular(Radii.smd),
+                ),
+                child: Icon(
+                  Icons.image_outlined,
+                  size: 18,
+                  color: p.inkTertiary,
+                ),
+              ),
+            },
           ),
           const SizedBox(width: Spacing.smd),
           Expanded(

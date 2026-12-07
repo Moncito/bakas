@@ -51,9 +51,11 @@ void main() {
       expect(p.gridLevel(9), p.glow4);
     });
 
-    test('night keeps the glow but dims empty squares', () {
+    test('night keeps the glow; empty squares stay visible on cards', () {
       expect(BakasPalette.night.glow3, BakasPalette.day.glow3);
-      expect(BakasPalette.night.gridEmpty, NightColors.surfaceRaised);
+      expect(BakasPalette.night.gridEmpty, GridColors.emptyNight);
+      expect(GridColors.emptyNight, isNot(NightColors.surfaceRaised));
+      expect(GridColors.emptyNight, isNot(NightColors.surface));
     });
   });
 
