@@ -93,6 +93,34 @@ abstract final class GridColors {
   static const Color emptyNight = NightColors.surfaceRaised;
 }
 
+/// The habit colors offered in CreateHabit (prototype), stored on the habit
+/// as `#RRGGBB`. Order is the order shown; the first is the default.
+enum HabitColor {
+  coral(Color(0xFFE8472A)),
+  orange(Color(0xFFF38D33)),
+  yellow(Color(0xFFFBC433)),
+  green(Color(0xFF3CCF6E)),
+  blue(Color(0xFF2AA8E8)),
+  purple(Color(0xFF8B5CF6)),
+  pink(Color(0xFFF472B6)),
+  teal(Color(0xFF14B8A6))
+  ;
+
+  const HabitColor(this.color);
+
+  final Color color;
+
+  /// `#RRGGBB`, as stored in `habits.color`.
+  String get hex {
+    final rgb = color.toARGB32() & 0xFFFFFF;
+    return '#${rgb.toRadixString(16).padLeft(6, '0').toUpperCase()}';
+  }
+
+  /// The option matching a stored hex, if any.
+  static HabitColor? fromHex(String hex) =>
+      values.where((c) => c.hex == hex.toUpperCase()).firstOrNull;
+}
+
 /// Font family names, as declared in `pubspec.yaml`.
 abstract final class FontFamilies {
   /// UI and body text.
@@ -131,6 +159,9 @@ abstract final class Radii {
   static const double lg = 16;
   static const double xl = 24;
   static const double full = 9999;
+
+  /// Swatches and day toggles (CreateHabit).
+  static const double smd = 12;
 
   /// Raised content cards (Home grid card, CreateHabit name card).
   static const double card = 20;

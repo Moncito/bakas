@@ -1,5 +1,6 @@
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/habits.dart';
+import 'package:bakas/core/utils/local_date.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -109,6 +110,53 @@ void main() {
       await pumpEventQueue();
 
       expect(sizes, [0, 1]);
+    });
+
+    test('archived habits leave the list but can be included', () async {
+      final kept = await create();
+      final archived = await create(name: 'Read', now: t1);
+
+      await db.habitsDao.archiveHabit(archived, now: t1);
+
+      expect(
+        (await db.habitsDao.watchHabits('u1').first).map((h) => h.id),
+        [kept],
+      );
+      expect(
+        (await db.habitsDao.watchHabits('u1', includeArchived: true).first).map(
+          (h) => h.id,
+        ),
+        [kept, archived],
+      );
+
+      await db.habitsDao.unarchiveHabit(archived);
+      expect(await db.habitsDao.watchHabits('u1').first, hasLength(2));
+    });
+
+    test('deleteHabitAndCheckIns tombstones the habit and its days', () async {
+      final id = await create();
+      final other = await create(name: 'Read');
+      for (final habit in [id, other]) {
+        await db.checkInsDao.checkIn(
+          habitId: habit,
+          userId: 'u1',
+          date: LocalDate.parse('2026-12-06'),
+          now: t0,
+        );
+      }
+
+      await db.habitsDao.deleteHabitAndCheckIns(id, now: t1);
+
+      expect(await db.habitsDao.watchHabit(id).first, isNull);
+      final rows = await db.select(db.checkIns).get();
+      expect(
+        rows.where((c) => c.deletedAt != null).map((c) => c.habitId),
+        [id],
+      );
+      expect(
+        rows.where((c) => c.deletedAt == null).map((c) => c.habitId),
+        [other],
+      );
     });
   });
 }

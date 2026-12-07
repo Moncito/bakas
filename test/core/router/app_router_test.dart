@@ -4,6 +4,7 @@ import 'package:bakas/core/router/auth_redirect.dart';
 import 'package:bakas/core/router/stub_screen.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
+import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -109,6 +110,8 @@ void main() {
           switch (route) {
             AppRoute.home => find.byType(HomeScreen),
             AppRoute.checkIn => find.byType(CheckInSheet),
+            AppRoute.createHabit ||
+            AppRoute.editHabit => find.byType(HabitFormScreen),
             _ => stubFor(route),
           },
           findsOneWidget,
@@ -125,7 +128,7 @@ void main() {
 
       final state = router.routerDelegate.currentConfiguration;
       expect(state.pathParameters[RouteParams.habitId], 'h1');
-      expect(stubFor(AppRoute.editHabit), findsOneWidget);
+      expect(find.byType(HabitFormScreen), findsOneWidget);
     });
 
     testWidgets('time-dial is not read as a date', (tester) async {

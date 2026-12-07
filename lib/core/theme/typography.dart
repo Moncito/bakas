@@ -109,6 +109,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     required this.statNumber,
     required this.sheetTitle,
     required this.noteInput,
+    required this.nameInput,
   });
 
   factory BakasTextStyles.forInk(Color ink) => BakasTextStyles(
@@ -144,6 +145,12 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       height: 24 / 19,
       color: ink,
     ),
+    nameInput: TextStyle(
+      fontFamily: FontFamilies.serif,
+      fontSize: 26,
+      height: 32 / 26,
+      color: ink,
+    ),
   );
 
   /// The "bakas" wordmark (Groove `typography.wordmark`).
@@ -162,6 +169,9 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
   /// Serif 19 / 24 for writing a note ("A line for future you").
   final TextStyle noteInput;
 
+  /// Serif 26 / 32 for a habit's name (CreateHabit / EditHabit).
+  final TextStyle nameInput;
+
   @override
   BakasTextStyles copyWith({
     TextStyle? wordmark,
@@ -169,12 +179,14 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     TextStyle? statNumber,
     TextStyle? sheetTitle,
     TextStyle? noteInput,
+    TextStyle? nameInput,
   }) => BakasTextStyles(
     wordmark: wordmark ?? this.wordmark,
     screenTitle: screenTitle ?? this.screenTitle,
     statNumber: statNumber ?? this.statNumber,
     sheetTitle: sheetTitle ?? this.sheetTitle,
     noteInput: noteInput ?? this.noteInput,
+    nameInput: nameInput ?? this.nameInput,
   );
 
   @override
@@ -186,6 +198,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       statNumber: TextStyle.lerp(statNumber, other.statNumber, t)!,
       sheetTitle: TextStyle.lerp(sheetTitle, other.sheetTitle, t)!,
       noteInput: TextStyle.lerp(noteInput, other.noteInput, t)!,
+      nameInput: TextStyle.lerp(nameInput, other.nameInput, t)!,
     );
   }
 }

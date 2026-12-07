@@ -7,6 +7,7 @@ import 'package:bakas/core/router/stub_screen.dart';
 import 'package:bakas/features/auth/data/auth_repository.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
+import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:bakas/shared/widgets/bakas_sheet_page.dart';
 import 'package:flutter/widgets.dart';
@@ -117,13 +118,25 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
                   _stub('done', AppRoute.checkInDone, parent: rootKey),
                 ],
               ),
-              _stub('habits/new', AppRoute.createHabit, parent: rootKey),
+              GoRoute(
+                path: 'habits/new',
+                name: AppRoute.createHabit.name,
+                parentNavigatorKey: rootKey,
+                builder: (context, state) => const HabitFormScreen(),
+              ),
               _stub(
                 'habits/:${RouteParams.habitId}',
                 AppRoute.habitDetail,
                 parent: rootKey,
                 routes: [
-                  _stub('edit', AppRoute.editHabit, parent: rootKey),
+                  GoRoute(
+                    path: 'edit',
+                    name: AppRoute.editHabit.name,
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) => HabitFormScreen(
+                      habitId: state.pathParameters[RouteParams.habitId],
+                    ),
+                  ),
                   _stub(
                     'streak-broken',
                     AppRoute.streakBroken,

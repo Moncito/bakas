@@ -132,6 +132,9 @@ The app never connects to the production project during development.
 - **`feature/m2-check-in`** — Milestone 2, task 5. The check-in sheet from the prototype (habit
   picker, private note and mood, "Light up today"), sheet routing, and Drift schema v2 with a
   tested migration adding `check_ins.mood`.
+- **`feature/m2-habit-form`** — Milestone 2, task 6. Create and edit habits from the prototype
+  (name, color, every day / some days), archive and delete with confirmation, and a "New habit"
+  link on Home.
 
 ## Workflow
 
