@@ -97,7 +97,7 @@
   "@homeHabitsHeading": {
     "description": "Heading above the habits before the first check-in."
   },
-  "homeCheckInCta": "Leave today's bakas",
+  "homeCheckInCta": "Leave today’s bakas",
   "@homeCheckInCta": {
     "description": "Main button: open the check-in sheet."
   },
@@ -147,5 +147,70 @@
         "type": "String"
       }
     }
+  },
+  "checkInTitle": "Leave today’s bakas",
+  "@checkInTitle": {
+    "description": "Check-in sheet heading."
+  },
+  "checkInTitleEmphasis": "bakas",
+  "@checkInTitleEmphasis": {
+    "description": "Word of checkInTitle shown in italics; must appear in checkInTitle."
+  },
+  "checkInClose": "Close",
+  "@checkInClose": {
+    "description": "Screen-reader label of the sheet's close button."
+  },
+  "checkInWhichHabit": "Which habit?",
+  "@checkInWhichHabit": {
+    "description": "Label above the habit choices."
+  },
+  "checkInHabitDone": "{habit} · done",
+  "@checkInHabitDone": {
+    "description": "A habit already checked in today.",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "checkInNoteLabel": "A line for future you",
+  "@checkInNoteLabel": {
+    "description": "Label above the note field."
+  },
+  "checkInNoteHint": "Ano’ng nangyari today?",
+  "@checkInNoteHint": {
+    "description": "Placeholder in the note field (Taglish in English too, as in the prototype)."
+  },
+  "checkInMoodLabel": "How did today feel?",
+  "@checkInMoodLabel": {
+    "description": "Label above the mood choices."
+  },
+  "moodRough": "Rough",
+  "@moodRough": {
+    "description": "Mood 1 of 5."
+  },
+  "moodMeh": "Meh",
+  "@moodMeh": {
+    "description": "Mood 2 of 5."
+  },
+  "moodOkay": "Okay",
+  "@moodOkay": {
+    "description": "Mood 3 of 5."
+  },
+  "moodGood": "Good",
+  "@moodGood": {
+    "description": "Mood 4 of 5."
+  },
+  "moodGreat": "Great",
+  "@moodGreat": {
+    "description": "Mood 5 of 5."
+  },
+  "checkInPrivacy": "Note and mood stay on your phone. Only the habit is shared.",
+  "@checkInPrivacy": {
+    "description": "Privacy line above the main button."
+  },
+  "checkInSubmit": "Light up today",
+  "@checkInSubmit": {
+    "description": "Main button: save the check-in."
   }
 }
