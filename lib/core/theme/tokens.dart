@@ -84,9 +84,42 @@ abstract final class GridColors {
   static const Color glow3 = Color(0xFFE0892F);
   static const Color glow4 = Color(0xFFB4531B);
 
-  /// Not in the plan: empty squares at night use the raised night surface so
-  /// they don't glare. Placeholder until the Tokens board defines it.
-  static const Color emptyNight = NightColors.surfaceRaised;
+  /// Soft outer glow on the brightest squares (Tokens board / Home:
+  /// `0 0 6px rgba(224,137,47,0.55)`).
+  static const Color glow = Color(0x8CE0892F);
+
+  /// Not in the plan: empty squares at night — dim, but a step lighter than
+  /// the night cards (#26231C) so they don't disappear into them. Placeholder
+  /// until the Tokens board defines it.
+  static const Color emptyNight = Color(0xFF3B372E);
+}
+
+/// The habit colors offered in CreateHabit (prototype), stored on the habit
+/// as `#RRGGBB`. Order is the order shown; the first is the default.
+enum HabitColor {
+  coral(Color(0xFFE8472A)),
+  orange(Color(0xFFF38D33)),
+  yellow(Color(0xFFFBC433)),
+  green(Color(0xFF3CCF6E)),
+  blue(Color(0xFF2AA8E8)),
+  purple(Color(0xFF8B5CF6)),
+  pink(Color(0xFFF472B6)),
+  teal(Color(0xFF14B8A6))
+  ;
+
+  const HabitColor(this.color);
+
+  final Color color;
+
+  /// `#RRGGBB`, as stored in `habits.color`.
+  String get hex {
+    final rgb = color.toARGB32() & 0xFFFFFF;
+    return '#${rgb.toRadixString(16).padLeft(6, '0').toUpperCase()}';
+  }
+
+  /// The option matching a stored hex, if any.
+  static HabitColor? fromHex(String hex) =>
+      values.where((c) => c.hex == hex.toUpperCase()).firstOrNull;
 }
 
 /// Font family names, as declared in `pubspec.yaml`.
@@ -105,7 +138,15 @@ abstract final class FontFamilies {
 abstract final class Spacing {
   static const double xs = 4;
   static const double sm = 8;
+
+  /// 12 px — gaps between related items (prototype screens).
+  static const double smd = 12;
+
   static const double md = 16;
+
+  /// 20 px — card and sheet padding (prototype screens).
+  static const double mlg = 20;
+
   static const double lg = 24;
   static const double xl = 32;
   static const double xxl = 48;
@@ -119,6 +160,9 @@ abstract final class Radii {
   static const double lg = 16;
   static const double xl = 24;
   static const double full = 9999;
+
+  /// Swatches and day toggles (CreateHabit).
+  static const double smd = 12;
 
   /// Raised content cards (Home grid card, CreateHabit name card).
   static const double card = 20;
@@ -139,10 +183,15 @@ abstract final class ControlSizes {
   static const double touch = 44;
 }
 
-/// Contribution grid geometry (Groove `grid`; 53 weeks per PROJECT_PLAN.md M2).
+/// Contribution grid geometry from the v1 prototype (Home: 12 px squares,
+/// 3 px gaps; HabitDetail 9 px; Profile 8 px). 53 weeks per PROJECT_PLAN.md M2.
 abstract final class GridMetrics {
-  static const double cellSize = 10;
-  static const double cellGap = 2;
+  static const double cellSize = 12;
+  static const double cellGap = 3;
+
+  /// Corner radius as a fraction of the square (12 → 3 px, 8 → 2 px).
+  static const double cornerRatio = 0.25;
+
   static const int weeks = 53;
   static const int daysPerWeek = 7;
 }

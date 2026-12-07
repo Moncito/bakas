@@ -3,5 +3,442 @@
   "appTitle": "Bakas",
   "@appTitle": {
     "description": "App name shown by the OS (task switcher, accessibility). Brand name, not translated."
+  },
+  "tabToday": "Today",
+  "@tabToday": {
+    "description": "Bottom tab: today's habits and grid (Home)."
+  },
+  "tabMemories": "Memories",
+  "@tabMemories": {
+    "description": "Bottom tab: past days and the time-dial."
+  },
+  "tabFriends": "Friends",
+  "@tabFriends": {
+    "description": "Bottom tab: friends' grids and shared bakas (Feed)."
+  },
+  "tabYou": "You",
+  "@tabYou": {
+    "description": "Bottom tab: your profile and year."
+  },
+  "homeGreetingMorning": "Magandang umaga",
+  "@homeGreetingMorning": {
+    "description": "Greeting 05:00–10:59. Filipino in every language (brand voice, from the prototype)."
+  },
+  "homeGreetingNoon": "Magandang tanghali",
+  "@homeGreetingNoon": {
+    "description": "Greeting 11:00–12:59."
+  },
+  "homeGreetingAfternoon": "Magandang hapon",
+  "@homeGreetingAfternoon": {
+    "description": "Greeting 13:00–17:59."
+  },
+  "homeGreetingEvening": "Magandang gabi",
+  "@homeGreetingEvening": {
+    "description": "Greeting 18:00–04:59."
+  },
+  "homeGreetingWelcome": "Welcome",
+  "@homeGreetingWelcome": {
+    "description": "Greeting before the first check-in (EmptyHome)."
+  },
+  "homeGreetingLine": "{greeting}, {name}.",
+  "@homeGreetingLine": {
+    "description": "Home heading. The name is shown in italics.",
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGridTitle": "Your year in bakas",
+  "@homeGridTitle": {
+    "description": "Title of the grid card."
+  },
+  "homeGridHint": "Tap a square to step into that day",
+  "@homeGridHint": {
+    "description": "Hint under the grid."
+  },
+  "homeGridSemantics": "Your year: {count, plural, =1{1 day lit} other{{count} days lit}}",
+  "@homeGridSemantics": {
+    "description": "Screen-reader summary of the grid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLegendDim": "dim",
+  "@homeLegendDim": {
+    "description": "Grid legend, left end."
+  },
+  "homeLegendBright": "bright",
+  "@homeLegendBright": {
+    "description": "Grid legend, right end."
+  },
+  "homeStatStreak": "day streak",
+  "@homeStatStreak": {
+    "description": "Stat tile under the streak number."
+  },
+  "homeStatDaysLit": "days lit",
+  "@homeStatDaysLit": {
+    "description": "Stat tile under the days-lit number."
+  },
+  "homeStatDoneToday": "done today",
+  "@homeStatDoneToday": {
+    "description": "Stat tile under 'done/total'."
+  },
+  "homeTodayHeading": "Today",
+  "@homeTodayHeading": {
+    "description": "Heading above today's habits."
+  },
+  "homeHabitsHeading": "Your habits",
+  "@homeHabitsHeading": {
+    "description": "Heading above the habits before the first check-in."
+  },
+  "homeCheckInCta": "Leave today’s bakas",
+  "@homeCheckInCta": {
+    "description": "Main button: open the check-in sheet."
+  },
+  "homeFirstCheckInCta": "Leave your first bakas",
+  "@homeFirstCheckInCta": {
+    "description": "Main button before the first check-in."
+  },
+  "homeEmptyTitle": "Your grid starts today.",
+  "@homeEmptyTitle": {
+    "description": "Grid card title before the first check-in."
+  },
+  "homeEmptyBody": "That outlined square is today. Leave your first bakas and watch it light up.",
+  "@homeEmptyBody": {
+    "description": "Grid card text before the first check-in."
+  },
+  "homeProfile": "Profile",
+  "@homeProfile": {
+    "description": "Screen-reader label of the avatar button."
+  },
+  "habitStreakDays": "{count, plural, =1{1 DAY} other{{count} DAYS}}",
+  "@habitStreakDays": {
+    "description": "Habit row meta: current streak.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitNotYet": "NOT YET",
+  "@habitNotYet": {
+    "description": "Habit row meta before the habit's first check-in."
+  },
+  "habitMarkDone": "Mark {habit} done",
+  "@habitMarkDone": {
+    "description": "Screen-reader label of the check button.",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDone": "{habit}, done",
+  "@habitDone": {
+    "description": "Screen-reader label of a done habit's check button.",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "checkInTitle": "Leave today’s bakas",
+  "@checkInTitle": {
+    "description": "Check-in sheet heading."
+  },
+  "checkInTitleEmphasis": "bakas",
+  "@checkInTitleEmphasis": {
+    "description": "Word of checkInTitle shown in italics; must appear in checkInTitle."
+  },
+  "checkInClose": "Close",
+  "@checkInClose": {
+    "description": "Screen-reader label of the sheet's close button."
+  },
+  "checkInWhichHabit": "Which habit?",
+  "@checkInWhichHabit": {
+    "description": "Label above the habit choices."
+  },
+  "checkInHabitDone": "{habit} · done",
+  "@checkInHabitDone": {
+    "description": "A habit already checked in today.",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "checkInNoteLabel": "A line for future you",
+  "@checkInNoteLabel": {
+    "description": "Label above the note field."
+  },
+  "checkInNoteHint": "Ano’ng nangyari today?",
+  "@checkInNoteHint": {
+    "description": "Placeholder in the note field (Taglish in English too, as in the prototype)."
+  },
+  "checkInMoodLabel": "How did today feel?",
+  "@checkInMoodLabel": {
+    "description": "Label above the mood choices."
+  },
+  "moodRough": "Rough",
+  "@moodRough": {
+    "description": "Mood 1 of 5."
+  },
+  "moodMeh": "Meh",
+  "@moodMeh": {
+    "description": "Mood 2 of 5."
+  },
+  "moodOkay": "Okay",
+  "@moodOkay": {
+    "description": "Mood 3 of 5."
+  },
+  "moodGood": "Good",
+  "@moodGood": {
+    "description": "Mood 4 of 5."
+  },
+  "moodGreat": "Great",
+  "@moodGreat": {
+    "description": "Mood 5 of 5."
+  },
+  "checkInPrivacy": "Note and mood stay on your phone. Only the habit is shared.",
+  "@checkInPrivacy": {
+    "description": "Privacy line above the main button."
+  },
+  "checkInSubmit": "Light up today",
+  "@checkInSubmit": {
+    "description": "Main button: save the check-in."
+  },
+  "habitNewTitle": "New habit",
+  "@habitNewTitle": {
+    "description": "Top bar title when creating a habit."
+  },
+  "habitEditTitle": "Edit habit",
+  "@habitEditTitle": {
+    "description": "Top bar title when editing a habit."
+  },
+  "habitCancel": "Cancel",
+  "@habitCancel": {
+    "description": "Top bar: leave without saving."
+  },
+  "habitSave": "Save",
+  "@habitSave": {
+    "description": "Top bar: save."
+  },
+  "habitNameLabel": "Habit name",
+  "@habitNameLabel": {
+    "description": "Label above the name field."
+  },
+  "habitNameHint": "Morning run",
+  "@habitNameHint": {
+    "description": "Example shown in an empty name field."
+  },
+  "habitNameRequired": "Give your habit a name",
+  "@habitNameRequired": {
+    "description": "Error when saving without a name."
+  },
+  "habitColorLabel": "Color",
+  "@habitColorLabel": {
+    "description": "Label above the color choices."
+  },
+  "colorCoral": "Coral",
+  "@colorCoral": {
+    "description": "Habit color name (screen readers)."
+  },
+  "colorOrange": "Orange",
+  "@colorOrange": {
+    "description": "Habit color name (screen readers)."
+  },
+  "colorYellow": "Yellow",
+  "@colorYellow": {
+    "description": "Habit color name (screen readers)."
+  },
+  "colorGreen": "Green",
+  "@colorGreen": {
+    "description": "Habit color name (screen readers)."
+  },
+  "colorBlue": "Blue",
+  "@colorBlue": {
+    "description": "Habit color name (screen readers)."
+  },
+  "colorPurple": "Purple",
+  "@colorPurple": {
+    "description": "Habit color name (screen readers)."
+  },
+  "colorPink": "Pink",
+  "@colorPink": {
+    "description": "Habit color name (screen readers)."
+  },
+  "colorTeal": "Teal",
+  "@colorTeal": {
+    "description": "Habit color name (screen readers)."
+  },
+  "habitHowOften": "How often?",
+  "@habitHowOften": {
+    "description": "Label above the schedule choice."
+  },
+  "habitEveryDay": "Every day",
+  "@habitEveryDay": {
+    "description": "Schedule: every day."
+  },
+  "habitSomeDays": "Some days",
+  "@habitSomeDays": {
+    "description": "Schedule: chosen weekdays."
+  },
+  "habitDaysRequired": "Pick at least one day",
+  "@habitDaysRequired": {
+    "description": "Error when 'Some days' has no day chosen."
+  },
+  "habitCreateCta": "Create habit",
+  "@habitCreateCta": {
+    "description": "Main button when creating."
+  },
+  "habitBreakHeading": "TAKING A BREAK?",
+  "@habitBreakHeading": {
+    "description": "Section heading on Edit habit."
+  },
+  "habitArchive": "Archive habit",
+  "@habitArchive": {
+    "description": "Row and confirm button: archive."
+  },
+  "habitArchiveDetail": "Hide it. Its squares stay on your grid.",
+  "@habitArchiveDetail": {
+    "description": "Explains archiving."
+  },
+  "habitArchiveTitle": "Archive {habit}?",
+  "@habitArchiveTitle": {
+    "description": "Archive confirmation heading; the habit name is in italics.",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "habitArchiveBody": "It leaves your Today list. Its lit days stay on your grid.",
+  "@habitArchiveBody": {
+    "description": "Archive confirmation text."
+  },
+  "habitKeep": "Keep it",
+  "@habitKeep": {
+    "description": "Dismiss a confirmation without changes."
+  },
+  "habitDelete": "Delete habit and its check-ins",
+  "@habitDelete": {
+    "description": "Row: delete the habit and its check-ins."
+  },
+  "habitDeleteTitle": "Delete {habit}?",
+  "@habitDeleteTitle": {
+    "description": "Delete confirmation heading; the habit name is in italics.",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleteBody": "This removes the habit and every check-in, including notes and moods. It can’t be undone.",
+  "@habitDeleteBody": {
+    "description": "Delete confirmation text."
+  },
+  "habitDeleteConfirm": "Delete",
+  "@habitDeleteConfirm": {
+    "description": "Delete confirmation button."
+  },
+  "homeNewHabit": "New habit",
+  "@homeNewHabit": {
+    "description": "Link next to the Today heading: create a habit."
+  },
+  "habitBack": "Back",
+  "@habitBack": {
+    "description": "Screen-reader label of the back button."
+  },
+  "habitDetailEdit": "Edit",
+  "@habitDetailEdit": {
+    "description": "Button on Habit detail: open Edit habit."
+  },
+  "habitMetaDaily": "DAILY",
+  "@habitMetaDaily": {
+    "description": "Schedule label for an every-day habit (uppercase mono)."
+  },
+  "habitMetaSince": "SINCE {date}",
+  "@habitMetaSince": {
+    "description": "When the habit started, e.g. SINCE JUN 2025.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "habitStatCurrent": "current",
+  "@habitStatCurrent": {
+    "description": "Stat tile: current streak."
+  },
+  "habitStatBest": "best",
+  "@habitStatBest": {
+    "description": "Stat tile: best streak."
+  },
+  "habitStatTotal": "total",
+  "@habitStatTotal": {
+    "description": "Stat tile: total days checked in."
+  },
+  "habitStatThisMonth": "this month",
+  "@habitStatThisMonth": {
+    "description": "Stat tile: share of this month's due days done."
+  },
+  "habitGridSemantics": "{count, plural, =1{1 day checked in} other{{count} days checked in}}",
+  "@habitGridSemantics": {
+    "description": "Screen-reader summary of a habit's grid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitRecentHeading": "Recent bakas",
+  "@habitRecentHeading": {
+    "description": "Heading above the latest check-ins."
+  },
+  "habitSeeAll": "See all",
+  "@habitSeeAll": {
+    "description": "Link to Memories."
+  },
+  "recentToday": "TODAY",
+  "@recentToday": {
+    "description": "Date label of a check-in made today."
+  },
+  "recentYesterday": "YESTERDAY",
+  "@recentYesterday": {
+    "description": "Date label of a check-in made yesterday."
+  },
+  "recentNoNote": "No note",
+  "@recentNoNote": {
+    "description": "Shown for a check-in without a note or mood."
+  },
+  "habitNoCheckIns": "Your first bakas for this habit will show here.",
+  "@habitNoCheckIns": {
+    "description": "Recent bakas, before any check-in."
+  },
+  "checkInPhoto": "Photo",
+  "@checkInPhoto": {
+    "description": "Check-in tile: add a photo."
+  },
+  "checkInTakePhoto": "Take a photo",
+  "@checkInTakePhoto": {
+    "description": "Photo source: camera."
+  },
+  "checkInChoosePhoto": "Choose from your photos",
+  "@checkInChoosePhoto": {
+    "description": "Photo source: photo library."
+  },
+  "checkInRemovePhoto": "Remove photo",
+  "@checkInRemovePhoto": {
+    "description": "Screen-reader label: remove the chosen photo."
+  },
+  "checkInPhotoHint": "Photos stay on your phone and are saved smaller to spare your data.",
+  "@checkInPhotoHint": {
+    "description": "Under the photo choices."
   }
 }

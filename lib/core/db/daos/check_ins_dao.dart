@@ -30,6 +30,23 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
     return query.watch();
   }
 
+  /// Every live check-in of the user between [from] and [to] (inclusive),
+  /// across all habits — the data behind the Home grid and stats.
+  Stream<List<CheckInRow>> watchUserCheckIns(
+    String userId, {
+    required LocalDate from,
+    required LocalDate to,
+  }) {
+    final query = select(checkIns)
+      ..where(
+        (c) =>
+            c.userId.equals(userId) &
+            c.deletedAt.isNull() &
+            c.checkedDate.isBetweenValues(from.iso, to.iso),
+      );
+    return query.watch();
+  }
+
   /// Every live check-in of the user on [date] — the data behind a Day.
   Stream<List<CheckInRow>> watchDay(String userId, LocalDate date) {
     final query = select(checkIns)
@@ -45,13 +62,16 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
   /// Checks in [habitId] on [date] and returns the check-in id.
   ///
   /// Checking in again on the same day updates that day's check-in (and
-  /// revives it if it was undone) instead of creating a duplicate.
+  /// revives it if it was undone) instead of creating a duplicate. Fields
+  /// passed as null keep their saved value, so a quick check-in from Home
+  /// never wipes a note written earlier.
   Future<String> checkIn({
     required String habitId,
     required String userId,
     required LocalDate date,
     String? note,
     String? photoPath,
+    Mood? mood,
     DateTime? now,
   }) {
     final timestamp = (now ?? DateTime.now()).toUtc();
@@ -66,8 +86,9 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
       if (existing != null) {
         await (update(checkIns)..where((c) => c.id.equals(existing.id))).write(
           CheckInsCompanion(
-            note: Value(note),
-            photoPath: Value(photoPath),
+            note: Value.absentIfNull(note),
+            photoPath: Value.absentIfNull(photoPath),
+            mood: Value.absentIfNull(mood),
             deletedAt: const Value(null),
             updatedAt: Value(timestamp),
           ),
@@ -84,6 +105,7 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
           checkedDate: date.iso,
           note: Value(note),
           photoPath: Value(photoPath),
+          mood: Value(mood),
           createdAt: timestamp,
           updatedAt: timestamp,
         ),

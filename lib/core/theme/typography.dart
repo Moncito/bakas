@@ -103,7 +103,14 @@ TextTheme bakasTextTheme(Color ink) {
 /// Text styles outside Material's [TextTheme]. Read with `context.bakasText`.
 @immutable
 class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
-  const BakasTextStyles({required this.wordmark});
+  const BakasTextStyles({
+    required this.wordmark,
+    required this.screenTitle,
+    required this.statNumber,
+    required this.sheetTitle,
+    required this.noteInput,
+    required this.nameInput,
+  });
 
   factory BakasTextStyles.forInk(Color ink) => BakasTextStyles(
     wordmark: _inter(
@@ -112,20 +119,86 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       letterSpacing: -1.5,
       weight: FontWeight.w900,
     ).copyWith(color: ink),
+    screenTitle: TextStyle(
+      fontFamily: FontFamilies.serif,
+      fontSize: 40,
+      height: 44 / 40,
+      letterSpacing: -0.5,
+      color: ink,
+    ),
+    statNumber: TextStyle(
+      fontFamily: FontFamilies.mono,
+      fontSize: 24,
+      height: 30 / 24,
+      fontWeight: FontWeight.w700,
+      color: ink,
+    ),
+    sheetTitle: TextStyle(
+      fontFamily: FontFamilies.serif,
+      fontSize: 32,
+      height: 36 / 32,
+      color: ink,
+    ),
+    noteInput: TextStyle(
+      fontFamily: FontFamilies.serif,
+      fontSize: 19,
+      height: 24 / 19,
+      color: ink,
+    ),
+    nameInput: TextStyle(
+      fontFamily: FontFamilies.serif,
+      fontSize: 26,
+      height: 32 / 26,
+      color: ink,
+    ),
   );
 
   /// The "bakas" wordmark (Groove `typography.wordmark`).
   final TextStyle wordmark;
 
+  /// Serif 40 / 44 screen headings — "Magandang gabi, *Sainty*.",
+  /// "Memories", "Friends" (prototype).
+  final TextStyle screenTitle;
+
+  /// Mono 24 bold numbers in stat tiles (Home: "34 day streak").
+  final TextStyle statNumber;
+
+  /// Serif 32 / 36 sheet headings ("Leave today's *bakas*").
+  final TextStyle sheetTitle;
+
+  /// Serif 19 / 24 for writing a note ("A line for future you").
+  final TextStyle noteInput;
+
+  /// Serif 26 / 32 for a habit's name (CreateHabit / EditHabit).
+  final TextStyle nameInput;
+
   @override
-  BakasTextStyles copyWith({TextStyle? wordmark}) =>
-      BakasTextStyles(wordmark: wordmark ?? this.wordmark);
+  BakasTextStyles copyWith({
+    TextStyle? wordmark,
+    TextStyle? screenTitle,
+    TextStyle? statNumber,
+    TextStyle? sheetTitle,
+    TextStyle? noteInput,
+    TextStyle? nameInput,
+  }) => BakasTextStyles(
+    wordmark: wordmark ?? this.wordmark,
+    screenTitle: screenTitle ?? this.screenTitle,
+    statNumber: statNumber ?? this.statNumber,
+    sheetTitle: sheetTitle ?? this.sheetTitle,
+    noteInput: noteInput ?? this.noteInput,
+    nameInput: nameInput ?? this.nameInput,
+  );
 
   @override
   BakasTextStyles lerp(BakasTextStyles? other, double t) {
     if (other == null) return this;
     return BakasTextStyles(
       wordmark: TextStyle.lerp(wordmark, other.wordmark, t)!,
+      screenTitle: TextStyle.lerp(screenTitle, other.screenTitle, t)!,
+      statNumber: TextStyle.lerp(statNumber, other.statNumber, t)!,
+      sheetTitle: TextStyle.lerp(sheetTitle, other.sheetTitle, t)!,
+      noteInput: TextStyle.lerp(noteInput, other.noteInput, t)!,
+      nameInput: TextStyle.lerp(nameInput, other.nameInput, t)!,
     );
   }
 }

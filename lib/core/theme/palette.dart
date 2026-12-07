@@ -28,6 +28,7 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     required this.glow2,
     required this.glow3,
     required this.glow4,
+    required this.gridGlow,
   });
 
   static const BakasPalette day = BakasPalette(
@@ -51,6 +52,7 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     glow2: GridColors.glow2,
     glow3: GridColors.glow3,
     glow4: GridColors.glow4,
+    gridGlow: GridColors.glow,
   );
 
   static const BakasPalette night = BakasPalette(
@@ -74,6 +76,7 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     glow2: GridColors.glow2,
     glow3: GridColors.glow3,
     glow4: GridColors.glow4,
+    gridGlow: GridColors.glow,
   );
 
   final Color background;
@@ -109,6 +112,9 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
   final Color glow3;
   final Color glow4;
 
+  /// Glow behind level-4 squares.
+  final Color gridGlow;
+
   /// Grid color for an activity [level]: 0 = empty, 1–4 = glow1–glow4.
   /// Values outside 0–4 are clamped.
   Color gridLevel(int level) => switch (level) {
@@ -141,6 +147,7 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     Color? glow2,
     Color? glow3,
     Color? glow4,
+    Color? gridGlow,
   }) {
     return BakasPalette(
       background: background ?? this.background,
@@ -163,6 +170,7 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
       glow2: glow2 ?? this.glow2,
       glow3: glow3 ?? this.glow3,
       glow4: glow4 ?? this.glow4,
+      gridGlow: gridGlow ?? this.gridGlow,
     );
   }
 
@@ -191,6 +199,7 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
       glow2: mix(glow2, other.glow2),
       glow3: mix(glow3, other.glow3),
       glow4: mix(glow4, other.glow4),
+      gridGlow: mix(gridGlow, other.gridGlow),
     );
   }
 }

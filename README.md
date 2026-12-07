@@ -33,6 +33,10 @@ cp .env.example .env      # bakas-dev URL + publishable key only — never commi
 flutter run --dart-define-from-file=.env
 ```
 
+**Demo mode** — see the app without Supabase or signing in: set `BAKAS_DEMO=true` in `.env`
+and run as above. You're signed in as a demo user with three sample habits and a year of
+check-ins, in an in-memory database that resets every launch. Release builds ignore the flag.
+
 Code generation (Riverpod, freezed, Drift):
 
 ```bash
@@ -46,6 +50,29 @@ dart format --set-exit-if-changed .
 flutter analyze
 flutter test
 ```
+
+### Golden tests
+
+Shared widgets have [alchemist](https://pub.dev/packages/alchemist) golden tests in two sets:
+
+| Set | Rendering | Compared | Refresh |
+|---|---|---|---|
+| `test/**/goldens/macos/` | real fonts | locally only (`flutter test`) | `flutter test --update-goldens` on a Mac |
+| `test/**/goldens/ci/` | text drawn as blocks, generated on Linux | exactly, on CI only | the **Update CI goldens** workflow (artifact) |
+
+After an intended UI change, refresh both: update the macOS goldens locally, push the branch,
+run the workflow on it, then download its `ci-goldens` artifact and commit it yourself (the
+workflow never commits, so every commit stays yours):
+
+```bash
+gh workflow run update-goldens.yml --ref <your-branch>
+gh run watch "$(gh run list --workflow update-goldens.yml --limit 1 --json databaseId --jq '.[0].databaseId')"
+gh run download --name ci-goldens --dir test
+git add 'test/**/goldens/ci/*.png' && git commit -m "test: update CI goldens"
+```
+
+Don't commit `goldens/ci` images generated on macOS — Linux anti-aliases differently, so CI
+would fail.
 
 ## Supabase (bakas-dev)
 
@@ -90,6 +117,30 @@ The app never connects to the production project during development.
 - **`feature/m1-shared-widgets`** — Milestone 1, task 6. Shared widgets from the design canvas:
   buttons, icon button, cards, bottom sheet, empty state, with alchemist golden tests in day,
   night and large text.
+- **`feature/m2-tab-shell`** — Milestone 2, task 1. The design's 4-tab bar (Today, Memories,
+  Friends, You) as a `StatefulShellRoute`; detail screens open full screen over the tabs;
+  check-in, settings and friend profile paths aligned with the prototype.
+- **`feature/m2-grid-math`** — Milestone 2, task 2. Grid, streak and date math ported from
+  Groove (`lib/grid.ts`, `lib/streak.ts`, `lib/dates.ts`): Sunday-aligned 53-week grid, glow
+  levels, current / best / total streaks on local calendar days, with unit tests.
+- **`feature/m2-grid-painter`** — Milestone 2, task 3. `HabitGrid`: the contribution grid as one
+  `CustomPainter` (light scale + glow, per-habit color, today's pulse), tap a day with a haptic,
+  opens scrolled to today, goldens.
+- **`feature/m2-home-demo`** — Milestone 2, task 4. The real Home screen from the prototype
+  (greeting, year grid, stats, today's habits with one-tap check-in, check-in button) reading
+  live from Drift, plus a developer demo mode with seeded sample data.
+- **`feature/m2-check-in`** — Milestone 2, task 5. The check-in sheet from the prototype (habit
+  picker, private note and mood, "Light up today"), sheet routing, and Drift schema v2 with a
+  tested migration adding `check_ins.mood`.
+- **`feature/m2-habit-form`** — Milestone 2, task 6. Create and edit habits from the prototype
+  (name, color, every day / some days), archive and delete with confirmation, and a "New habit"
+  link on Home.
+- **`feature/m2-habit-detail`** — Milestone 2, task 7. Habit detail from the prototype: title,
+  schedule, current / best / total / this-month tiles, the habit's own 26-week grid with month
+  labels, recent bakas, and Edit.
+- **`feature/m2-photo-check-in`** — Milestone 2, task 8. Photo check-ins with the phone's own
+  camera and library (`image_picker`), resized for low-data mode and kept privately on the
+  phone (`path_provider`), photo thumbnails on habit detail, and visible empty squares at night.
 
 ## Workflow
 

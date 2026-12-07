@@ -1,0 +1,64 @@
+name: Update CI goldens
+
+# Regenerates the alchemist CI goldens (`**/goldens/ci/*.png`) on Linux — the
+# same platform CI compares them on — and uploads them as the `ci-goldens`
+# artifact. It never commits: Sainty is the only author in this repo, and
+# commits pushed by the workflow token would not trigger CI anyway.
+#
+#   gh workflow run update-goldens.yml --ref <your-branch>
+#   gh run watch "$(gh run list --workflow update-goldens.yml --limit 1 --json databaseId --jq '.[0].databaseId')"
+#   gh run download --name ci-goldens --dir test
+#   git add 'test/**/goldens/ci/*.png' && git commit -m "test: update CI goldens"
+#
+# macOS (platform) goldens are refreshed locally with `flutter test --update-goldens`.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-goldens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update:
+    name: Regenerate CI goldens
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # Keep in sync with ci.yml.
+          flutter-version: 3.41.1
+          cache: true
+
+      - name: Install SQLite (Drift tests use an in-memory database)
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate localizations
+        run: flutter gen-l10n
+
+      - name: Generate code
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Regenerate CI goldens
+        # CI=true skips platform goldens, so only goldens/ci is written.
+        run: CI=true flutter test --update-goldens
+
+      - name: Upload CI goldens
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-goldens
+          # Paths are kept relative to test/, so `gh run download --dir test`
+          # puts each file back where it belongs.
+          path: test/**/goldens/ci/*.png
+          if-no-files-found: error
+          retention-days: 7

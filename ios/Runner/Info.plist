@@ -14,6 +14,10 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Bakas uses the camera so you can add a photo to today’s check-in. Photos stay on your phone unless you share them.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Bakas opens your photos so you can add one to a check-in. Photos stay on your phone unless you share them.</string>
 	<key>CFBundleLocalizations</key>
 	<array>
 		<string>en</string>

@@ -1,0 +1,287 @@
+import 'dart:io';
+
+import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/db/tables/check_ins.dart';
+import 'package:bakas/core/media/photo_store.dart';
+import 'package:bakas/core/router/app_router.dart';
+import 'package:bakas/core/utils/local_date.dart';
+import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
+import 'package:bakas/features/habits/presentation/home_screen.dart';
+import 'package:bakas/shared/widgets/local_photo.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/db/test_database.dart';
+import '../../../helpers/pump_app.dart';
+
+final _today = LocalDate.parse('2026-12-06');
+
+/// In-memory photo store: no disk I/O inside fake-async widget tests.
+class _FakePhotoStore extends PhotoStore {
+  _FakePhotoStore()
+    : super(picker: (_) async => null, root: Directory('/nonexistent'));
+
+  final List<PhotoSource> asked = [];
+  final List<String> removed = [];
+  int _next = 0;
+
+  @override
+  Future<String?> add(PhotoSource source) async {
+    asked.add(source);
+    return 'photos/test-${_next++}.jpg';
+  }
+
+  @override
+  Future<void> remove(String path) async => removed.add(path);
+}
+
+void main() {
+  late AppDatabase db;
+  late String run;
+  late String read;
+  late String journal;
+
+  setUp(() async {
+    db = openTestDatabase();
+    Future<String> add(String name, String color) => db.habitsDao.createHabit(
+      userId: 'u1',
+      name: name,
+      icon: 'x',
+      color: color,
+      now: DateTime.utc(2026),
+    );
+    run = await add('Morning run', '#E8472A');
+    read = await add('Read', '#2AA8E8');
+    journal = await add('Journal one line', '#8B5CF6');
+    await db.checkInsDao.checkIn(habitId: run, userId: 'u1', date: _today);
+  });
+
+  late _FakePhotoStore photos;
+
+  Future<GoRouter> openSheet(WidgetTester tester, {String? habit}) async {
+    tester.view
+      ..physicalSize = const Size(1170, 2532)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    photos = _FakePhotoStore();
+    final container = await pumpBakasApp(
+      tester,
+      database: db,
+      clock: () => DateTime(2026, 12, 6, 21, 58),
+      overrides: [
+        photoStoreProvider.overrideWith((ref) async => photos),
+        documentsDirectoryProvider.overrideWith(
+          (ref) async => Directory('/nonexistent'),
+        ),
+      ],
+    );
+    final router = container.read(appRouterProvider)
+      ..go(habit == null ? '/check-in' : '/check-in?habit=$habit');
+    await tester.pumpAndSettle();
+    return router;
+  }
+
+  Future<List<CheckInRow>> todays(WidgetTester tester) async =>
+      (await tester.runAsync(
+        () => db.checkInsDao.watchDay('u1', _today).first,
+      ))!;
+
+  Finder selected(String label) => find.byWidgetPredicate(
+    (w) =>
+        w is Semantics &&
+        (w.properties.selected ?? false) &&
+        w.child != null &&
+        find
+            .descendant(of: find.byWidget(w), matching: find.text(label))
+            .evaluate()
+            .isNotEmpty,
+  );
+
+  testWidgets('shows the prototype layout over Home', (tester) async {
+    await openSheet(tester);
+
+    expect(find.byType(CheckInSheet), findsOneWidget);
+    expect(find.byType(HomeScreen), findsOneWidget); // still underneath
+    expect(
+      find.text('Leave today’s bakas', findRichText: true),
+      findsWidgets,
+    );
+    expect(find.text('Which habit?'), findsOneWidget);
+    expect(find.text('Morning run · done'), findsOneWidget);
+    expect(find.text('A line for future you'), findsOneWidget);
+    expect(find.text('How did today feel?'), findsOneWidget);
+    for (final mood in ['Rough', 'Meh', 'Okay', 'Good', 'Great']) {
+      expect(find.text(mood), findsOneWidget, reason: mood);
+    }
+    expect(
+      find.text('Note and mood stay on your phone. Only the habit is shared.'),
+      findsOneWidget,
+    );
+    expect(find.text('Light up today'), findsOneWidget);
+  });
+
+  testWidgets('preselects the first habit not done today', (tester) async {
+    await openSheet(tester);
+
+    expect(selected('Read'), findsOneWidget);
+    expect(selected('Morning run · done'), findsNothing);
+  });
+
+  testWidgets('?habit= preselects a habit', (tester) async {
+    await openSheet(tester, habit: journal);
+
+    expect(selected('Journal one line'), findsOneWidget);
+  });
+
+  testWidgets('saves habit, note and mood, then closes', (tester) async {
+    await openSheet(tester);
+
+    await tester.tap(find.text('Journal one line'));
+    await tester.enterText(
+      find.byType(TextField),
+      '  Long shift pero masaya. ',
+    );
+    await tester.tap(find.text('Good'));
+    await tester.pump();
+    await tester.tap(find.text('Light up today'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CheckInSheet), findsNothing);
+    final saved = (await todays(
+      tester,
+    )).singleWhere((c) => c.habitId == journal);
+    expect(saved.note, 'Long shift pero masaya.');
+    expect(saved.mood, Mood.good);
+    // Home behind it updated: run + journal done.
+    expect(find.text('2/3'), findsOneWidget);
+  });
+
+  testWidgets('a mood can be cleared by tapping it again', (tester) async {
+    await openSheet(tester);
+
+    await tester.tap(find.text('Meh'));
+    await tester.pump();
+    await tester.tap(find.text('Meh'));
+    await tester.pump();
+    await tester.tap(find.text('Light up today'));
+    await tester.pumpAndSettle();
+
+    final saved = (await todays(tester)).singleWhere((c) => c.habitId == read);
+    expect(saved.mood, isNull);
+    expect(saved.note, isNull);
+  });
+
+  testWidgets('Close leaves without saving', (tester) async {
+    await openSheet(tester);
+
+    await tester.tap(find.bySemanticsLabel('Close'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CheckInSheet), findsNothing);
+    expect(await todays(tester), hasLength(1));
+  });
+
+  testWidgets('works in Filipino', (tester) async {
+    tester.view
+      ..physicalSize = const Size(1170, 2532)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final container = await pumpBakasApp(
+      tester,
+      database: db,
+      locale: const Locale('fil'),
+    );
+    container.read(appRouterProvider).go('/check-in');
+    await tester.pumpAndSettle();
+
+    expect(find.text('Aling habit?'), findsOneWidget);
+    expect(find.text('Pailawan ang araw na ito'), findsOneWidget);
+    expect(find.text('Morning run · tapos na'), findsOneWidget);
+  });
+
+  group('photo', () {
+    Future<void> addPhoto(WidgetTester tester, String source) async {
+      await tester.tap(find.text('Photo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(source));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('take a photo, then light up today with it', (tester) async {
+      await openSheet(tester);
+
+      await addPhoto(tester, 'Take a photo');
+      expect(photos.asked, [PhotoSource.camera]);
+      expect(find.byType(LocalPhoto), findsOneWidget);
+      expect(find.bySemanticsLabel('Remove photo'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Light up today'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Light up today'));
+      await tester.pumpAndSettle();
+
+      final saved = (await todays(
+        tester,
+      )).singleWhere((c) => c.habitId == read);
+      expect(saved.photoPath, 'photos/test-0.jpg');
+      expect(photos.removed, isEmpty);
+    });
+
+    testWidgets('choose from your photos', (tester) async {
+      await openSheet(tester);
+
+      await addPhoto(tester, 'Choose from your photos');
+
+      expect(photos.asked, [PhotoSource.gallery]);
+      expect(find.byType(LocalPhoto), findsOneWidget);
+    });
+
+    testWidgets('remove deletes the photo and brings back the tile', (
+      tester,
+    ) async {
+      await openSheet(tester);
+      await addPhoto(tester, 'Take a photo');
+
+      await tester.tap(find.bySemanticsLabel('Remove photo'));
+      await tester.pumpAndSettle();
+
+      expect(photos.removed, ['photos/test-0.jpg']);
+      expect(find.byType(LocalPhoto), findsNothing);
+      expect(find.text('Photo'), findsOneWidget);
+    });
+
+    testWidgets('a new photo replaces and deletes the previous one', (
+      tester,
+    ) async {
+      await openSheet(tester);
+      await addPhoto(tester, 'Take a photo');
+
+      await tester.tap(find.byType(LocalPhoto));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Take a photo'));
+      await tester.pumpAndSettle();
+
+      expect(photos.removed, ['photos/test-0.jpg']);
+      await tester.ensureVisible(find.text('Light up today'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Light up today'));
+      await tester.pumpAndSettle();
+      final saved = (await todays(
+        tester,
+      )).singleWhere((c) => c.habitId == read);
+      expect(saved.photoPath, 'photos/test-1.jpg');
+    });
+
+    testWidgets('closing without saving deletes the photo', (tester) async {
+      await openSheet(tester);
+      await addPhoto(tester, 'Take a photo');
+
+      await tester.tap(find.bySemanticsLabel('Close'));
+      await tester.pumpAndSettle();
+
+      expect(photos.removed, ['photos/test-0.jpg']);
+      expect(await todays(tester), hasLength(1)); // only the seeded run
+    });
+  });
+}

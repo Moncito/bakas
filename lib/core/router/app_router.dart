@@ -1,12 +1,17 @@
 import 'dart:async';
 
 import 'package:bakas/core/router/app_route.dart';
+import 'package:bakas/core/router/app_shell.dart';
 import 'package:bakas/core/router/auth_redirect.dart';
 import 'package:bakas/core/router/stub_screen.dart';
 import 'package:bakas/features/auth/data/auth_repository.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
+import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
+import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
+import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
-import 'package:flutter/foundation.dart';
+import 'package:bakas/shared/widgets/bakas_sheet_page.dart';
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -22,9 +27,11 @@ GoRouter appRouter(Ref ref) {
   final status = ValueNotifier<AuthStatus>(auth.currentStatus);
   final subscription = auth.watchStatus().listen((next) => status.value = next);
 
+  final rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
   final router = GoRouter(
+    navigatorKey: rootKey,
     initialLocation: '/',
-    routes: appRoutes,
+    routes: buildAppRoutes(rootKey),
     refreshListenable: status,
     redirect: (context, state) {
       final target = authRedirect(
@@ -47,20 +54,27 @@ GoRouter appRouter(Ref ref) {
 GoRoute _stub(
   String path,
   AppRoute route, {
+  GlobalKey<NavigatorState>? parent,
   List<RouteBase> routes = const [],
 }) {
   return GoRoute(
     path: path,
     name: route.name,
+    parentNavigatorKey: parent,
     builder: (context, state) => StubScreen(route: route),
     routes: routes,
   );
 }
 
-/// Route tree. Nesting mirrors the back stack: a child opens on top of its
-/// parent.
+/// Route tree, following the v1 prototype:
+///
+/// * Today, Memories, Friends and You are tabs (a [StatefulShellRoute]); each
+///   keeps its own back stack and only these four show the tab bar.
+/// * Everything opened from a tab is nested under it, so back returns to that
+///   tab, but is shown full screen over the tab bar ([rootKey]).
+/// * Get started screens live outside the tabs.
 @visibleForTesting
-final List<RouteBase> appRoutes = [
+List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
   // Get started
   _stub('/splash', AppRoute.splash),
   _stub('/welcome', AppRoute.welcome),
@@ -75,51 +89,123 @@ final List<RouteBase> appRoutes = [
   _stub('/onboarding/first-square', AppRoute.firstSquare),
   _stub('/onboarding/permissions', AppRoute.permissions),
 
-  // Home and everything opened from it
-  GoRoute(
-    path: '/',
-    name: AppRoute.home.name,
-    builder: (context, state) => const HomeScreen(),
-    routes: [
-      _stub('habits/new', AppRoute.createHabit),
-      _stub(
-        'habits/:${RouteParams.habitId}',
-        AppRoute.habitDetail,
+  StatefulShellRoute.indexedStack(
+    builder: (context, state, shell) => AppShell(navigationShell: shell),
+    branches: [
+      // Today
+      StatefulShellBranch(
         routes: [
-          _stub('edit', AppRoute.editHabit),
-          _stub(
-            'check-in',
-            AppRoute.checkIn,
+          GoRoute(
+            path: '/',
+            name: AppRoute.home.name,
+            builder: (context, state) => const HomeScreen(),
             routes: [
-              _stub('camera', AppRoute.camera),
-              _stub('voice', AppRoute.voiceRecord),
-              _stub('done', AppRoute.checkInDone),
+              // Check-in is a sheet over the current screen and picks its
+              // habit itself (CheckIn: "Which habit?"); `?habit=` preselects.
+              GoRoute(
+                path: 'check-in',
+                name: AppRoute.checkIn.name,
+                parentNavigatorKey: rootKey,
+                pageBuilder: (context, state) => BakasSheetPage<void>(
+                  key: state.pageKey,
+                  name: AppRoute.checkIn.name,
+                  child: CheckInSheet(
+                    initialHabitId: state.uri.queryParameters['habit'],
+                  ),
+                ),
+                routes: [
+                  _stub('camera', AppRoute.camera, parent: rootKey),
+                  _stub('voice', AppRoute.voiceRecord, parent: rootKey),
+                  _stub('done', AppRoute.checkInDone, parent: rootKey),
+                ],
+              ),
+              GoRoute(
+                path: 'habits/new',
+                name: AppRoute.createHabit.name,
+                parentNavigatorKey: rootKey,
+                builder: (context, state) => const HabitFormScreen(),
+              ),
+              GoRoute(
+                path: 'habits/:${RouteParams.habitId}',
+                name: AppRoute.habitDetail.name,
+                parentNavigatorKey: rootKey,
+                builder: (context, state) => HabitDetailScreen(
+                  habitId: state.pathParameters[RouteParams.habitId]!,
+                ),
+                routes: [
+                  GoRoute(
+                    path: 'edit',
+                    name: AppRoute.editHabit.name,
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) => HabitFormScreen(
+                      habitId: state.pathParameters[RouteParams.habitId],
+                    ),
+                  ),
+                  _stub(
+                    'streak-broken',
+                    AppRoute.streakBroken,
+                    parent: rootKey,
+                  ),
+                ],
+              ),
             ],
           ),
-          _stub('streak-broken', AppRoute.streakBroken),
         ],
       ),
-      _stub(
-        'memories',
-        AppRoute.memories,
+      // Memories
+      StatefulShellBranch(
         routes: [
-          // Static segment before the :date parameter so it matches first.
-          _stub('time-dial', AppRoute.timeDial),
-          _stub(':${RouteParams.date}', AppRoute.day),
+          _stub(
+            '/memories',
+            AppRoute.memories,
+            routes: [
+              // Static segment before the :date parameter so it matches first.
+              _stub('time-dial', AppRoute.timeDial, parent: rootKey),
+              _stub(':${RouteParams.date}', AppRoute.day, parent: rootKey),
+            ],
+          ),
         ],
       ),
-      _stub(
-        'profile',
-        AppRoute.profile,
-        routes: [_stub('edit', AppRoute.editProfile)],
+      // Friends
+      StatefulShellBranch(
+        routes: [
+          _stub(
+            '/feed',
+            AppRoute.feed,
+            routes: [
+              _stub(
+                'u/:${RouteParams.username}',
+                AppRoute.friendProfile,
+                parent: rootKey,
+              ),
+            ],
+          ),
+        ],
       ),
-      _stub(
-        'settings',
-        AppRoute.settings,
-        routes: [_stub('delete-account', AppRoute.deleteAccount)],
+      // You
+      StatefulShellBranch(
+        routes: [
+          _stub(
+            '/profile',
+            AppRoute.profile,
+            routes: [
+              _stub('edit', AppRoute.editProfile, parent: rootKey),
+              _stub(
+                'settings',
+                AppRoute.settings,
+                parent: rootKey,
+                routes: [
+                  _stub(
+                    'delete-account',
+                    AppRoute.deleteAccount,
+                    parent: rootKey,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ],
       ),
-      _stub('feed', AppRoute.feed),
-      _stub('u/:${RouteParams.username}', AppRoute.friendProfile),
     ],
   ),
 ];

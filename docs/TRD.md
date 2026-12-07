@@ -53,12 +53,12 @@ Additions (draft):
 
 All schema changes are SQL migrations in `supabase/migrations/`.
 
-### 3.1 Local database (Drift, schema v1)
+### 3.1 Local database (Drift, schema v2)
 
 | Table | Columns | Notes |
 |---|---|---|
 | `habits` | id, user_id, name (1–60), icon, color, frequency (`daily`/`custom`), custom_days (JSON weekdays 0=Sun), is_active, created_at, updated_at, deleted_at | Mirrors Groove `habits` + sync columns |
-| `check_ins` | id, habit_id → habits, user_id, checked_date (`yyyy-MM-dd`), note, photo_path, created_at, updated_at, deleted_at | Unique (habit_id, checked_date). `note` and `photo_path` never sync (§2.1) |
+| `check_ins` | id, habit_id → habits, user_id, checked_date (`yyyy-MM-dd`), note, photo_path, mood (v2: rough · meh · okay · good · great), created_at, updated_at, deleted_at | Unique (habit_id, checked_date). `note`, `photo_path` and `mood` never sync (§2.1) |
 
 - Ids are client-generated UUID v4 (rows are created offline).
 - Timestamps are stored as ISO-8601 UTC text, matching Postgres `timestamptz`.
@@ -66,6 +66,9 @@ All schema changes are SQL migrations in `supabase/migrations/`.
   the same row.
 - `drift_schemas/` keeps a JSON snapshot per schema version; CI fails if tables change without
   one.
+- **Photos (M2):** picked with the phone's own camera / library (`image_picker`), resized to
+  ≤1600 px at 70 % JPEG, copied to `<documents>/photos/<uuid>.jpg`; `check_ins.photo_path`
+  stores the **relative** path (iOS moves the app folder between updates). Never synced yet.
 - **TODO (M2):** sync queue, Supabase `updated_at`/`deleted_at` columns on `habits`/`check_ins`.
 
 ## 4. Environments & secrets
