@@ -1,4 +1,8 @@
 {
   "@@locale": "fil",
-  "appTitle": "Bakas"
+  "appTitle": "Bakas",
+  "tabToday": "Ngayon",
+  "tabMemories": "Alaala",
+  "tabFriends": "Barkada",
+  "tabYou": "Ikaw"
 }
