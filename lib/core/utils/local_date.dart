@@ -26,4 +26,54 @@ extension type const LocalDate._(String iso) {
 
   /// Today on this device.
   factory LocalDate.today() => LocalDate.fromDateTime(DateTime.now());
+
+  /// The calendar day from its parts. Out-of-range parts roll over like
+  /// [DateTime] (month 13 → January next year).
+  factory LocalDate.ymd(int year, int month, int day) =>
+      LocalDate._fromUtc(DateTime.utc(year, month, day));
+
+  // Arithmetic runs on UTC midnights: no time zone or daylight-saving shift
+  // can make a "day" 23 or 25 hours long.
+  factory LocalDate._fromUtc(DateTime utc) => LocalDate.fromDateTime(utc);
+
+  DateTime get _utc => DateTime.utc(year, month, day);
+
+  int get year => int.parse(iso.substring(0, 4));
+
+  int get month => int.parse(iso.substring(5, 7));
+
+  int get day => int.parse(iso.substring(8, 10));
+
+  /// 0 = Sunday … 6 = Saturday, matching `habits.custom_days` and the
+  /// prototype's S M T W T F S weeks.
+  int get weekday => _utc.weekday % 7;
+
+  /// The day [days] after this one (negative goes back).
+  LocalDate addDays(int days) =>
+      LocalDate._fromUtc(DateTime.utc(year, month, day + days));
+
+  /// Whole days from this day to [other] (negative if [other] is earlier).
+  int daysUntil(LocalDate other) => other._utc.difference(_utc).inDays;
+
+  /// The Sunday that starts this day's week.
+  LocalDate get startOfWeek => addDays(-weekday);
+
+  bool isBefore(LocalDate other) => iso.compareTo(other.iso) < 0;
+
+  bool isAfter(LocalDate other) => iso.compareTo(other.iso) > 0;
+
+  /// A [DateTime] at local midnight, for formatting with `intl`.
+  DateTime toDateTime() => DateTime(year, month, day);
 }
+
+/// How a day relates to today — the UI turns it into "Today", "Yesterday"
+/// or a formatted date from the ARB strings (port of Groove `friendlyDate`).
+enum RelativeDay { today, yesterday, other }
+
+/// Where [date] sits relative to [today].
+RelativeDay relativeDay(LocalDate date, {required LocalDate today}) =>
+    switch (date.daysUntil(today)) {
+      0 => RelativeDay.today,
+      1 => RelativeDay.yesterday,
+      _ => RelativeDay.other,
+    };

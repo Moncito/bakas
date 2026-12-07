@@ -116,6 +116,9 @@ The app never connects to the production project during development.
 - **`feature/m2-tab-shell`** — Milestone 2, task 1. The design's 4-tab bar (Today, Memories,
   Friends, You) as a `StatefulShellRoute`; detail screens open full screen over the tabs;
   check-in, settings and friend profile paths aligned with the prototype.
+- **`feature/m2-grid-math`** — Milestone 2, task 2. Grid, streak and date math ported from
+  Groove (`lib/grid.ts`, `lib/streak.ts`, `lib/dates.ts`): Sunday-aligned 53-week grid, glow
+  levels, current / best / total streaks on local calendar days, with unit tests.
 
 ## Workflow
 
