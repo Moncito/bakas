@@ -33,6 +33,10 @@ cp .env.example .env      # bakas-dev URL + publishable key only — never commi
 flutter run --dart-define-from-file=.env
 ```
 
+**Demo mode** — see the app without Supabase or signing in: set `BAKAS_DEMO=true` in `.env`
+and run as above. You're signed in as a demo user with three sample habits and a year of
+check-ins, in an in-memory database that resets every launch. Release builds ignore the flag.
+
 Code generation (Riverpod, freezed, Drift):
 
 ```bash
@@ -122,6 +126,9 @@ The app never connects to the production project during development.
 - **`feature/m2-grid-painter`** — Milestone 2, task 3. `HabitGrid`: the contribution grid as one
   `CustomPainter` (light scale + glow, per-habit color, today's pulse), tap a day with a haptic,
   opens scrolled to today, goldens.
+- **`feature/m2-home-demo`** — Milestone 2, task 4. The real Home screen from the prototype
+  (greeting, year grid, stats, today's habits with one-tap check-in, check-in button) reading
+  live from Drift, plus a developer demo mode with seeded sample data.
 
 ## Workflow
 
