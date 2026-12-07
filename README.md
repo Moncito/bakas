@@ -47,6 +47,26 @@ flutter analyze
 flutter test
 ```
 
+### Golden tests
+
+Shared widgets have [alchemist](https://pub.dev/packages/alchemist) golden tests in two sets:
+
+| Set | Rendering | Compared | Refresh |
+|---|---|---|---|
+| `test/**/goldens/macos/` | real fonts | locally only (`flutter test`) | `flutter test --update-goldens` on a Mac |
+| `test/**/goldens/ci/` | text drawn as blocks, generated on Linux | exactly, on CI only | the **Update CI goldens** workflow |
+
+After an intended UI change, refresh both: update the macOS goldens locally, push the branch,
+then run the workflow on it — it regenerates `goldens/ci` on Linux and commits them back:
+
+```bash
+gh workflow run update-goldens.yml --ref <your-branch>
+git pull
+```
+
+Don't commit `goldens/ci` images generated on macOS — Linux anti-aliases differently, so CI
+would fail.
+
 ## Supabase (bakas-dev)
 
 Schema lives in [`supabase/migrations/`](supabase/migrations/) — the single source of truth, no ORM.
