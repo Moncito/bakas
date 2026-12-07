@@ -84,6 +84,10 @@ abstract final class GridColors {
   static const Color glow3 = Color(0xFFE0892F);
   static const Color glow4 = Color(0xFFB4531B);
 
+  /// Soft outer glow on the brightest squares (Tokens board / Home:
+  /// `0 0 6px rgba(224,137,47,0.55)`).
+  static const Color glow = Color(0x8CE0892F);
+
   /// Not in the plan: empty squares at night use the raised night surface so
   /// they don't glare. Placeholder until the Tokens board defines it.
   static const Color emptyNight = NightColors.surfaceRaised;
@@ -139,10 +143,15 @@ abstract final class ControlSizes {
   static const double touch = 44;
 }
 
-/// Contribution grid geometry (Groove `grid`; 53 weeks per PROJECT_PLAN.md M2).
+/// Contribution grid geometry from the v1 prototype (Home: 12 px squares,
+/// 3 px gaps; HabitDetail 9 px; Profile 8 px). 53 weeks per PROJECT_PLAN.md M2.
 abstract final class GridMetrics {
-  static const double cellSize = 10;
-  static const double cellGap = 2;
+  static const double cellSize = 12;
+  static const double cellGap = 3;
+
+  /// Corner radius as a fraction of the square (12 → 3 px, 8 → 2 px).
+  static const double cornerRatio = 0.25;
+
   static const int weeks = 53;
   static const int daysPerWeek = 7;
 }
