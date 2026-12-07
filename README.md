@@ -138,6 +138,9 @@ The app never connects to the production project during development.
 - **`feature/m2-habit-detail`** — Milestone 2, task 7. Habit detail from the prototype: title,
   schedule, current / best / total / this-month tiles, the habit's own 26-week grid with month
   labels, recent bakas, and Edit.
+- **`feature/m2-photo-check-in`** — Milestone 2, task 8. Photo check-ins with the phone's own
+  camera and library (`image_picker`), resized for low-data mode and kept privately on the
+  phone (`path_provider`), photo thumbnails on habit detail, and visible empty squares at night.
 
 ## Workflow
 

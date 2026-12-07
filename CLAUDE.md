@@ -110,6 +110,7 @@ Visual check after UI tasks: `adb exec-out screencap -p > shot.png` (Android) ·
   integration, Maestro.
 - **Motion / perf:** springs 150–600 ms, haptics on meaningful actions, respect Reduce
   Motion; smooth on a ₱8–10k Android, shaders off on low-end.
+- **Photos:** `PhotoStore` (`core/media/`) keeps private copies; store relative paths only.
 - **Env:** `--dart-define-from-file=.env` (URL + publishable key); never commit `.env`.
 
 ## Git workflow

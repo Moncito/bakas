@@ -66,6 +66,9 @@ All schema changes are SQL migrations in `supabase/migrations/`.
   the same row.
 - `drift_schemas/` keeps a JSON snapshot per schema version; CI fails if tables change without
   one.
+- **Photos (M2):** picked with the phone's own camera / library (`image_picker`), resized to
+  ≤1600 px at 70 % JPEG, copied to `<documents>/photos/<uuid>.jpg`; `check_ins.photo_path`
+  stores the **relative** path (iOS moves the app folder between updates). Never synced yet.
 - **TODO (M2):** sync queue, Supabase `updated_at`/`deleted_at` columns on `habits`/`check_ins`.
 
 ## 4. Environments & secrets
