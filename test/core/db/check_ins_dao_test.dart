@@ -1,4 +1,5 @@
 import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -145,6 +146,38 @@ void main() {
 
       final rows = await db.checkInsDao.watchDay('u1', day2).first;
       expect(rows.map((r) => r.habitId), unorderedEquals([habitId, readId]));
+    });
+
+    test('stores a private mood', () async {
+      await db.checkInsDao.checkIn(
+        habitId: habitId,
+        userId: 'u1',
+        date: day2,
+        mood: Mood.good,
+        now: t0,
+      );
+
+      expect((await allRows()).single.mood, Mood.good);
+    });
+
+    test('a quick check-in again keeps the earlier note and mood', () async {
+      await db.checkInsDao.checkIn(
+        habitId: habitId,
+        userId: 'u1',
+        date: day2,
+        note: 'Ran by the bay',
+        mood: Mood.great,
+        now: t0,
+      );
+      await db.checkInsDao.undoCheckIn(habitId: habitId, date: day2, now: t1);
+
+      // e.g. the round check button on Home: no note, no mood.
+      await checkIn(day2, now: t2);
+
+      final row = (await allRows()).single;
+      expect(row.deletedAt, isNull);
+      expect(row.note, 'Ran by the bay');
+      expect(row.mood, Mood.great);
     });
   });
 }

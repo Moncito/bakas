@@ -1,0 +1,111 @@
+// dart format width=80
+import 'package:bakas/core/db/app_database.dart';
+import 'package:drift/drift.dart';
+import 'package:drift_dev/api/migrations_native.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'generated/schema.dart';
+import 'generated/schema_v1.dart' as v1;
+import 'generated/schema_v2.dart' as v2;
+
+void main() {
+  driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
+  late SchemaVerifier verifier;
+
+  setUpAll(() {
+    verifier = SchemaVerifier(GeneratedHelper());
+  });
+
+  group('simple database migrations', () {
+    // These simple tests verify all possible schema updates with a simple (no
+    // data) migration. This is a quick way to ensure that written database
+    // migrations properly alter the schema.
+    const versions = GeneratedHelper.versions;
+    for (final (i, fromVersion) in versions.indexed) {
+      group('from $fromVersion', () {
+        for (final toVersion in versions.skip(i + 1)) {
+          test('to $toVersion', () async {
+            final schema = await verifier.schemaAt(fromVersion);
+            final db = AppDatabase(schema.newConnection());
+            await verifier.migrateAndValidate(db, toVersion);
+            await db.close();
+          });
+        }
+      });
+    }
+  });
+
+  // v1 → v2 adds `check_ins.mood`: existing habits and check-ins (with
+  // their private notes) must survive untouched, with no mood.
+  test('migration from v1 to v2 does not corrupt data', () async {
+    const at = '2026-12-06T07:00:00.000Z';
+    const oldHabit = v1.HabitsData(
+      id: 'h1',
+      createdAt: at,
+      updatedAt: at,
+      userId: 'u1',
+      name: 'Morning run',
+      icon: 'run',
+      color: '#E8472A',
+      frequency: 'daily',
+      isActive: 1,
+    );
+    final oldHabitsData = <v1.HabitsData>[oldHabit];
+    final expectedNewHabitsData = <v2.HabitsData>[
+      v2.HabitsData(
+        id: oldHabit.id,
+        createdAt: at,
+        updatedAt: at,
+        userId: oldHabit.userId,
+        name: oldHabit.name,
+        icon: oldHabit.icon,
+        color: oldHabit.color,
+        frequency: oldHabit.frequency,
+        isActive: 1,
+      ),
+    ];
+
+    final oldCheckInsData = <v1.CheckInsData>[
+      const v1.CheckInsData(
+        id: 'c1',
+        createdAt: at,
+        updatedAt: at,
+        habitId: 'h1',
+        userId: 'u1',
+        checkedDate: '2026-12-06',
+        note: 'Ulan pero tuloy.',
+      ),
+    ];
+    final expectedNewCheckInsData = <v2.CheckInsData>[
+      const v2.CheckInsData(
+        id: 'c1',
+        createdAt: at,
+        updatedAt: at,
+        habitId: 'h1',
+        userId: 'u1',
+        checkedDate: '2026-12-06',
+        note: 'Ulan pero tuloy.',
+      ),
+    ];
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 1,
+      newVersion: 2,
+      createOld: v1.DatabaseAtV1.new,
+      createNew: v2.DatabaseAtV2.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch
+          ..insertAll(oldDb.habits, oldHabitsData)
+          ..insertAll(oldDb.checkIns, oldCheckInsData);
+      },
+      validateItems: (newDb) async {
+        expect(expectedNewHabitsData, await newDb.select(newDb.habits).get());
+        expect(
+          expectedNewCheckInsData,
+          await newDb.select(newDb.checkIns).get(),
+        );
+      },
+    );
+  });
+}
