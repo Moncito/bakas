@@ -23,10 +23,10 @@ const Map<AppRoute, String> _locations = {
   AppRoute.firstSquare: '/onboarding/first-square',
   AppRoute.permissions: '/onboarding/permissions',
   AppRoute.home: '/',
-  AppRoute.checkIn: '/habits/h1/check-in',
-  AppRoute.camera: '/habits/h1/check-in/camera',
-  AppRoute.voiceRecord: '/habits/h1/check-in/voice',
-  AppRoute.checkInDone: '/habits/h1/check-in/done',
+  AppRoute.checkIn: '/check-in',
+  AppRoute.camera: '/check-in/camera',
+  AppRoute.voiceRecord: '/check-in/voice',
+  AppRoute.checkInDone: '/check-in/done',
   AppRoute.streakBroken: '/habits/h1/streak-broken',
   AppRoute.createHabit: '/habits/new',
   AppRoute.habitDetail: '/habits/h1',
@@ -36,10 +36,10 @@ const Map<AppRoute, String> _locations = {
   AppRoute.day: '/memories/2026-12-05',
   AppRoute.profile: '/profile',
   AppRoute.editProfile: '/profile/edit',
-  AppRoute.settings: '/settings',
-  AppRoute.deleteAccount: '/settings/delete-account',
+  AppRoute.settings: '/profile/settings',
+  AppRoute.deleteAccount: '/profile/settings/delete-account',
   AppRoute.feed: '/feed',
-  AppRoute.friendProfile: '/u/sainty',
+  AppRoute.friendProfile: '/feed/u/sainty',
 };
 
 const Map<String, String> _params = {
@@ -115,12 +115,12 @@ void main() {
     testWidgets('passes path parameters through', (tester) async {
       await pumpApp(tester);
 
-      router.go('/habits/h1/check-in/done');
+      router.go('/habits/h1/edit');
       await tester.pumpAndSettle();
 
       final state = router.routerDelegate.currentConfiguration;
       expect(state.pathParameters[RouteParams.habitId], 'h1');
-      expect(stubFor(AppRoute.checkInDone), findsOneWidget);
+      expect(stubFor(AppRoute.editHabit), findsOneWidget);
     });
 
     testWidgets('time-dial is not read as a date', (tester) async {
@@ -138,7 +138,7 @@ void main() {
     testWidgets('back goes to the parent screen', (tester) async {
       await pumpApp(tester);
 
-      router.go('/habits/h1/check-in/camera');
+      router.go('/check-in/camera');
       await tester.pumpAndSettle();
       expect(stubFor(AppRoute.camera), findsOneWidget);
 
@@ -148,11 +148,16 @@ void main() {
 
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      expect(stubFor(AppRoute.habitDetail), findsOneWidget);
+      expect(find.byType(HomeScreen), findsOneWidget);
 
+      router.go('/profile/settings/delete-account');
+      await tester.pumpAndSettle();
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(stubFor(AppRoute.settings), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(stubFor(AppRoute.profile), findsOneWidget);
     });
 
     testWidgets('unknown locations go home', (tester) async {

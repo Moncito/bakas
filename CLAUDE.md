@@ -42,14 +42,14 @@ Supabase Edge Functions — never ship API keys in the app.
 
 ```
 lib/
-  main.dart  app.dart      # ProviderScope + runApp · MaterialApp.router, theme
-  core/                    # brand.dart, theme/ (tokens, app_theme, typography),
-    router/  supabase/  db/  sync/  utils/
+  main.dart  app.dart      # Supabase init + ProviderScope; MaterialApp.router, theme, l10n
+  core/                    # brand, theme/, router/, supabase/, db/, sync/, utils/
   features/<feature>/      # auth, habits (+ grid/), memories, community, profile, ai
-    data/  domain/  presentation/   # repos + DTOs · models + logic · screens + providers
-  shared/widgets/          # buttons, cards, sheets, empty states
-test/ (mirrors lib/)  integration_test/  maestro/  shaders/  supabase/migrations/
-docs/                      # PRD.md, TRD.md, design/
+    data/ domain/ presentation/
+  shared/widgets/          # buttons, cards, sheet, empty state, tab bar
+  l10n/arb/                # app_en.arb, app_fil.arb
+test/  (mirrors lib/, helpers/)   integration_test/  maestro/  shaders/
+supabase/migrations/   drift_schemas/   docs/ (PRD, TRD, design/)
 ```
 
 ## Commands
@@ -80,40 +80,33 @@ Visual check after UI tasks: `adb exec-out screencap -p > shot.png` (Android) ·
 
 ## Conventions
 
-- **Architecture:** UI reads from Drift (Riverpod streams its queries); writes go to Drift, then
-  a sync queue pushes to Supabase. Last-write-wins on `updated_at`; one check-in per habit/day.
-- **Privacy:** personal notes, voice memos and mood stay in Drift only (on device).
-- **Routing:** every screen is an `AppRoute` (`lib/core/router/app_route.dart`, named after its
-  design artboard). Navigate by name: `context.goNamed(AppRoute.x.name, pathParameters: …)`.
-  Replace a route's `StubScreen` when its real screen is built. Screen states are not routes.
-- **Generated code** (`*.g.dart`, `*.freezed.dart`, `lib/l10n/gen/`) is gitignored and not
-  analyzed — run `flutter gen-l10n` and `build_runner` after pulling.
-- **Auth:** only `AuthRepository` (`features/auth/data/`) talks to Supabase Auth. Routing reads
-  `AuthStatus` from the stored session (offline-safe); redirects in `core/router/auth_redirect.dart`.
-  Tests use `test/helpers/pump_app.dart` with a fake repo — never a real Supabase client.
-- **Drift:** tables in `core/db/tables/`, DAOs in `core/db/daos/`. Synced tables use
-  `SyncColumns` (client UUID, UTC `createdAt`/`updatedAt`, `deletedAt` tombstone — never hard
-  delete). Days are `LocalDate` (`yyyy-MM-dd`). Changing a table: bump `schemaVersion`, run
-  `dart run drift_dev make-migrations`, write the step, commit `drift_schemas/`.
-  DAO tests use `test/core/db/test_database.dart` (in-memory).
-- **Migrations:** `supabase/migrations/<timestamp>_<name>.sql`, RLS on every table, clients get
-  column-level grants only for fields they may edit.
-- **Providers / models:** `@riverpod` (riverpod_generator, never hand-written); `freezed` + json.
-- **Shared widgets** (`lib/shared/widgets/`, built from the design canvas): `BakasButton`
-  (primary / accent / secondary / text), `BakasIconButton`, `BakasCard` (raised / filled),
-  `BakasSheet` + `showBakasSheet`, `EmptyState`. Reuse them; new shared widgets get a golden
-  test via `test/helpers/golden.dart` (day, night, 1.5× text).
-- **Strings:** add every key to `app_en.arb` (with an `@key` description) and `app_fil.arb`;
-  import `package:bakas/l10n/l10n.dart`.
-- **Theme:** colors via `context.palette.<role>` (day/night; grid: `gridLevel(0–4)`), text via
-  `Theme.of(context).textTheme` (Inter), `.serif` memory titles, `.mono` dates/numbers,
-  `context.bakasText.wordmark`. `Spacing`, `Radii`, `GridMetrics` from `tokens.dart`. Night:
-  22:00–05:00 or system dark (`ambient_mode.dart`). Fonts bundled in `assets/fonts/`.
-- **Motion:** springs, 150–600 ms, haptic on meaningful actions, respect Reduce Motion.
-- **Low-end first:** must run smoothly on a ₱8–10k Android phone; disable shaders on low-end.
-- **Env:** `--dart-define-from-file=.env`; read with `String.fromEnvironment`. Never commit `.env`.
-- **Tests:** unit (logic, repos with mocktail), widget (loading/empty/error/data), golden (day +
-  night, small + large text — see **Goldens** above), integration, Maestro E2E.
+- **Data:** UI reads from Drift (Riverpod streams); writes go to Drift first, a sync queue
+  pushes to Supabase; last-write-wins on `updated_at`. Notes, voice memos and mood never sync.
+- **Drift:** tables `core/db/tables/`, DAOs `core/db/daos/`. Synced tables use `SyncColumns`
+  (client UUID, UTC timestamps, `deletedAt` tombstone — never hard delete). Days are
+  `LocalDate`. Table change: bump `schemaVersion`, `dart run drift_dev make-migrations`, write
+  the step, commit `drift_schemas/`. DAO tests: `test/core/db/test_database.dart` (in-memory).
+- **Supabase:** SQL in `supabase/migrations/`, RLS on every table, column-level grants only
+  for editable fields. `AuthRepository` is the only Auth client.
+- **Routing:** every screen is an `AppRoute` named after its artboard; navigate by name.
+  Today / Memories / Friends / You are tabs (`StatefulShellRoute`, `AppShell`); screens
+  opened from a tab nest under it but use the root navigator (no tab bar). Redirects:
+  `core/router/auth_redirect.dart`. Replace a `StubScreen` when its screen is built.
+- **Design:** the v1 prototype canvas (PROJECT_PLAN.md §2A) is readable with the Artifact
+  tool — read the artboard before building a screen. Colors via `context.palette.<role>`,
+  text via `textTheme` (+ `.serif`, `.mono`, `context.bakasText.wordmark`), sizes from
+  `tokens.dart`. Night: 22:00–05:00 or system dark. Fonts are bundled.
+- **Shared widgets:** `BakasButton`, `BakasIconButton`, `BakasCard`, `BakasSheet`,
+  `EmptyState`, `BakasTabBar`. New ones get goldens via `test/helpers/golden.dart`.
+- **Strings:** every key in `app_en.arb` (with `@key` description) and `app_fil.arb`.
+- **Code:** `@riverpod` providers, `freezed` models. Generated code (`*.g.dart`,
+  `*.freezed.dart`, `lib/l10n/gen/`) is gitignored — regenerate after pulling.
+- **Tests:** widget tests use `test/helpers/pump_app.dart` (fake auth, fixed clock) — never a
+  real Supabase client. Unit, widget (loading/empty/error/data), golden (see **Goldens**),
+  integration, Maestro.
+- **Motion / perf:** springs 150–600 ms, haptics on meaningful actions, respect Reduce
+  Motion; smooth on a ₱8–10k Android, shaders off on low-end.
+- **Env:** `--dart-define-from-file=.env` (URL + publishable key); never commit `.env`.
 
 ## Git workflow
 

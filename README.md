@@ -113,6 +113,9 @@ The app never connects to the production project during development.
 - **`feature/m1-shared-widgets`** — Milestone 1, task 6. Shared widgets from the design canvas:
   buttons, icon button, cards, bottom sheet, empty state, with alchemist golden tests in day,
   night and large text.
+- **`feature/m2-tab-shell`** — Milestone 2, task 1. The design's 4-tab bar (Today, Memories,
+  Friends, You) as a `StatefulShellRoute`; detail screens open full screen over the tabs;
+  check-in, settings and friend profile paths aligned with the prototype.
 
 ## Workflow
 

@@ -3,5 +3,21 @@
   "appTitle": "Bakas",
   "@appTitle": {
     "description": "App name shown by the OS (task switcher, accessibility). Brand name, not translated."
+  },
+  "tabToday": "Today",
+  "@tabToday": {
+    "description": "Bottom tab: today's habits and grid (Home)."
+  },
+  "tabMemories": "Memories",
+  "@tabMemories": {
+    "description": "Bottom tab: past days and the time-dial."
+  },
+  "tabFriends": "Friends",
+  "@tabFriends": {
+    "description": "Bottom tab: friends' grids and shared bakas (Feed)."
+  },
+  "tabYou": "You",
+  "@tabYou": {
+    "description": "Bottom tab: your profile and year."
   }
 }
