@@ -1,0 +1,244 @@
+import 'dart:async';
+
+import 'package:bakas/core/theme/app_theme.dart';
+import 'package:bakas/core/theme/palette.dart';
+import 'package:bakas/core/theme/tokens.dart';
+import 'package:bakas/core/utils/grid.dart';
+import 'package:bakas/core/utils/local_date.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+/// The contribution grid (v1 prototype: Home, EmptyHome, HabitDetail).
+///
+/// Draws [weeks] (from `buildGrid`) as columns of seven squares in one
+/// [CustomPainter], scrolled so today's column is visible. Tapping a past or
+/// present day plays a selection haptic and calls [onDayTap] ("Tap a square
+/// to step into that day").
+///
+/// * All-habits grid: squares use the light scale by check-in count, and the
+///   brightest level glows.
+/// * One habit: pass [habitColor]; checked days use it (HabitDetail).
+/// * Today with nothing yet: a white square with an accent border and a
+///   gentle pulse (EmptyHome), still when Reduce Motion is on.
+class HabitGrid extends StatefulWidget {
+  const HabitGrid({
+    required this.weeks,
+    this.onDayTap,
+    this.habitColor,
+    this.cellSize = GridMetrics.cellSize,
+    this.gap = GridMetrics.cellGap,
+    this.semanticLabel,
+    super.key,
+  });
+
+  final List<GridWeek> weeks;
+  final ValueChanged<LocalDate>? onDayTap;
+  final Color? habitColor;
+  final double cellSize;
+  final double gap;
+
+  /// A summary for screen readers (e.g. "Your year: 128 days lit"), from ARB.
+  final String? semanticLabel;
+
+  /// Room around the squares for the glow and today's pulse ring.
+  static const double inset = 6;
+
+  @override
+  State<HabitGrid> createState() => _HabitGridState();
+}
+
+class _HabitGridState extends State<HabitGrid>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulse = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+  );
+
+  bool get _todayIsWaiting => widget.weeks.any(
+    (week) => week.days.any((day) => day.isToday && day.level == 0),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncPulse();
+  }
+
+  @override
+  void didUpdateWidget(HabitGrid oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncPulse();
+  }
+
+  void _syncPulse() {
+    final animate = _todayIsWaiting && !MediaQuery.disableAnimationsOf(context);
+    if (animate && !_pulse.isAnimating) {
+      unawaited(_pulse.repeat());
+    } else if (!animate && _pulse.isAnimating) {
+      _pulse
+        ..stop()
+        ..value = 0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _pulse.dispose();
+    super.dispose();
+  }
+
+  void _handleTap(TapUpDetails details) {
+    final day = gridDayAt(
+      details.localPosition - const Offset(HabitGrid.inset, HabitGrid.inset),
+      weeks: widget.weeks,
+      cellSize: widget.cellSize,
+      gap: widget.gap,
+    );
+    if (day == null || day.isFuture || widget.onDayTap == null) return;
+    unawaited(HapticFeedback.selectionClick());
+    widget.onDayTap!(day.date);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final stride = widget.cellSize + widget.gap;
+    final size = Size(
+      widget.weeks.length * stride - widget.gap,
+      GridMetrics.daysPerWeek * stride - widget.gap,
+    );
+
+    return Semantics(
+      container: true,
+      label: widget.semanticLabel,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        // Start at the end: today's column is the last one.
+        reverse: true,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTapUp: _handleTap,
+          child: Padding(
+            padding: const EdgeInsets.all(HabitGrid.inset),
+            child: RepaintBoundary(
+              child: CustomPaint(
+                size: size,
+                painter: HabitGridPainter(
+                  weeks: widget.weeks,
+                  palette: context.palette,
+                  habitColor: widget.habitColor,
+                  cellSize: widget.cellSize,
+                  gap: widget.gap,
+                  pulse: _pulse,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The square under [position] (relative to the first square's top-left), or
+/// null in the gaps or outside the grid.
+GridDay? gridDayAt(
+  Offset position, {
+  required List<GridWeek> weeks,
+  required double cellSize,
+  required double gap,
+}) {
+  final stride = cellSize + gap;
+  if (position.dx < 0 || position.dy < 0) return null;
+  final column = position.dx ~/ stride;
+  final row = position.dy ~/ stride;
+  if (column >= weeks.length || row >= GridMetrics.daysPerWeek) return null;
+  final inGap =
+      position.dx - column * stride > cellSize ||
+      position.dy - row * stride > cellSize;
+  return inGap ? null : weeks[column].days[row];
+}
+
+/// Paints the grid squares. Exposed for tests.
+class HabitGridPainter extends CustomPainter {
+  HabitGridPainter({
+    required this.weeks,
+    required this.palette,
+    required this.cellSize,
+    required this.gap,
+    this.habitColor,
+    this.pulse,
+  }) : super(repaint: pulse);
+
+  final List<GridWeek> weeks;
+  final BakasPalette palette;
+  final Color? habitColor;
+  final double cellSize;
+  final double gap;
+
+  /// 0 → 1 → (repeats). Drives today's ring while it waits for a check-in.
+  final Animation<double>? pulse;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stride = cellSize + gap;
+    final radius = Radius.circular(cellSize * GridMetrics.cornerRatio);
+    final fill = Paint();
+    final glow = Paint()
+      ..color = palette.gridGlow
+      // CSS blur radius 6 px ≈ Gaussian sigma 3.
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
+
+    for (final (column, week) in weeks.indexed) {
+      for (final (row, day) in week.days.indexed) {
+        if (day.isFuture) continue;
+        final square = RRect.fromRectAndRadius(
+          Rect.fromLTWH(column * stride, row * stride, cellSize, cellSize),
+          radius,
+        );
+
+        if (day.isToday && day.level == 0) {
+          _paintWaitingToday(canvas, square);
+          continue;
+        }
+
+        if (habitColor != null) {
+          fill.color = day.count > 0 ? habitColor! : palette.gridEmpty;
+        } else {
+          if (day.level == 4) canvas.drawRRect(square, glow);
+          fill.color = palette.gridLevel(day.level);
+        }
+        canvas.drawRRect(square, fill);
+      }
+    }
+  }
+
+  /// White square, 2 px accent border, and a ring that swells 0 → 4 px and
+  /// back (EmptyHome `bkWait`, 1.8 s ease-in-out).
+  void _paintWaitingToday(Canvas canvas, RRect square) {
+    final t = pulse?.value ?? 0;
+    final swell = Curves.easeInOut.transform(t < 0.5 ? t * 2 : (1 - t) * 2);
+    if (swell > 0) {
+      canvas.drawRRect(
+        square.inflate(4 * swell),
+        Paint()..color = palette.accent.withValues(alpha: 0.25),
+      );
+    }
+    canvas
+      ..drawRRect(square, Paint()..color = palette.surfaceRaised)
+      ..drawRRect(
+        square.deflate(1),
+        Paint()
+          ..color = palette.accent
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+  }
+
+  @override
+  bool shouldRepaint(HabitGridPainter old) =>
+      !identical(old.weeks, weeks) ||
+      old.palette != palette ||
+      old.habitColor != habitColor ||
+      old.cellSize != cellSize ||
+      old.gap != gap;
+}
