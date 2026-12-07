@@ -212,5 +212,143 @@
   "checkInSubmit": "Light up today",
   "@checkInSubmit": {
     "description": "Main button: save the check-in."
+  },
+  "habitNewTitle": "New habit",
+  "@habitNewTitle": {
+    "description": "Top bar title when creating a habit."
+  },
+  "habitEditTitle": "Edit habit",
+  "@habitEditTitle": {
+    "description": "Top bar title when editing a habit."
+  },
+  "habitCancel": "Cancel",
+  "@habitCancel": {
+    "description": "Top bar: leave without saving."
+  },
+  "habitSave": "Save",
+  "@habitSave": {
+    "description": "Top bar: save."
+  },
+  "habitNameLabel": "Habit name",
+  "@habitNameLabel": {
+    "description": "Label above the name field."
+  },
+  "habitNameHint": "Morning run",
+  "@habitNameHint": {
+    "description": "Example shown in an empty name field."
+  },
+  "habitNameRequired": "Give your habit a name",
+  "@habitNameRequired": {
+    "description": "Error when saving without a name."
+  },
+  "habitColorLabel": "Color",
+  "@habitColorLabel": {
+    "description": "Label above the color choices."
+  },
+  "colorCoral": "Coral",
+  "@colorCoral": {
+    "description": "Habit color name (screen readers)."
+  },
+  "colorOrange": "Orange",
+  "@colorOrange": {
+    "description": "Habit color name (screen readers)."
+  },
+  "colorYellow": "Yellow",
+  "@colorYellow": {
+    "description": "Habit color name (screen readers)."
+  },
+  "colorGreen": "Green",
+  "@colorGreen": {
+    "description": "Habit color name (screen readers)."
+  },
+  "colorBlue": "Blue",
+  "@colorBlue": {
+    "description": "Habit color name (screen readers)."
+  },
+  "colorPurple": "Purple",
+  "@colorPurple": {
+    "description": "Habit color name (screen readers)."
+  },
+  "colorPink": "Pink",
+  "@colorPink": {
+    "description": "Habit color name (screen readers)."
+  },
+  "colorTeal": "Teal",
+  "@colorTeal": {
+    "description": "Habit color name (screen readers)."
+  },
+  "habitHowOften": "How often?",
+  "@habitHowOften": {
+    "description": "Label above the schedule choice."
+  },
+  "habitEveryDay": "Every day",
+  "@habitEveryDay": {
+    "description": "Schedule: every day."
+  },
+  "habitSomeDays": "Some days",
+  "@habitSomeDays": {
+    "description": "Schedule: chosen weekdays."
+  },
+  "habitDaysRequired": "Pick at least one day",
+  "@habitDaysRequired": {
+    "description": "Error when 'Some days' has no day chosen."
+  },
+  "habitCreateCta": "Create habit",
+  "@habitCreateCta": {
+    "description": "Main button when creating."
+  },
+  "habitBreakHeading": "TAKING A BREAK?",
+  "@habitBreakHeading": {
+    "description": "Section heading on Edit habit."
+  },
+  "habitArchive": "Archive habit",
+  "@habitArchive": {
+    "description": "Row and confirm button: archive."
+  },
+  "habitArchiveDetail": "Hide it. Its squares stay on your grid.",
+  "@habitArchiveDetail": {
+    "description": "Explains archiving."
+  },
+  "habitArchiveTitle": "Archive {habit}?",
+  "@habitArchiveTitle": {
+    "description": "Archive confirmation heading; the habit name is in italics.",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "habitArchiveBody": "It leaves your Today list. Its lit days stay on your grid.",
+  "@habitArchiveBody": {
+    "description": "Archive confirmation text."
+  },
+  "habitKeep": "Keep it",
+  "@habitKeep": {
+    "description": "Dismiss a confirmation without changes."
+  },
+  "habitDelete": "Delete habit and its check-ins",
+  "@habitDelete": {
+    "description": "Row: delete the habit and its check-ins."
+  },
+  "habitDeleteTitle": "Delete {habit}?",
+  "@habitDeleteTitle": {
+    "description": "Delete confirmation heading; the habit name is in italics.",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDeleteBody": "This removes the habit and every check-in, including notes and moods. It can’t be undone.",
+  "@habitDeleteBody": {
+    "description": "Delete confirmation text."
+  },
+  "habitDeleteConfirm": "Delete",
+  "@habitDeleteConfirm": {
+    "description": "Delete confirmation button."
+  },
+  "homeNewHabit": "New habit",
+  "@homeNewHabit": {
+    "description": "Link next to the Today heading: create a habit."
   }
 }
