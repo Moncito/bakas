@@ -110,6 +110,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     required this.sheetTitle,
     required this.noteInput,
     required this.nameInput,
+    required this.onboardingTitle,
   });
 
   factory BakasTextStyles.forInk(Color ink) => BakasTextStyles(
@@ -151,6 +152,13 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       height: 32 / 26,
       color: ink,
     ),
+    onboardingTitle: TextStyle(
+      fontFamily: FontFamilies.serif,
+      fontSize: 44,
+      height: 46 / 44,
+      letterSpacing: -0.5,
+      color: ink,
+    ),
   );
 
   /// The "bakas" wordmark (Groove `typography.wordmark`).
@@ -172,6 +180,10 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
   /// Serif 26 / 32 for a habit's name (CreateHabit / EditHabit).
   final TextStyle nameInput;
 
+  /// Serif 44 / 46 onboarding headings — "What should friends *call you?*"
+  /// (prototype Username, FirstHabit, FirstSquare).
+  final TextStyle onboardingTitle;
+
   @override
   BakasTextStyles copyWith({
     TextStyle? wordmark,
@@ -180,6 +192,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     TextStyle? sheetTitle,
     TextStyle? noteInput,
     TextStyle? nameInput,
+    TextStyle? onboardingTitle,
   }) => BakasTextStyles(
     wordmark: wordmark ?? this.wordmark,
     screenTitle: screenTitle ?? this.screenTitle,
@@ -187,6 +200,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     sheetTitle: sheetTitle ?? this.sheetTitle,
     noteInput: noteInput ?? this.noteInput,
     nameInput: nameInput ?? this.nameInput,
+    onboardingTitle: onboardingTitle ?? this.onboardingTitle,
   );
 
   @override
@@ -199,6 +213,11 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       sheetTitle: TextStyle.lerp(sheetTitle, other.sheetTitle, t)!,
       noteInput: TextStyle.lerp(noteInput, other.noteInput, t)!,
       nameInput: TextStyle.lerp(nameInput, other.nameInput, t)!,
+      onboardingTitle: TextStyle.lerp(
+        onboardingTitle,
+        other.onboardingTitle,
+        t,
+      )!,
     );
   }
 }
