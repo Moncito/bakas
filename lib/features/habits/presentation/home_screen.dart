@@ -79,9 +79,24 @@ class _HomeBody extends StatelessWidget {
                   Spacing.lg,
                   Spacing.sm,
                 ),
-                child: Text(
-                  data.isFresh ? l10n.homeHabitsHeading : l10n.homeTodayHeading,
-                  style: Theme.of(context).textTheme.titleSmall,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        data.isFresh
+                            ? l10n.homeHabitsHeading
+                            : l10n.homeTodayHeading,
+                        style: Theme.of(context).textTheme.titleSmall,
+                      ),
+                    ),
+                    // Where the prototype has its "View habits" link.
+                    BakasButton(
+                      label: l10n.homeNewHabit,
+                      variant: BakasButtonVariant.text,
+                      onPressed: () =>
+                          context.goNamed(AppRoute.createHabit.name),
+                    ),
+                  ],
                 ),
               ),
               for (final habit in data.habits)
