@@ -1,0 +1,61 @@
+name: Update CI goldens
+
+# Regenerates the alchemist CI goldens (`**/goldens/ci/*.png`) on Linux — the
+# same platform CI compares them on — and commits any changes back to the
+# branch the workflow was run on. Run it after an intended UI change:
+#   gh workflow run update-goldens.yml --ref <your-branch>
+# macOS (platform) goldens are refreshed locally with `flutter test --update-goldens`.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-goldens-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  update:
+    name: Regenerate CI goldens
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # Keep in sync with ci.yml.
+          flutter-version: 3.41.1
+          cache: true
+
+      - name: Install SQLite (Drift tests use an in-memory database)
+        run: sudo apt-get update && sudo apt-get install -y libsqlite3-dev
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate localizations
+        run: flutter gen-l10n
+
+      - name: Generate code
+        run: dart run build_runner build --delete-conflicting-outputs
+
+      - name: Regenerate CI goldens
+        # CI=true skips platform goldens, so only goldens/ci is written.
+        run: CI=true flutter test --update-goldens
+
+      - name: Commit changed CI goldens
+        run: |
+          git add -A -- ':(glob)**/goldens/ci/*.png'
+          if git diff --cached --quiet; then
+            echo "CI goldens are already up to date."
+            exit 0
+          fi
+          git diff --cached --stat
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "test: update CI goldens (Linux)"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
