@@ -3,12 +3,12 @@ import 'package:bakas/core/demo/demo_auth_repository.dart';
 import 'package:bakas/core/demo/demo_seed.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/router/app_router.dart';
-import 'package:bakas/core/router/stub_screen.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/core/utils/streak.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/habits/grid/habit_grid.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
+import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
@@ -137,12 +137,7 @@ void main() {
         router.routerDelegate.currentConfiguration.pathParameters,
         {RouteParams.habitId: run},
       );
-      expect(
-        find.byWidgetPredicate(
-          (w) => w is StubScreen && w.route == AppRoute.habitDetail,
-        ),
-        findsOneWidget,
-      );
+      expect(find.byType(HabitDetailScreen), findsOneWidget);
     });
 
     testWidgets('the main button opens the check-in', (tester) async {

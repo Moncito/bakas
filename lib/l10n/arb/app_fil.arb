@@ -76,5 +76,20 @@
   "habitDeleteTitle": "Burahin ang {habit}?",
   "habitDeleteBody": "Mabubura ang habit at lahat ng check-in, pati mga note at mood. Hindi na ito maibabalik.",
   "habitDeleteConfirm": "Burahin",
-  "homeNewHabit": "Bagong habit"
+  "homeNewHabit": "Bagong habit",
+  "habitBack": "Bumalik",
+  "habitDetailEdit": "I-edit",
+  "habitMetaDaily": "ARAW-ARAW",
+  "habitMetaSince": "MULA {date}",
+  "habitStatCurrent": "ngayon",
+  "habitStatBest": "pinakamahaba",
+  "habitStatTotal": "kabuuan",
+  "habitStatThisMonth": "ngayong buwan",
+  "habitGridSemantics": "{count} araw na naka-check in",
+  "habitRecentHeading": "Mga bagong bakas",
+  "habitSeeAll": "Tingnan lahat",
+  "recentToday": "NGAYON",
+  "recentYesterday": "KAHAPON",
+  "recentNoNote": "Walang note",
+  "habitNoCheckIns": "Dito lalabas ang unang bakas mo para sa habit na ito."
 }

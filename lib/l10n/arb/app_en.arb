@@ -350,5 +350,75 @@
   "homeNewHabit": "New habit",
   "@homeNewHabit": {
     "description": "Link next to the Today heading: create a habit."
+  },
+  "habitBack": "Back",
+  "@habitBack": {
+    "description": "Screen-reader label of the back button."
+  },
+  "habitDetailEdit": "Edit",
+  "@habitDetailEdit": {
+    "description": "Button on Habit detail: open Edit habit."
+  },
+  "habitMetaDaily": "DAILY",
+  "@habitMetaDaily": {
+    "description": "Schedule label for an every-day habit (uppercase mono)."
+  },
+  "habitMetaSince": "SINCE {date}",
+  "@habitMetaSince": {
+    "description": "When the habit started, e.g. SINCE JUN 2025.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "habitStatCurrent": "current",
+  "@habitStatCurrent": {
+    "description": "Stat tile: current streak."
+  },
+  "habitStatBest": "best",
+  "@habitStatBest": {
+    "description": "Stat tile: best streak."
+  },
+  "habitStatTotal": "total",
+  "@habitStatTotal": {
+    "description": "Stat tile: total days checked in."
+  },
+  "habitStatThisMonth": "this month",
+  "@habitStatThisMonth": {
+    "description": "Stat tile: share of this month's due days done."
+  },
+  "habitGridSemantics": "{count, plural, =1{1 day checked in} other{{count} days checked in}}",
+  "@habitGridSemantics": {
+    "description": "Screen-reader summary of a habit's grid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitRecentHeading": "Recent bakas",
+  "@habitRecentHeading": {
+    "description": "Heading above the latest check-ins."
+  },
+  "habitSeeAll": "See all",
+  "@habitSeeAll": {
+    "description": "Link to Memories."
+  },
+  "recentToday": "TODAY",
+  "@recentToday": {
+    "description": "Date label of a check-in made today."
+  },
+  "recentYesterday": "YESTERDAY",
+  "@recentYesterday": {
+    "description": "Date label of a check-in made yesterday."
+  },
+  "recentNoNote": "No note",
+  "@recentNoNote": {
+    "description": "Shown for a check-in without a note or mood."
+  },
+  "habitNoCheckIns": "Your first bakas for this habit will show here.",
+  "@habitNoCheckIns": {
+    "description": "Recent bakas, before any check-in."
   }
 }

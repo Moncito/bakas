@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/palette.dart';
 import 'package:bakas/core/theme/tokens.dart';
+import 'package:bakas/core/theme/typography.dart';
 import 'package:bakas/core/utils/grid.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:flutter/material.dart';
@@ -28,6 +29,7 @@ class HabitGrid extends StatefulWidget {
     this.cellSize = GridMetrics.cellSize,
     this.gap = GridMetrics.cellGap,
     this.semanticLabel,
+    this.monthLabel,
     super.key,
   });
 
@@ -39,6 +41,13 @@ class HabitGrid extends StatefulWidget {
 
   /// A summary for screen readers (e.g. "Your year: 128 days lit"), from ARB.
   final String? semanticLabel;
+
+  /// When set, labels each column where a month starts (HabitDetail:
+  /// "JUL AUG …"). Receives the month, 1–12; format it with the locale.
+  final String Function(int month)? monthLabel;
+
+  /// Height of the month label row, including the gap below it.
+  static const double monthLabelHeight = 18;
 
   /// Room around the squares for the glow and today's pulse ring.
   static const double inset = 6;
@@ -88,8 +97,11 @@ class _HabitGridState extends State<HabitGrid>
   }
 
   void _handleTap(TapUpDetails details) {
+    final top =
+        HabitGrid.inset +
+        (widget.monthLabel == null ? 0 : HabitGrid.monthLabelHeight);
     final day = gridDayAt(
-      details.localPosition - const Offset(HabitGrid.inset, HabitGrid.inset),
+      details.localPosition - Offset(HabitGrid.inset, top),
       weeks: widget.weeks,
       cellSize: widget.cellSize,
       gap: widget.gap,
@@ -107,19 +119,23 @@ class _HabitGridState extends State<HabitGrid>
       GridMetrics.daysPerWeek * stride - widget.gap,
     );
 
-    return Semantics(
-      container: true,
-      label: widget.semanticLabel,
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        // Start at the end: today's column is the last one.
-        reverse: true,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTapUp: _handleTap,
-          child: Padding(
-            padding: const EdgeInsets.all(HabitGrid.inset),
-            child: RepaintBoundary(
+    final content = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapUp: _handleTap,
+      child: Padding(
+        padding: const EdgeInsets.all(HabitGrid.inset),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (widget.monthLabel != null)
+              _MonthLabels(
+                weeks: widget.weeks,
+                stride: stride,
+                width: size.width,
+                label: widget.monthLabel!,
+              ),
+            RepaintBoundary(
               child: CustomPaint(
                 size: size,
                 painter: HabitGridPainter(
@@ -132,8 +148,58 @@ class _HabitGridState extends State<HabitGrid>
                 ),
               ),
             ),
-          ),
+          ],
         ),
+      ),
+    );
+    return Semantics(
+      container: true,
+      label: widget.semanticLabel,
+      // Under loose constraints (e.g. inside Center) this shrinks to the
+      // grid; under tight ones (a stretched card) it scrolls.
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        // Start at the end: today's column is the last one.
+        reverse: true,
+        child: content,
+      ),
+    );
+  }
+}
+
+/// Month names above the columns where each month starts.
+class _MonthLabels extends StatelessWidget {
+  const _MonthLabels({
+    required this.weeks,
+    required this.stride,
+    required this.width,
+    required this.label,
+  });
+
+  final List<GridWeek> weeks;
+  final double stride;
+  final double width;
+  final String Function(int month) label;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = Theme.of(context).textTheme.labelSmall!.mono.copyWith(
+      color: context.palette.inkSecondary,
+    );
+    return SizedBox(
+      width: width,
+      height: HabitGrid.monthLabelHeight,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          for (final (column, week) in weeks.indexed)
+            if (week.newMonth case final month?)
+              Positioned(
+                left: column * stride,
+                top: 0,
+                child: Text(label(month), style: style),
+              ),
+        ],
       ),
     );
   }

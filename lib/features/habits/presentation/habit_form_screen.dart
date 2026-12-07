@@ -7,6 +7,7 @@ import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/theme/typography.dart';
 import 'package:bakas/features/auth/data/auth_providers.dart';
+import 'package:bakas/features/habits/presentation/habit_providers.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_button.dart';
 import 'package:bakas/shared/widgets/bakas_card.dart';
@@ -16,21 +17,12 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show StreamProviderFamily;
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
 /// Habit icon until the design adds an icon picker (CreateHabit shows one
 /// glyph; EditHabit only the color tile).
 const String defaultHabitIcon = 'default';
-
-/// One habit, live (null if it doesn't exist or was deleted).
-// Hand-written: riverpod_generator can't reference Drift's `HabitRow`.
-final StreamProviderFamily<HabitRow?, String> habitProvider = StreamProvider
-    .autoDispose
-    .family<HabitRow?, String>(
-      (ref, id) => ref.watch(appDatabaseProvider).habitsDao.watchHabit(id),
-    );
 
 /// The weekdays offered when "Some days" is first chosen (prototype: M W F).
 const Set<int> _defaultSomeDays = {1, 3, 5};

@@ -1,7 +1,19 @@
 import 'dart:math';
 
 import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/utils/local_date.dart';
+import 'package:drift/drift.dart' show Value;
+
+/// Notes from the prototype (HabitDetail "Recent bakas"), by habit index
+/// and days ago.
+const Map<(int, int), String> _demoNotes = {
+  (0, 0): 'Ulan pero tuloy. 5.2 km sa España.',
+  (0, 1): 'New PB! Sub-30 for the first time.',
+  (0, 2): 'Slow one. Legs still sore.',
+  (1, 0): 'Natapos ko rin yung chapter 7.',
+  (2, 1): 'Long shift pero masaya.',
+};
 
 /// Fills [db] with the prototype's three habits and a year of check-ins
 /// ending on [today]. Deterministic, so every demo launch looks the same.
@@ -10,6 +22,7 @@ import 'package:bakas/core/utils/local_date.dart';
 /// * Read 20 pages: 12 days up to today.
 /// * Journal one line: on and off, not done today.
 /// * Earlier months are sparser, so the grid brightens towards today.
+/// * Recent check-ins carry the prototype's notes and some moods.
 Future<void> seedDemoData(
   AppDatabase db, {
   required LocalDate today,
@@ -52,7 +65,10 @@ Future<void> seedDemoData(
             inStreak ||
             (!brokeStreak && !isJournalToday && random.nextDouble() < chance);
         if (!checked) continue;
-        final at = day.toDateTime().add(const Duration(hours: 7)).toUtc();
+        final at = day
+            .toDateTime()
+            .add(const Duration(hours: 6, minutes: 10))
+            .toUtc();
         batch.insert(
           db.checkIns,
           CheckInsCompanion.insert(
@@ -60,6 +76,13 @@ Future<void> seedDemoData(
             habitId: ids[i],
             userId: userId,
             checkedDate: day.iso,
+            note: Value(_demoNotes[(i, ago)]),
+            // A mood on most recent days, as people tend to add one.
+            mood: Value(
+              ago < 14 && random.nextDouble() < 0.7
+                  ? Mood.values[random.nextInt(Mood.values.length)]
+                  : null,
+            ),
             createdAt: at,
             updatedAt: at,
           ),

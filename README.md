@@ -135,6 +135,9 @@ The app never connects to the production project during development.
 - **`feature/m2-habit-form`** — Milestone 2, task 6. Create and edit habits from the prototype
   (name, color, every day / some days), archive and delete with confirmation, and a "New habit"
   link on Home.
+- **`feature/m2-habit-detail`** — Milestone 2, task 7. Habit detail from the prototype: title,
+  schedule, current / best / total / this-month tiles, the habit's own 26-week grid with month
+  labels, recent bakas, and Edit.
 
 ## Workflow
 

@@ -4,6 +4,7 @@ import 'package:bakas/core/router/auth_redirect.dart';
 import 'package:bakas/core/router/stub_screen.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
+import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
 import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:flutter/material.dart';
@@ -112,6 +113,7 @@ void main() {
             AppRoute.checkIn => find.byType(CheckInSheet),
             AppRoute.createHabit ||
             AppRoute.editHabit => find.byType(HabitFormScreen),
+            AppRoute.habitDetail => find.byType(HabitDetailScreen),
             _ => stubFor(route),
           },
           findsOneWidget,
