@@ -109,7 +109,15 @@ abstract final class FontFamilies {
 abstract final class Spacing {
   static const double xs = 4;
   static const double sm = 8;
+
+  /// 12 px — gaps between related items (prototype screens).
+  static const double smd = 12;
+
   static const double md = 16;
+
+  /// 20 px — card and sheet padding (prototype screens).
+  static const double mlg = 20;
+
   static const double lg = 24;
   static const double xl = 32;
   static const double xxl = 48;

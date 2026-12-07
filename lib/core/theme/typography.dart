@@ -103,7 +103,11 @@ TextTheme bakasTextTheme(Color ink) {
 /// Text styles outside Material's [TextTheme]. Read with `context.bakasText`.
 @immutable
 class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
-  const BakasTextStyles({required this.wordmark});
+  const BakasTextStyles({
+    required this.wordmark,
+    required this.screenTitle,
+    required this.statNumber,
+  });
 
   factory BakasTextStyles.forInk(Color ink) => BakasTextStyles(
     wordmark: _inter(
@@ -112,20 +116,50 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       letterSpacing: -1.5,
       weight: FontWeight.w900,
     ).copyWith(color: ink),
+    screenTitle: TextStyle(
+      fontFamily: FontFamilies.serif,
+      fontSize: 40,
+      height: 44 / 40,
+      letterSpacing: -0.5,
+      color: ink,
+    ),
+    statNumber: TextStyle(
+      fontFamily: FontFamilies.mono,
+      fontSize: 24,
+      height: 30 / 24,
+      fontWeight: FontWeight.w700,
+      color: ink,
+    ),
   );
 
   /// The "bakas" wordmark (Groove `typography.wordmark`).
   final TextStyle wordmark;
 
+  /// Serif 40 / 44 screen headings — "Magandang gabi, *Sainty*.",
+  /// "Memories", "Friends" (prototype).
+  final TextStyle screenTitle;
+
+  /// Mono 24 bold numbers in stat tiles (Home: "34 day streak").
+  final TextStyle statNumber;
+
   @override
-  BakasTextStyles copyWith({TextStyle? wordmark}) =>
-      BakasTextStyles(wordmark: wordmark ?? this.wordmark);
+  BakasTextStyles copyWith({
+    TextStyle? wordmark,
+    TextStyle? screenTitle,
+    TextStyle? statNumber,
+  }) => BakasTextStyles(
+    wordmark: wordmark ?? this.wordmark,
+    screenTitle: screenTitle ?? this.screenTitle,
+    statNumber: statNumber ?? this.statNumber,
+  );
 
   @override
   BakasTextStyles lerp(BakasTextStyles? other, double t) {
     if (other == null) return this;
     return BakasTextStyles(
       wordmark: TextStyle.lerp(wordmark, other.wordmark, t)!,
+      screenTitle: TextStyle.lerp(screenTitle, other.screenTitle, t)!,
+      statNumber: TextStyle.lerp(statNumber, other.statNumber, t)!,
     );
   }
 }
