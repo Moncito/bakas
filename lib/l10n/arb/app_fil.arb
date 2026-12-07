@@ -91,5 +91,10 @@
   "recentToday": "NGAYON",
   "recentYesterday": "KAHAPON",
   "recentNoNote": "Walang note",
-  "habitNoCheckIns": "Dito lalabas ang unang bakas mo para sa habit na ito."
+  "habitNoCheckIns": "Dito lalabas ang unang bakas mo para sa habit na ito.",
+  "checkInPhoto": "Litrato",
+  "checkInTakePhoto": "Kumuha ng litrato",
+  "checkInChoosePhoto": "Pumili sa mga litrato mo",
+  "checkInRemovePhoto": "Alisin ang litrato",
+  "checkInPhotoHint": "Sa phone mo lang ang mga litrato at pinaliliit para makatipid sa data."
 }

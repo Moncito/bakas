@@ -420,5 +420,25 @@
   "habitNoCheckIns": "Your first bakas for this habit will show here.",
   "@habitNoCheckIns": {
     "description": "Recent bakas, before any check-in."
+  },
+  "checkInPhoto": "Photo",
+  "@checkInPhoto": {
+    "description": "Check-in tile: add a photo."
+  },
+  "checkInTakePhoto": "Take a photo",
+  "@checkInTakePhoto": {
+    "description": "Photo source: camera."
+  },
+  "checkInChoosePhoto": "Choose from your photos",
+  "@checkInChoosePhoto": {
+    "description": "Photo source: photo library."
+  },
+  "checkInRemovePhoto": "Remove photo",
+  "@checkInRemovePhoto": {
+    "description": "Screen-reader label: remove the chosen photo."
+  },
+  "checkInPhotoHint": "Photos stay on your phone and are saved smaller to spare your data.",
+  "@checkInPhotoHint": {
+    "description": "Under the photo choices."
   }
 }
