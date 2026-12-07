@@ -1,5 +1,6 @@
 import 'package:bakas/core/brand.dart';
 import 'package:bakas/core/theme/tokens.dart';
+import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,8 +13,12 @@ void main() {
 
       expect(find.text(Brand.wordmark), findsOneWidget);
 
-      final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
-      final context = tester.element(find.byType(Scaffold));
+      final homeScaffold = find.descendant(
+        of: find.byType(HomeScreen),
+        matching: find.byType(Scaffold),
+      );
+      final scaffold = tester.widget<Scaffold>(homeScaffold);
+      final context = tester.element(homeScaffold);
       final background =
           scaffold.backgroundColor ?? Theme.of(context).scaffoldBackgroundColor;
       expect(background, DayColors.background);
