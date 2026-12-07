@@ -107,6 +107,10 @@ void main() {
     ) async {
       await pumpHome(tester);
 
+      await tester.ensureVisible(
+        find.bySemanticsLabel('Mark Read 20 pages done'),
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Mark Read 20 pages done'));
       await tester.pumpAndSettle();
       expect(find.text('2/2'), findsOneWidget);
@@ -116,6 +120,8 @@ void main() {
       );
       expect(todays, hasLength(2));
 
+      await tester.ensureVisible(find.bySemanticsLabel('Read 20 pages, done'));
+      await tester.pumpAndSettle();
       await tester.tap(find.bySemanticsLabel('Read 20 pages, done'));
       await tester.pumpAndSettle();
       expect(find.text('1/2'), findsOneWidget);
