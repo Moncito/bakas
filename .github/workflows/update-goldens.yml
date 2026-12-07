@@ -8,11 +8,6 @@ name: Update CI goldens
 
 on:
   workflow_dispatch:
-  # TEMPORARY: bootstrap the Linux goldens on this branch (dispatch needs the
-  # workflow on the default branch). Removed before review.
-  push:
-    branches: [feature/ci-linux-goldens]
-    paths: [.github/workflows/update-goldens.yml]
 
 permissions:
   contents: write
