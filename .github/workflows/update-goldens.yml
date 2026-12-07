@@ -1,16 +1,22 @@
 name: Update CI goldens
 
 # Regenerates the alchemist CI goldens (`**/goldens/ci/*.png`) on Linux — the
-# same platform CI compares them on — and commits any changes back to the
-# branch the workflow was run on. Run it after an intended UI change:
+# same platform CI compares them on — and uploads them as the `ci-goldens`
+# artifact. It never commits: Sainty is the only author in this repo, and
+# commits pushed by the workflow token would not trigger CI anyway.
+#
 #   gh workflow run update-goldens.yml --ref <your-branch>
+#   gh run watch "$(gh run list --workflow update-goldens.yml --limit 1 --json databaseId --jq '.[0].databaseId')"
+#   gh run download --name ci-goldens --dir test
+#   git add 'test/**/goldens/ci/*.png' && git commit -m "test: update CI goldens"
+#
 # macOS (platform) goldens are refreshed locally with `flutter test --update-goldens`.
 
 on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: update-goldens-${{ github.ref }}
@@ -47,15 +53,12 @@ jobs:
         # CI=true skips platform goldens, so only goldens/ci is written.
         run: CI=true flutter test --update-goldens
 
-      - name: Commit changed CI goldens
-        run: |
-          git add -A -- ':(glob)**/goldens/ci/*.png'
-          if git diff --cached --quiet; then
-            echo "CI goldens are already up to date."
-            exit 0
-          fi
-          git diff --cached --stat
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "test: update CI goldens (Linux)"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
+      - name: Upload CI goldens
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-goldens
+          # Paths are kept relative to test/, so `gh run download --dir test`
+          # puts each file back where it belongs.
+          path: test/**/goldens/ci/*.png
+          if-no-files-found: error
+          retention-days: 7

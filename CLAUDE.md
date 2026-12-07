@@ -71,8 +71,9 @@ flutter test
 
 **Goldens** (only after an intended UI change — say so in the report): `goldens/macos` (real
 fonts, local only) → `flutter test --update-goldens` on a Mac. `goldens/ci` (Linux-made, compared
-exactly on CI only) → push, then `gh workflow run update-goldens.yml --ref <branch>`; it commits
-them to the branch — `git pull` after. Never commit `goldens/ci` made on macOS.
+exactly on CI only) → push, `gh workflow run update-goldens.yml --ref <branch>`, then
+`gh run download --name ci-goldens --dir test` and commit them (README). Never commit
+`goldens/ci` made on macOS; the workflow never commits (sole author).
 
 Visual check after UI tasks: `adb exec-out screencap -p > shot.png` (Android) ·
 `xcrun simctl io booted screenshot shot.png` (iOS).
