@@ -14,14 +14,15 @@ const Set<AppRoute> signedOutRoutes = {
 ///
 /// Returns the route to send them to instead, or `null` to allow it.
 /// Unknown routes (`null`) are left to the router's fallback.
+///
+/// Claiming a username (signed in, still on Username) moves on to
+/// onboarding step 2, FirstHabit.
 AppRoute? authRedirect({required AuthStatus status, required AppRoute? route}) {
   if (route == null) return null;
   return switch (status) {
     SignedOut() => signedOutRoutes.contains(route) ? null : AppRoute.welcome,
     NeedsUsername() => route == AppRoute.username ? null : AppRoute.username,
-    SignedIn() =>
-      signedOutRoutes.contains(route) || route == AppRoute.username
-          ? AppRoute.home
-          : null,
+    SignedIn() when route == AppRoute.username => AppRoute.firstHabit,
+    SignedIn() => signedOutRoutes.contains(route) ? AppRoute.home : null,
   };
 }

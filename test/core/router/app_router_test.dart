@@ -7,6 +7,9 @@ import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
 import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
+import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
+import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
+import 'package:bakas/features/onboarding/presentation/username_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -114,6 +117,9 @@ void main() {
             AppRoute.createHabit ||
             AppRoute.editHabit => find.byType(HabitFormScreen),
             AppRoute.habitDetail => find.byType(HabitDetailScreen),
+            AppRoute.username => find.byType(UsernameScreen),
+            AppRoute.firstHabit => find.byType(FirstHabitScreen),
+            AppRoute.firstSquare => find.byType(FirstSquareScreen),
             _ => stubFor(route),
           },
           findsOneWidget,
@@ -199,11 +205,12 @@ void main() {
 
       auth.emit(needsUsernameStatus);
       await tester.pumpAndSettle();
-      expect(stubFor(AppRoute.username), findsOneWidget);
+      expect(find.byType(UsernameScreen), findsOneWidget);
 
+      // Claiming the username continues onboarding.
       auth.emit(signedInStatus);
       await tester.pumpAndSettle();
-      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(FirstHabitScreen), findsOneWidget);
 
       auth.emit(const AuthStatus.signedOut());
       await tester.pumpAndSettle();
