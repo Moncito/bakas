@@ -19,5 +19,133 @@
   "tabYou": "You",
   "@tabYou": {
     "description": "Bottom tab: your profile and year."
+  },
+  "homeGreetingMorning": "Magandang umaga",
+  "@homeGreetingMorning": {
+    "description": "Greeting 05:00–10:59. Filipino in every language (brand voice, from the prototype)."
+  },
+  "homeGreetingNoon": "Magandang tanghali",
+  "@homeGreetingNoon": {
+    "description": "Greeting 11:00–12:59."
+  },
+  "homeGreetingAfternoon": "Magandang hapon",
+  "@homeGreetingAfternoon": {
+    "description": "Greeting 13:00–17:59."
+  },
+  "homeGreetingEvening": "Magandang gabi",
+  "@homeGreetingEvening": {
+    "description": "Greeting 18:00–04:59."
+  },
+  "homeGreetingWelcome": "Welcome",
+  "@homeGreetingWelcome": {
+    "description": "Greeting before the first check-in (EmptyHome)."
+  },
+  "homeGreetingLine": "{greeting}, {name}.",
+  "@homeGreetingLine": {
+    "description": "Home heading. The name is shown in italics.",
+    "placeholders": {
+      "greeting": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "homeGridTitle": "Your year in bakas",
+  "@homeGridTitle": {
+    "description": "Title of the grid card."
+  },
+  "homeGridHint": "Tap a square to step into that day",
+  "@homeGridHint": {
+    "description": "Hint under the grid."
+  },
+  "homeGridSemantics": "Your year: {count, plural, =1{1 day lit} other{{count} days lit}}",
+  "@homeGridSemantics": {
+    "description": "Screen-reader summary of the grid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLegendDim": "dim",
+  "@homeLegendDim": {
+    "description": "Grid legend, left end."
+  },
+  "homeLegendBright": "bright",
+  "@homeLegendBright": {
+    "description": "Grid legend, right end."
+  },
+  "homeStatStreak": "day streak",
+  "@homeStatStreak": {
+    "description": "Stat tile under the streak number."
+  },
+  "homeStatDaysLit": "days lit",
+  "@homeStatDaysLit": {
+    "description": "Stat tile under the days-lit number."
+  },
+  "homeStatDoneToday": "done today",
+  "@homeStatDoneToday": {
+    "description": "Stat tile under 'done/total'."
+  },
+  "homeTodayHeading": "Today",
+  "@homeTodayHeading": {
+    "description": "Heading above today's habits."
+  },
+  "homeHabitsHeading": "Your habits",
+  "@homeHabitsHeading": {
+    "description": "Heading above the habits before the first check-in."
+  },
+  "homeCheckInCta": "Leave today's bakas",
+  "@homeCheckInCta": {
+    "description": "Main button: open the check-in sheet."
+  },
+  "homeFirstCheckInCta": "Leave your first bakas",
+  "@homeFirstCheckInCta": {
+    "description": "Main button before the first check-in."
+  },
+  "homeEmptyTitle": "Your grid starts today.",
+  "@homeEmptyTitle": {
+    "description": "Grid card title before the first check-in."
+  },
+  "homeEmptyBody": "That outlined square is today. Leave your first bakas and watch it light up.",
+  "@homeEmptyBody": {
+    "description": "Grid card text before the first check-in."
+  },
+  "homeProfile": "Profile",
+  "@homeProfile": {
+    "description": "Screen-reader label of the avatar button."
+  },
+  "habitStreakDays": "{count, plural, =1{1 DAY} other{{count} DAYS}}",
+  "@habitStreakDays": {
+    "description": "Habit row meta: current streak.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "habitNotYet": "NOT YET",
+  "@habitNotYet": {
+    "description": "Habit row meta before the habit's first check-in."
+  },
+  "habitMarkDone": "Mark {habit} done",
+  "@habitMarkDone": {
+    "description": "Screen-reader label of the check button.",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "habitDone": "{habit}, done",
+  "@habitDone": {
+    "description": "Screen-reader label of a done habit's check button.",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
   }
 }
