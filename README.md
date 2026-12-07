@@ -119,6 +119,9 @@ The app never connects to the production project during development.
 - **`feature/m2-grid-math`** — Milestone 2, task 2. Grid, streak and date math ported from
   Groove (`lib/grid.ts`, `lib/streak.ts`, `lib/dates.ts`): Sunday-aligned 53-week grid, glow
   levels, current / best / total streaks on local calendar days, with unit tests.
+- **`feature/m2-grid-painter`** — Milestone 2, task 3. `HabitGrid`: the contribution grid as one
+  `CustomPainter` (light scale + glow, per-habit color, today's pulse), tap a day with a haptic,
+  opens scrolled to today, goldens.
 
 ## Workflow
 

@@ -97,7 +97,7 @@ Visual check after UI tasks: `adb exec-out screencap -p > shot.png` (Android) ·
   text via `textTheme` (+ `.serif`, `.mono`, `context.bakasText.wordmark`), sizes from
   `tokens.dart`. Night: 22:00–05:00 or system dark. Fonts are bundled.
 - **Shared widgets:** `BakasButton`, `BakasIconButton`, `BakasCard`, `BakasSheet`,
-  `EmptyState`, `BakasTabBar`. New ones get goldens via `test/helpers/golden.dart`.
+  `EmptyState`, `BakasTabBar`; grid: `HabitGrid` (`features/habits/grid/`). New ones get goldens via `test/helpers/golden.dart`.
 - **Strings:** every key in `app_en.arb` (with `@key` description) and `app_fil.arb`.
 - **Code:** `@riverpod` providers, `freezed` models. Generated code (`*.g.dart`,
   `*.freezed.dart`, `lib/l10n/gen/`) is gitignored — regenerate after pulling.
