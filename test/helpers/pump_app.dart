@@ -5,6 +5,7 @@ import 'package:bakas/features/auth/data/auth_repository.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../core/db/test_database.dart';
@@ -22,6 +23,7 @@ Future<ProviderContainer> pumpBakasApp(
   DateTime Function()? clock,
   AppDatabase? database,
   bool reduceMotion = true,
+  List<Override> overrides = const [],
 }) async {
   // Reduce Motion by default: endless animations (today's pulse on a fresh
   // grid) would never let pumpAndSettle finish. Grid tests cover the pulse.
@@ -43,6 +45,7 @@ Future<ProviderContainer> pumpBakasApp(
         clockProvider.overrideWithValue(
           clock ?? () => DateTime(2026, 12, 6, 12),
         ),
+        ...overrides,
       ],
       child: BakasApp(locale: locale),
     ),
