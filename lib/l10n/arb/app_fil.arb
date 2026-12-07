@@ -29,5 +29,20 @@
   "habitStreakDays": "{count} ARAW",
   "habitNotYet": "WALA PA",
   "habitMarkDone": "Markahang tapos ang {habit}",
-  "habitDone": "{habit}, tapos na"
+  "habitDone": "{habit}, tapos na",
+  "checkInTitle": "Iwan ang bakas mo ngayon",
+  "checkInTitleEmphasis": "bakas",
+  "checkInClose": "Isara",
+  "checkInWhichHabit": "Aling habit?",
+  "checkInHabitDone": "{habit} · tapos na",
+  "checkInNoteLabel": "Isang linya para sa future mo",
+  "checkInNoteHint": "Ano’ng nangyari ngayon?",
+  "checkInMoodLabel": "Kumusta ang araw mo?",
+  "moodRough": "Mabigat",
+  "moodMeh": "Meh",
+  "moodOkay": "Okay",
+  "moodGood": "Maayos",
+  "moodGreat": "Ang saya",
+  "checkInPrivacy": "Sa phone mo lang ang note at mood. Ang habit lang ang naibabahagi.",
+  "checkInSubmit": "Pailawan ang araw na ito"
 }

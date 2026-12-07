@@ -2,10 +2,16 @@ import 'package:bakas/core/db/tables/habits.dart';
 import 'package:bakas/core/db/tables/sync_columns.dart';
 import 'package:drift/drift.dart';
 
+/// How a day felt (prototype CheckIn: Rough · Meh · Okay · Good · Great).
+///
+/// Stored by index, so the order must never change; add new values at the
+/// end only.
+enum Mood { rough, meh, okay, good, great }
+
 /// Check-ins — one per habit per day (PROJECT_PLAN.md §5.2).
 ///
-/// `note` and `photoPath` are private and stay on the device (§5.1); only
-/// the fact that the day was checked in is synced.
+/// `note`, `photoPath` and `mood` are private and stay on the device (§5.1);
+/// only the fact that the day was checked in is synced.
 @DataClassName('CheckInRow')
 class CheckIns extends Table with SyncColumns {
   TextColumn get habitId => text().references(Habits, #id)();
@@ -20,6 +26,9 @@ class CheckIns extends Table with SyncColumns {
 
   /// Path of the photo in app storage. Never synced as a path.
   TextColumn get photoPath => text().nullable()();
+
+  /// How the day felt. Private, never synced. Added in schema v2.
+  IntColumn get mood => intEnum<Mood>().nullable()();
 
   @override
   List<Set<Column<Object>>> get uniqueKeys => [

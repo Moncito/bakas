@@ -3,6 +3,7 @@ import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/router/auth_redirect.dart';
 import 'package:bakas/core/router/stub_screen.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
+import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -105,7 +106,11 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(
-          route == AppRoute.home ? find.byType(HomeScreen) : stubFor(route),
+          switch (route) {
+            AppRoute.home => find.byType(HomeScreen),
+            AppRoute.checkIn => find.byType(CheckInSheet),
+            _ => stubFor(route),
+          },
           findsOneWidget,
           reason: location,
         );
@@ -144,9 +149,10 @@ void main() {
 
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      expect(stubFor(AppRoute.checkIn), findsOneWidget);
+      expect(find.byType(CheckInSheet), findsOneWidget);
 
-      await tester.tap(find.byType(BackButton));
+      // The sheet closes with its own Close button.
+      await tester.tap(find.bySemanticsLabel('Close'));
       await tester.pumpAndSettle();
       expect(find.byType(HomeScreen), findsOneWidget);
 

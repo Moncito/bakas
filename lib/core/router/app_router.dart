@@ -6,7 +6,9 @@ import 'package:bakas/core/router/auth_redirect.dart';
 import 'package:bakas/core/router/stub_screen.dart';
 import 'package:bakas/features/auth/data/auth_repository.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
+import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
+import 'package:bakas/shared/widgets/bakas_sheet_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -96,11 +98,19 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
             name: AppRoute.home.name,
             builder: (context, state) => const HomeScreen(),
             routes: [
-              // Check-in picks its habit itself (CheckIn: "Which habit?").
-              _stub(
-                'check-in',
-                AppRoute.checkIn,
-                parent: rootKey,
+              // Check-in is a sheet over the current screen and picks its
+              // habit itself (CheckIn: "Which habit?"); `?habit=` preselects.
+              GoRoute(
+                path: 'check-in',
+                name: AppRoute.checkIn.name,
+                parentNavigatorKey: rootKey,
+                pageBuilder: (context, state) => BakasSheetPage<void>(
+                  key: state.pageKey,
+                  name: AppRoute.checkIn.name,
+                  child: CheckInSheet(
+                    initialHabitId: state.uri.queryParameters['habit'],
+                  ),
+                ),
                 routes: [
                   _stub('camera', AppRoute.camera, parent: rootKey),
                   _stub('voice', AppRoute.voiceRecord, parent: rootKey),

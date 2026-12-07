@@ -53,12 +53,12 @@ Additions (draft):
 
 All schema changes are SQL migrations in `supabase/migrations/`.
 
-### 3.1 Local database (Drift, schema v1)
+### 3.1 Local database (Drift, schema v2)
 
 | Table | Columns | Notes |
 |---|---|---|
 | `habits` | id, user_id, name (1–60), icon, color, frequency (`daily`/`custom`), custom_days (JSON weekdays 0=Sun), is_active, created_at, updated_at, deleted_at | Mirrors Groove `habits` + sync columns |
-| `check_ins` | id, habit_id → habits, user_id, checked_date (`yyyy-MM-dd`), note, photo_path, created_at, updated_at, deleted_at | Unique (habit_id, checked_date). `note` and `photo_path` never sync (§2.1) |
+| `check_ins` | id, habit_id → habits, user_id, checked_date (`yyyy-MM-dd`), note, photo_path, mood (v2: rough · meh · okay · good · great), created_at, updated_at, deleted_at | Unique (habit_id, checked_date). `note`, `photo_path` and `mood` never sync (§2.1) |
 
 - Ids are client-generated UUID v4 (rows are created offline).
 - Timestamps are stored as ISO-8601 UTC text, matching Postgres `timestamptz`.

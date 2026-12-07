@@ -14,6 +14,7 @@ import 'package:bakas/features/habits/presentation/home_providers.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_button.dart';
 import 'package:bakas/shared/widgets/bakas_card.dart';
+import 'package:bakas/shared/widgets/emphasized_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -135,7 +136,6 @@ class _Header extends ConsumerWidget {
         ? l10n.homeGreetingWelcome
         : greetingFor(l10n, now);
     final line = l10n.homeGreetingLine(greeting, name);
-    final nameStart = line.lastIndexOf(name);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -185,19 +185,9 @@ class _Header extends ConsumerWidget {
             ],
           ),
           const SizedBox(height: Spacing.xs),
-          Text.rich(
-            TextSpan(
-              children: nameStart < 0
-                  ? [TextSpan(text: line)]
-                  : [
-                      TextSpan(text: line.substring(0, nameStart)),
-                      TextSpan(
-                        text: name,
-                        style: const TextStyle(fontStyle: FontStyle.italic),
-                      ),
-                      TextSpan(text: line.substring(nameStart + name.length)),
-                    ],
-            ),
+          EmphasizedText(
+            line,
+            emphasis: name,
             style: context.bakasText.screenTitle,
           ),
         ],

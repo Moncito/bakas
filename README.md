@@ -129,6 +129,9 @@ The app never connects to the production project during development.
 - **`feature/m2-home-demo`** — Milestone 2, task 4. The real Home screen from the prototype
   (greeting, year grid, stats, today's habits with one-tap check-in, check-in button) reading
   live from Drift, plus a developer demo mode with seeded sample data.
+- **`feature/m2-check-in`** — Milestone 2, task 5. The check-in sheet from the prototype (habit
+  picker, private note and mood, "Light up today"), sheet routing, and Drift schema v2 with a
+  tested migration adding `check_ins.mood`.
 
 ## Workflow
 

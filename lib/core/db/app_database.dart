@@ -1,3 +1,4 @@
+import 'package:bakas/core/db/app_database.steps.dart';
 import 'package:bakas/core/db/daos/check_ins_dao.dart';
 import 'package:bakas/core/db/daos/habits_dao.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
@@ -20,10 +21,16 @@ class AppDatabase extends _$AppDatabase {
   /// Bump when a table changes, then run
   /// `dart run drift_dev make-migrations` and write the migration step.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: stepByStep(
+      // v2: private mood on check-ins (CheckIn sheet).
+      from1To2: (m, schema) async {
+        await m.addColumn(schema.checkIns, schema.checkIns.mood);
+      },
+    ),
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },

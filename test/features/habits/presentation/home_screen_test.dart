@@ -8,6 +8,7 @@ import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/core/utils/streak.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/habits/grid/habit_grid.dart';
+import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:flutter/widgets.dart';
@@ -141,15 +142,10 @@ void main() {
     testWidgets('the main button opens the check-in', (tester) async {
       await pumpHome(tester);
 
-      await tester.tap(find.text("Leave today's bakas"));
+      await tester.tap(find.text('Leave today’s bakas'));
       await tester.pumpAndSettle();
 
-      expect(
-        find.byWidgetPredicate(
-          (w) => w is StubScreen && w.route == AppRoute.checkIn,
-        ),
-        findsOneWidget,
-      );
+      expect(find.byType(CheckInSheet), findsOneWidget);
     });
   });
 

@@ -107,6 +107,8 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     required this.wordmark,
     required this.screenTitle,
     required this.statNumber,
+    required this.sheetTitle,
+    required this.noteInput,
   });
 
   factory BakasTextStyles.forInk(Color ink) => BakasTextStyles(
@@ -130,6 +132,18 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       fontWeight: FontWeight.w700,
       color: ink,
     ),
+    sheetTitle: TextStyle(
+      fontFamily: FontFamilies.serif,
+      fontSize: 32,
+      height: 36 / 32,
+      color: ink,
+    ),
+    noteInput: TextStyle(
+      fontFamily: FontFamilies.serif,
+      fontSize: 19,
+      height: 24 / 19,
+      color: ink,
+    ),
   );
 
   /// The "bakas" wordmark (Groove `typography.wordmark`).
@@ -142,15 +156,25 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
   /// Mono 24 bold numbers in stat tiles (Home: "34 day streak").
   final TextStyle statNumber;
 
+  /// Serif 32 / 36 sheet headings ("Leave today's *bakas*").
+  final TextStyle sheetTitle;
+
+  /// Serif 19 / 24 for writing a note ("A line for future you").
+  final TextStyle noteInput;
+
   @override
   BakasTextStyles copyWith({
     TextStyle? wordmark,
     TextStyle? screenTitle,
     TextStyle? statNumber,
+    TextStyle? sheetTitle,
+    TextStyle? noteInput,
   }) => BakasTextStyles(
     wordmark: wordmark ?? this.wordmark,
     screenTitle: screenTitle ?? this.screenTitle,
     statNumber: statNumber ?? this.statNumber,
+    sheetTitle: sheetTitle ?? this.sheetTitle,
+    noteInput: noteInput ?? this.noteInput,
   );
 
   @override
@@ -160,6 +184,8 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       wordmark: TextStyle.lerp(wordmark, other.wordmark, t)!,
       screenTitle: TextStyle.lerp(screenTitle, other.screenTitle, t)!,
       statNumber: TextStyle.lerp(statNumber, other.statNumber, t)!,
+      sheetTitle: TextStyle.lerp(sheetTitle, other.sheetTitle, t)!,
+      noteInput: TextStyle.lerp(noteInput, other.noteInput, t)!,
     );
   }
 }
