@@ -108,6 +108,9 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
     final frequency = _daily ? HabitFrequency.daily : HabitFrequency.custom;
     final days = _daily ? null : (_days.toList()..sort());
 
+    // Returned to whoever pushed the form: the new habit's id (FirstHabit's
+    // "Make my own" continues onboarding with it), or the edited one's.
+    var savedId = widget.habitId;
     if (widget.isEditing) {
       await dao.updateHabit(
         widget.habitId!,
@@ -121,7 +124,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
     } else {
       final user = ref.read(signedInUserProvider);
       if (user == null) return;
-      await dao.createHabit(
+      savedId = await dao.createHabit(
         userId: user.userId,
         name: _trimmedName,
         icon: defaultHabitIcon,
@@ -131,7 +134,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
       );
     }
     unawaited(HapticFeedback.lightImpact());
-    if (mounted) context.pop();
+    if (mounted) context.pop(savedId);
   }
 
   Future<void> _confirm({
