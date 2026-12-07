@@ -30,6 +30,23 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
     return query.watch();
   }
 
+  /// Every live check-in of the user between [from] and [to] (inclusive),
+  /// across all habits — the data behind the Home grid and stats.
+  Stream<List<CheckInRow>> watchUserCheckIns(
+    String userId, {
+    required LocalDate from,
+    required LocalDate to,
+  }) {
+    final query = select(checkIns)
+      ..where(
+        (c) =>
+            c.userId.equals(userId) &
+            c.deletedAt.isNull() &
+            c.checkedDate.isBetweenValues(from.iso, to.iso),
+      );
+    return query.watch();
+  }
+
   /// Every live check-in of the user on [date] — the data behind a Day.
   Stream<List<CheckInRow>> watchDay(String userId, LocalDate date) {
     final query = select(checkIns)

@@ -58,7 +58,8 @@ supabase/migrations/   drift_schemas/   docs/ (PRD, TRD, design/)
 flutter pub get
 flutter gen-l10n                                           # after editing lib/l10n/arb/*.arb
 dart run build_runner build --delete-conflicting-outputs   # riverpod / freezed / drift codegen
-flutter run --dart-define-from-file=.env                   # .env copied from .env.example (dev keys only)
+flutter run --dart-define-from-file=.env                   # .env from .env.example (dev keys only)
+# BAKAS_DEMO=true in .env: no Supabase/sign-in, seeded in-memory data (debug builds only)
 ```
 
 Verification after every task, in this order (CI runs the first three):
@@ -102,7 +103,8 @@ Visual check after UI tasks: `adb exec-out screencap -p > shot.png` (Android) ·
 - **Strings:** every key in `app_en.arb` (with `@key` description) and `app_fil.arb`.
 - **Code:** `@riverpod` providers, `freezed` models. Generated code (`*.g.dart`,
   `*.freezed.dart`, `lib/l10n/gen/`) is gitignored — regenerate after pulling.
-- **Tests:** widget tests use `test/helpers/pump_app.dart` (fake auth, fixed clock) — never a
+- **Tests:** widget tests use `test/helpers/pump_app.dart` (fake auth, in-memory DB, fixed clock,
+  Reduce Motion); read Drift inside `tester.runAsync` — never a
   real Supabase client. Unit, widget (loading/empty/error/data), golden (see **Goldens**),
   integration, Maestro.
 - **Motion / perf:** springs 150–600 ms, haptics on meaningful actions, respect Reduce
