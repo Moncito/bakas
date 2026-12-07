@@ -35,9 +35,8 @@ tests: `flutter_test`, `mocktail`, `alchemist` (goldens), `integration_test`, Ma
 
 Later milestones add (from §4, only when their task starts): `flutter_animate`, `image_picker`,
 `cached_network_image`, `record`, `just_audio`, `geolocator`, `flutter_local_notifications`,
-FCM, `sentry_flutter`, `posthog_flutter`, `google_fonts`.
-
-LLM / AI calls happen only in Supabase Edge Functions — never ship API keys in the app.
+FCM, `sentry_flutter`, `posthog_flutter`, `google_fonts`. LLM / AI calls happen only in
+Supabase Edge Functions — never ship API keys in the app.
 
 ## Folder structure (feature-first)
 
@@ -68,12 +67,16 @@ Verification after every task, in this order (CI runs the first three):
 dart format --set-exit-if-changed .
 flutter analyze
 flutter test
-flutter test --update-goldens   # only when a UI change is intended — say so in the report
-                                # (CI checks goldens/ci; goldens/macos are checked locally)
 ```
 
-Visual check after UI tasks:
-`adb exec-out screencap -p > shot.png` (Android) · `xcrun simctl io booted screenshot shot.png` (iOS).
+**Goldens** (only after an intended UI change — say so in the report): `goldens/macos` (real
+fonts, local only) → `flutter test --update-goldens` on a Mac. `goldens/ci` (Linux-made, compared
+exactly on CI only) → push, `gh workflow run update-goldens.yml --ref <branch>`, then
+`gh run download --name ci-goldens --dir test` and commit them (README). Never commit
+`goldens/ci` made on macOS; the workflow never commits (sole author).
+
+Visual check after UI tasks: `adb exec-out screencap -p > shot.png` (Android) ·
+`xcrun simctl io booted screenshot shot.png` (iOS).
 
 ## Conventions
 
@@ -99,7 +102,8 @@ Visual check after UI tasks:
 - **Code:** `@riverpod` providers, `freezed` models. Generated code (`*.g.dart`,
   `*.freezed.dart`, `lib/l10n/gen/`) is gitignored — regenerate after pulling.
 - **Tests:** widget tests use `test/helpers/pump_app.dart` (fake auth, fixed clock) — never a
-  real Supabase client. Unit, widget (loading/empty/error/data), golden, integration, Maestro.
+  real Supabase client. Unit, widget (loading/empty/error/data), golden (see **Goldens**),
+  integration, Maestro.
 - **Motion / perf:** springs 150–600 ms, haptics on meaningful actions, respect Reduce
   Motion; smooth on a ₱8–10k Android, shaders off on low-end.
 - **Env:** `--dart-define-from-file=.env` (URL + publishable key); never commit `.env`.
@@ -108,5 +112,4 @@ Visual check after UI tasks:
 
 - Branches: `main` (releases) ← `develop` ← `feature/<milestone>-<short-name>`.
 - Conventional Commits: `feat:`, `fix:`, `chore:`, `test:`, `docs:`, `ci:`. Small, logical commits.
-- One task per PR into `develop`; CI must pass; Sainty reviews and merges.
-- No `Co-Authored-By` or Claude attribution anywhere.
+- One task per PR into `develop`; CI must pass; Sainty reviews and merges. No attribution (rule 1).
