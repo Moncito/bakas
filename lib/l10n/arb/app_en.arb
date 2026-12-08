@@ -440,5 +440,223 @@
   "checkInPhotoHint": "Photos stay on your phone and are saved smaller to spare your data.",
   "@checkInPhotoHint": {
     "description": "Under the photo choices."
+  },
+  "onboardingStep": "{step} OF {total}",
+  "@onboardingStep": {
+    "description": "Onboarding progress next to the step bars (Username, FirstHabit).",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingStepLong": "STEP {step} OF {total}",
+  "@onboardingStepLong": {
+    "description": "Onboarding progress on FirstSquare.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "onboardingBack": "Back",
+  "@onboardingBack": {
+    "description": "Screen-reader label of the onboarding back button."
+  },
+  "onboardingContinue": "Continue",
+  "@onboardingContinue": {
+    "description": "Onboarding main button."
+  },
+  "usernameTitle": "What should friends call you?",
+  "@usernameTitle": {
+    "description": "Username screen heading."
+  },
+  "usernameTitleEmphasis": "call you?",
+  "@usernameTitleEmphasis": {
+    "description": "Words of usernameTitle shown in italics; must appear in usernameTitle."
+  },
+  "usernameBody": "Your username is your grid’s address. You can change it later.",
+  "@usernameBody": {
+    "description": "Under the Username heading."
+  },
+  "usernameLabel": "Username",
+  "@usernameLabel": {
+    "description": "Username field label."
+  },
+  "usernameAvailable": "Available · bakas.app/@{username}",
+  "@usernameAvailable": {
+    "description": "Under the username field when nobody has it yet.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "usernameTaken": "@{username} is taken. Try another.",
+  "@usernameTaken": {
+    "description": "Under the username field when someone already has it.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "usernameTooShort": "Use at least 3 letters, numbers or _.",
+  "@usernameTooShort": {
+    "description": "Under the username field when it is too short."
+  },
+  "usernameOffline": "You’re offline. Connect to claim your username.",
+  "@usernameOffline": {
+    "description": "Username claim failed: no connection."
+  },
+  "usernameFailed": "Something went wrong. Try again.",
+  "@usernameFailed": {
+    "description": "Username claim failed for another reason."
+  },
+  "displayNameLabel": "Display name",
+  "@displayNameLabel": {
+    "description": "Display name field label."
+  },
+  "languageLabel": "Language",
+  "@languageLabel": {
+    "description": "Language row title on Username."
+  },
+  "languageOptions": "English · Filipino",
+  "@languageOptions": {
+    "description": "Language row subtitle: the languages on offer."
+  },
+  "languageEn": "EN",
+  "@languageEn": {
+    "description": "Language toggle: English."
+  },
+  "languageFil": "FIL",
+  "@languageFil": {
+    "description": "Language toggle: Filipino."
+  },
+  "languageEnName": "English",
+  "@languageEnName": {
+    "description": "Screen-reader name of the EN option."
+  },
+  "languageFilName": "Filipino",
+  "@languageFilName": {
+    "description": "Screen-reader name of the FIL option."
+  },
+  "firstHabitTitle": "Start with one thing.",
+  "@firstHabitTitle": {
+    "description": "FirstHabit heading."
+  },
+  "firstHabitTitleEmphasis": "one thing.",
+  "@firstHabitTitleEmphasis": {
+    "description": "Words of firstHabitTitle shown in italics; must appear in firstHabitTitle."
+  },
+  "firstHabitBody": "Pick up to three. Small habits light up more squares.",
+  "@firstHabitBody": {
+    "description": "Under the FirstHabit heading."
+  },
+  "firstHabitMakeOwn": "Make my own",
+  "@firstHabitMakeOwn": {
+    "description": "FirstHabit: opens the New habit form."
+  },
+  "firstHabitPicked": "{count} OF {max} PICKED",
+  "@firstHabitPicked": {
+    "description": "FirstHabit: how many presets are picked.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "presetMove": "Move",
+  "@presetMove": {
+    "description": "FirstHabit preset name; also the habit's name when picked."
+  },
+  "presetMoveHint": "Run, walk, gym",
+  "@presetMoveHint": {
+    "description": "FirstHabit preset subtitle."
+  },
+  "presetRead": "Read",
+  "@presetRead": {
+    "description": "FirstHabit preset name; also the habit's name when picked."
+  },
+  "presetReadHint": "10 pages a day",
+  "@presetReadHint": {
+    "description": "FirstHabit preset subtitle."
+  },
+  "presetJournal": "Journal",
+  "@presetJournal": {
+    "description": "FirstHabit preset name; also the habit's name when picked."
+  },
+  "presetJournalHint": "One line a night",
+  "@presetJournalHint": {
+    "description": "FirstHabit preset subtitle."
+  },
+  "presetWater": "Drink water",
+  "@presetWater": {
+    "description": "FirstHabit preset name; also the habit's name when picked."
+  },
+  "presetWaterHint": "8 glasses",
+  "@presetWaterHint": {
+    "description": "FirstHabit preset subtitle."
+  },
+  "presetStudy": "Study",
+  "@presetStudy": {
+    "description": "FirstHabit preset name; also the habit's name when picked."
+  },
+  "presetStudyHint": "Review for 30 min",
+  "@presetStudyHint": {
+    "description": "FirstHabit preset subtitle."
+  },
+  "presetSave": "Save money",
+  "@presetSave": {
+    "description": "FirstHabit preset name; also the habit's name when picked."
+  },
+  "presetSaveHint": "Ipon kahit ₱20",
+  "@presetSaveHint": {
+    "description": "FirstHabit preset subtitle."
+  },
+  "presetPray": "Pray / reflect",
+  "@presetPray": {
+    "description": "FirstHabit preset name; also the habit's name when picked."
+  },
+  "presetPrayHint": "5 quiet minutes",
+  "@presetPrayHint": {
+    "description": "FirstHabit preset subtitle."
+  },
+  "presetSleep": "Sleep early",
+  "@presetSleep": {
+    "description": "FirstHabit preset name; also the habit's name when picked."
+  },
+  "presetSleepHint": "Before midnight",
+  "@presetSleepHint": {
+    "description": "FirstHabit preset subtitle."
+  },
+  "firstSquareTitle": "Your first bakas.",
+  "@firstSquareTitle": {
+    "description": "FirstSquare heading."
+  },
+  "firstSquareTitleEmphasis": "bakas.",
+  "@firstSquareTitleEmphasis": {
+    "description": "Word of firstSquareTitle shown in italics; must appear in firstSquareTitle."
+  },
+  "firstSquareBody": "Every day you show up becomes a day you can step back into. Today is square number one.",
+  "@firstSquareBody": {
+    "description": "Under the FirstSquare heading."
+  },
+  "firstSquareCta": "Light up today",
+  "@firstSquareCta": {
+    "description": "FirstSquare main button: opens the check-in."
+  },
+  "firstSquareGridSemantics": "Your grid. Today is the first square.",
+  "@firstSquareGridSemantics": {
+    "description": "Screen-reader label of the FirstSquare grid."
   }
 }

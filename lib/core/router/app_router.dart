@@ -10,6 +10,9 @@ import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
 import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
+import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
+import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
+import 'package:bakas/features/onboarding/presentation/username_screen.dart';
 import 'package:bakas/shared/widgets/bakas_sheet_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
@@ -84,9 +87,21 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
     routes: [_stub('code', AppRoute.emailCode)],
   ),
   _stub('/auth/callback', AppRoute.authCallback),
-  _stub('/onboarding/username', AppRoute.username),
-  _stub('/onboarding/first-habit', AppRoute.firstHabit),
-  _stub('/onboarding/first-square', AppRoute.firstSquare),
+  GoRoute(
+    path: '/onboarding/username',
+    name: AppRoute.username.name,
+    builder: (context, state) => const UsernameScreen(),
+  ),
+  GoRoute(
+    path: '/onboarding/first-habit',
+    name: AppRoute.firstHabit.name,
+    builder: (context, state) => const FirstHabitScreen(),
+  ),
+  GoRoute(
+    path: '/onboarding/first-square',
+    name: AppRoute.firstSquare.name,
+    builder: (context, state) => const FirstSquareScreen(),
+  ),
   _stub('/onboarding/permissions', AppRoute.permissions),
 
   StatefulShellRoute.indexedStack(

@@ -37,13 +37,18 @@ Future<void> main() async {
 
 /// Demo mode: signed in as the demo user, sample data in an in-memory
 /// database that resets on every launch. No Supabase, no real data.
+/// [kDemoFresh] starts at onboarding with an empty database instead.
 Future<void> _runDemo() async {
   final db = AppDatabase(NativeDatabase.memory());
-  await seedDemoData(db, today: LocalDate.today(), userId: demoUserId);
+  if (!kDemoFresh) {
+    await seedDemoData(db, today: LocalDate.today(), userId: demoUserId);
+  }
   runApp(
     ProviderScope(
       overrides: [
-        authRepositoryProvider.overrideWithValue(DemoAuthRepository()),
+        authRepositoryProvider.overrideWithValue(
+          kDemoFresh ? DemoAuthRepository.fresh() : DemoAuthRepository(),
+        ),
         appDatabaseProvider.overrideWithValue(db),
       ],
       child: const BakasApp(),

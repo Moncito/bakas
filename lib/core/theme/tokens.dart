@@ -37,6 +37,12 @@ abstract final class DayColors {
 
   /// Backdrop behind sheets: ink at 75 % (renders as #4A4740 over cream).
   static const Color scrim = Color(0xBF111008);
+
+  /// Positive status ("Available" check on Username).
+  static const Color success = Color(0xFF1E8A3E);
+
+  /// Positive status text, darker for contrast on [background].
+  static const Color successInk = Color(0xFF1E6E33);
 }
 
 /// Night (ambient) palette (§3.3).
@@ -74,6 +80,10 @@ abstract final class NightColors {
 
   /// Placeholder: black at 60 %.
   static const Color scrim = Color(0x99000000);
+
+  /// Placeholder until the night design covers onboarding.
+  static const Color success = Color(0xFF3CCF6E);
+  static const Color successInk = success;
 }
 
 /// Contribution grid "light" scale (§3.2) — squares glow like lit windows.
