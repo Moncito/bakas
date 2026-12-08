@@ -38,7 +38,23 @@ and `lib/shared/`. See CLAUDE.md for the tree.
 - Writes go to Drift first; a sync queue pushes to Supabase when online.
 - Last-write-wins per row on `updated_at`; check-ins unique per (habit_id, date).
 - UI reads only from Drift; Riverpod streams Drift queries.
-- **TODO (M2):** queue table design, retry/backoff, media upload policy.
+- **Queue:** no separate table. Each synced row keeps `synced_updated_at`, the `updated_at` it
+  had when last pushed or pulled; a row is pending while the two differ, so every local write
+  queues itself by bumping `updated_at` (schema v4). Pushes mark exactly the version sent, so
+  an edit made during a push stays pending.
+- **Run** (`core/sync/sync_engine.dart`): push habits → push check-ins → pull habits → pull
+  check-ins. Pulls page by the server's `synced_at` (stamped by a trigger, so wrong phone
+  clocks don't matter), look back 1 minute for late commits, and store the cursor per user
+  in the device-only `settings` table.
+- **Server rules** (`supabase/migrations/…_create_habits_and_check_ins.sql`): an older
+  `updated_at` never replaces a newer one; ids, owner and `created_at` never change;
+  check-ins upsert on (habit_id, checked_date), so the same day checked in on two phones
+  becomes one row: the phone with the other id adopts the server's and keeps its note.
+  RLS: owners only; no DELETE grant (tombstones); clients can't write `synced_at`.
+- **When** (`sync_controller.dart`): on sign-in / app start, on resume, 2 s after a local
+  change if anything is pending, and 1 min after an offline or failed run. Never blocks the
+  UI; runs never overlap. Off in demo mode and widget tests.
+- Media upload policy: photos are not synced yet (Wi-Fi-only media sync is M4).
 
 ## 3. Data model
 
@@ -69,7 +85,8 @@ All schema changes are SQL migrations in `supabase/migrations/`.
 - **Photos (M2):** picked with the phone's own camera / library (`image_picker`), resized to
   ≤1600 px at 70 % JPEG, copied to `<documents>/photos/<uuid>.jpg`; `check_ins.photo_path`
   stores the **relative** path (iOS moves the app folder between updates). Never synced yet.
-- **TODO (M2):** sync queue, Supabase `updated_at`/`deleted_at` columns on `habits`/`check_ins`.
+- **Supabase (M2):** `habits` and `check_ins` mirror these columns minus the private ones
+  (`note`, `photo_path`, `mood`), plus server `synced_at`; `custom_days` is `smallint[]`.
 
 ## 4. Environments & secrets
 
