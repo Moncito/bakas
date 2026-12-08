@@ -71,14 +71,21 @@ void main() {
         }
       });
 
-      test('sends Get started and Username screens Home', () {
-        for (final route in [...signedOutRoutes, AppRoute.username]) {
+      test('sends Get started screens Home', () {
+        for (final route in signedOutRoutes) {
           expect(
             authRedirect(status: signedIn, route: route),
             AppRoute.home,
             reason: route.name,
           );
         }
+      });
+
+      test('moves on from Username to FirstHabit once claimed', () {
+        expect(
+          authRedirect(status: signedIn, route: AppRoute.username),
+          AppRoute.firstHabit,
+        );
       });
     });
   });

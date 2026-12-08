@@ -3,10 +3,15 @@ import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/router/auth_redirect.dart';
 import 'package:bakas/core/router/stub_screen.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
+import 'package:bakas/features/auth/presentation/email_entry_screen.dart';
+import 'package:bakas/features/auth/presentation/welcome_screen.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
 import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
+import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
+import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
+import 'package:bakas/features/onboarding/presentation/username_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -114,6 +119,13 @@ void main() {
             AppRoute.createHabit ||
             AppRoute.editHabit => find.byType(HabitFormScreen),
             AppRoute.habitDetail => find.byType(HabitDetailScreen),
+            AppRoute.welcome => find.byType(WelcomeScreen),
+            // Without an address (`extra`) the code screen starts over.
+            AppRoute.emailEntry ||
+            AppRoute.emailCode => find.byType(EmailEntryScreen),
+            AppRoute.username => find.byType(UsernameScreen),
+            AppRoute.firstHabit => find.byType(FirstHabitScreen),
+            AppRoute.firstSquare => find.byType(FirstSquareScreen),
             _ => stubFor(route),
           },
           findsOneWidget,
@@ -183,11 +195,11 @@ void main() {
     testWidgets('signed-out users land on Welcome', (tester) async {
       await pumpApp(tester, status: const AuthStatus.signedOut());
 
-      expect(stubFor(AppRoute.welcome), findsOneWidget);
+      expect(find.byType(WelcomeScreen), findsOneWidget);
 
       router.go('/habits/h1');
       await tester.pumpAndSettle();
-      expect(stubFor(AppRoute.welcome), findsOneWidget);
+      expect(find.byType(WelcomeScreen), findsOneWidget);
     });
 
     testWidgets('follows sign-in, username claim and sign-out live', (
@@ -195,19 +207,20 @@ void main() {
     ) async {
       final auth = FakeAuthRepository();
       await pumpApp(tester, auth: auth);
-      expect(stubFor(AppRoute.welcome), findsOneWidget);
+      expect(find.byType(WelcomeScreen), findsOneWidget);
 
       auth.emit(needsUsernameStatus);
       await tester.pumpAndSettle();
-      expect(stubFor(AppRoute.username), findsOneWidget);
+      expect(find.byType(UsernameScreen), findsOneWidget);
 
+      // Claiming the username continues onboarding.
       auth.emit(signedInStatus);
       await tester.pumpAndSettle();
-      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(FirstHabitScreen), findsOneWidget);
 
       auth.emit(const AuthStatus.signedOut());
       await tester.pumpAndSettle();
-      expect(stubFor(AppRoute.welcome), findsOneWidget);
+      expect(find.byType(WelcomeScreen), findsOneWidget);
     });
   });
 }

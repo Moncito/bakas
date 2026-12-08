@@ -23,6 +23,8 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     required this.onAccent,
     required this.handle,
     required this.scrim,
+    required this.success,
+    required this.successInk,
     required this.gridEmpty,
     required this.glow1,
     required this.glow2,
@@ -47,6 +49,8 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     onAccent: DayColors.onAccent,
     handle: DayColors.handle,
     scrim: DayColors.scrim,
+    success: DayColors.success,
+    successInk: DayColors.successInk,
     gridEmpty: GridColors.empty,
     glow1: GridColors.glow1,
     glow2: GridColors.glow2,
@@ -71,6 +75,8 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     onAccent: NightColors.onAccent,
     handle: NightColors.handle,
     scrim: NightColors.scrim,
+    success: NightColors.success,
+    successInk: NightColors.successInk,
     gridEmpty: GridColors.emptyNight,
     glow1: GridColors.glow1,
     glow2: GridColors.glow2,
@@ -105,6 +111,12 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
 
   /// Backdrop behind sheets and dialogs.
   final Color scrim;
+
+  /// Positive status icons ("Available").
+  final Color success;
+
+  /// Positive status text.
+  final Color successInk;
 
   final Color gridEmpty;
   final Color glow1;
@@ -142,6 +154,8 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     Color? onAccent,
     Color? handle,
     Color? scrim,
+    Color? success,
+    Color? successInk,
     Color? gridEmpty,
     Color? glow1,
     Color? glow2,
@@ -165,6 +179,8 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
       onAccent: onAccent ?? this.onAccent,
       handle: handle ?? this.handle,
       scrim: scrim ?? this.scrim,
+      success: success ?? this.success,
+      successInk: successInk ?? this.successInk,
       gridEmpty: gridEmpty ?? this.gridEmpty,
       glow1: glow1 ?? this.glow1,
       glow2: glow2 ?? this.glow2,
@@ -194,6 +210,8 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
       onAccent: mix(onAccent, other.onAccent),
       handle: mix(handle, other.handle),
       scrim: mix(scrim, other.scrim),
+      success: mix(success, other.success),
+      successInk: mix(successInk, other.successInk),
       gridEmpty: mix(gridEmpty, other.gridEmpty),
       glow1: mix(glow1, other.glow1),
       glow2: mix(glow2, other.glow2),

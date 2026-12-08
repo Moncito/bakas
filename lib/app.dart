@@ -1,4 +1,6 @@
 import 'package:bakas/core/router/app_router.dart';
+import 'package:bakas/core/settings/app_language.dart';
+import 'package:bakas/core/sync/sync_controller.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
 import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/l10n/l10n.dart';
@@ -9,12 +11,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 class BakasApp extends ConsumerWidget {
   const BakasApp({super.key, this.locale});
 
-  /// Forces a locale (tests, future in-app language setting).
-  /// When null, the device locale is used, falling back to English.
+  /// Forces a locale (tests). When null, the language picked in the app
+  /// ([appLanguageProvider]) is used, else the device's, else English.
   final Locale? locale;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Keeps background sync running while someone is signed in.
+    ref.watch(syncControllerProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,
       theme: AppTheme.day,
@@ -24,7 +28,7 @@ class BakasApp extends ConsumerWidget {
           ? ThemeMode.dark
           : ThemeMode.system,
       debugShowCheckedModeBanner: false,
-      locale: locale,
+      locale: locale ?? ref.watch(appLanguageProvider).value?.locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: ref.watch(appRouterProvider),
