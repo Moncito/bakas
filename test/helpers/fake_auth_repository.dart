@@ -36,6 +36,29 @@ class FakeAuthRepository extends Fake implements AuthRepository {
     _controller.add(status);
   }
 
+  /// The code [verifyEmailCode] accepts.
+  static const String validCode = '123456';
+
+  /// Every address a code was sent to, in order.
+  final List<String> codesSentTo = [];
+
+  @override
+  Future<void> sendEmailCode(String email) async {
+    if (failure case final failure?) throw failure;
+    codesSentTo.add(email.trim());
+  }
+
+  /// Signs in as a new user (needing a username) when the code is right.
+  @override
+  Future<void> verifyEmailCode({
+    required String email,
+    required String code,
+  }) async {
+    if (failure case final failure?) throw failure;
+    if (code.trim() != validCode) throw const InvalidCode();
+    emit(needsUsernameStatus);
+  }
+
   @override
   Future<bool> isUsernameAvailable(String username) async {
     if (failure case final failure?) throw failure;

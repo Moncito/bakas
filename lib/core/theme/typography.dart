@@ -111,6 +111,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     required this.noteInput,
     required this.nameInput,
     required this.onboardingTitle,
+    required this.heroWordmark,
   });
 
   factory BakasTextStyles.forInk(Color ink) => BakasTextStyles(
@@ -159,6 +160,14 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       letterSpacing: -0.5,
       color: ink,
     ),
+    heroWordmark: TextStyle(
+      fontFamily: FontFamilies.serif,
+      fontStyle: FontStyle.italic,
+      fontSize: 72,
+      height: 64 / 72,
+      letterSpacing: -1.5,
+      color: ink,
+    ),
   );
 
   /// The "bakas" wordmark (Groove `typography.wordmark`).
@@ -184,6 +193,9 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
   /// (prototype Username, FirstHabit, FirstSquare).
   final TextStyle onboardingTitle;
 
+  /// Italic serif 72 / 64 "bakas" on Welcome and Splash (prototype).
+  final TextStyle heroWordmark;
+
   @override
   BakasTextStyles copyWith({
     TextStyle? wordmark,
@@ -193,6 +205,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     TextStyle? noteInput,
     TextStyle? nameInput,
     TextStyle? onboardingTitle,
+    TextStyle? heroWordmark,
   }) => BakasTextStyles(
     wordmark: wordmark ?? this.wordmark,
     screenTitle: screenTitle ?? this.screenTitle,
@@ -201,6 +214,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     noteInput: noteInput ?? this.noteInput,
     nameInput: nameInput ?? this.nameInput,
     onboardingTitle: onboardingTitle ?? this.onboardingTitle,
+    heroWordmark: heroWordmark ?? this.heroWordmark,
   );
 
   @override
@@ -218,6 +232,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
         other.onboardingTitle,
         t,
       )!,
+      heroWordmark: TextStyle.lerp(heroWordmark, other.heroWordmark, t)!,
     );
   }
 }

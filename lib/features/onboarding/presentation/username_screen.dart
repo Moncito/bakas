@@ -10,6 +10,7 @@ import 'package:bakas/features/auth/domain/username.dart';
 import 'package:bakas/features/onboarding/presentation/onboarding_progress.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_button.dart';
+import 'package:bakas/shared/widgets/bakas_text_field.dart';
 import 'package:bakas/shared/widgets/emphasized_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -160,7 +161,7 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen> {
                     style: textTheme.bodyMedium!.copyWith(color: p.inkBody),
                   ),
                   const SizedBox(height: 28),
-                  _FieldLabel(l10n.usernameLabel),
+                  BakasFieldLabel(l10n.usernameLabel),
                   const SizedBox(height: Spacing.sm),
                   _UsernameField(
                     controller: _username,
@@ -174,14 +175,13 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen> {
                     error: _error,
                   ),
                   const SizedBox(height: 28),
-                  _FieldLabel(l10n.displayNameLabel),
+                  BakasFieldLabel(l10n.displayNameLabel),
                   const SizedBox(height: Spacing.sm),
-                  _BakasTextField(
+                  BakasTextField(
                     controller: _displayName,
                     maxLength: _displayNameMaxLength,
                     textCapitalization: TextCapitalization.words,
                     textInputAction: TextInputAction.done,
-                    style: textTheme.bodyLarge!,
                   ),
                   const SizedBox(height: 28),
                   const _LanguageRow(),
@@ -206,22 +206,6 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen> {
       ),
     );
   }
-}
-
-class _FieldLabel extends StatelessWidget {
-  const _FieldLabel(this.text);
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) => Text(
-    text,
-    style: Theme.of(context).textTheme.labelLarge!.copyWith(
-      fontWeight: FontWeight.w600,
-      fontVariations: const [FontVariation.weight(600)],
-      letterSpacing: 0,
-    ),
-  );
 }
 
 /// Lowercases what is typed, as the server stores usernames lowercase.
@@ -253,7 +237,7 @@ class _UsernameField extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = context.palette;
     final style = Theme.of(context).textTheme.bodyLarge!.mono;
-    return _BakasTextField(
+    return BakasTextField(
       controller: controller,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
@@ -314,108 +298,6 @@ class _UsernameStatus extends StatelessWidget {
             color: color,
             letterSpacing: 0,
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A 56 px rounded field: 1 px hairline, 2 px ink while focused.
-class _BakasTextField extends StatefulWidget {
-  const _BakasTextField({
-    required this.controller,
-    required this.style,
-    required this.maxLength,
-    this.onChanged,
-    this.onSubmitted,
-    this.textCapitalization = TextCapitalization.none,
-    this.textInputAction,
-    this.autocorrect = true,
-    this.inputFormatters,
-    this.prefix,
-    this.suffix,
-  });
-
-  final TextEditingController controller;
-  final TextStyle style;
-  final int maxLength;
-  final ValueChanged<String>? onChanged;
-  final ValueChanged<String>? onSubmitted;
-  final TextCapitalization textCapitalization;
-  final TextInputAction? textInputAction;
-  final bool autocorrect;
-  final List<TextInputFormatter>? inputFormatters;
-  final Widget? prefix;
-  final Widget? suffix;
-
-  @override
-  State<_BakasTextField> createState() => _BakasTextFieldState();
-}
-
-class _BakasTextFieldState extends State<_BakasTextField> {
-  final _focus = FocusNode();
-
-  @override
-  void initState() {
-    super.initState();
-    _focus.addListener(() => setState(() {}));
-  }
-
-  @override
-  void dispose() {
-    _focus.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final focused = _focus.hasFocus;
-    return GestureDetector(
-      onTap: _focus.requestFocus,
-      child: Container(
-        height: ControlSizes.large,
-        padding: EdgeInsets.symmetric(
-          // Keep the text still when the border thickens.
-          horizontal: Spacing.md - (focused ? 1 : 0),
-        ),
-        decoration: BoxDecoration(
-          color: p.surfaceRaised,
-          borderRadius: BorderRadius.circular(Radii.lg),
-          border: Border.all(
-            color: focused ? p.ink : p.border,
-            width: focused ? 2 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            if (widget.prefix case final prefix?) ...[
-              prefix,
-              const SizedBox(width: 2),
-            ],
-            Expanded(
-              child: TextField(
-                controller: widget.controller,
-                focusNode: _focus,
-                onChanged: widget.onChanged,
-                onSubmitted: widget.onSubmitted,
-                style: widget.style,
-                maxLength: widget.maxLength,
-                textCapitalization: widget.textCapitalization,
-                textInputAction: widget.textInputAction,
-                autocorrect: widget.autocorrect,
-                enableSuggestions: widget.autocorrect,
-                inputFormatters: widget.inputFormatters,
-                decoration: const InputDecoration(
-                  border: InputBorder.none,
-                  counterText: '',
-                  isDense: true,
-                  contentPadding: EdgeInsets.zero,
-                ),
-              ),
-            ),
-            ?widget.suffix,
-          ],
         ),
       ),
     );
