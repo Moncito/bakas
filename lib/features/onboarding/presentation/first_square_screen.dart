@@ -57,46 +57,53 @@ class FirstSquareScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            // Centered in the space left, scrolling on small screens or
+            // large text.
             Expanded(
-              child: SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minHeight: MediaQuery.sizeOf(context).height / 2,
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const SizedBox(height: Spacing.xxl),
-                      Semantics(
-                        label: l10n.firstSquareGridSemantics,
-                        image: true,
-                        child: _FirstGrid(litIndex: todayIndex),
-                      ),
-                      const SizedBox(height: 40),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Spacing.xl,
+              child: LayoutBuilder(
+                builder: (context, constraints) => SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const SizedBox(height: Spacing.xxl),
+                        Semantics(
+                          label: l10n.firstSquareGridSemantics,
+                          image: true,
+                          child: _FirstGrid(litIndex: todayIndex),
                         ),
-                        child: Column(
-                          children: [
-                            EmphasizedText(
-                              l10n.firstSquareTitle,
-                              emphasis: l10n.firstSquareTitleEmphasis,
-                              style: context.bakasText.onboardingTitle,
-                            ),
-                            const SizedBox(height: Spacing.smd),
-                            Text(
-                              l10n.firstSquareBody,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(
-                                context,
-                              ).textTheme.bodyLarge!.copyWith(color: p.inkBody),
-                            ),
-                          ],
+                        const SizedBox(height: 40),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Spacing.xl,
+                          ),
+                          child: Column(
+                            children: [
+                              EmphasizedText(
+                                l10n.firstSquareTitle,
+                                emphasis: l10n.firstSquareTitleEmphasis,
+                                style: context.bakasText.onboardingTitle,
+                              ),
+                              const SizedBox(height: Spacing.smd),
+                              Text(
+                                l10n.firstSquareBody,
+                                textAlign: TextAlign.center,
+                                style:
+                                    Theme.of(
+                                      context,
+                                    ).textTheme.bodyLarge!.copyWith(
+                                      color: p.inkBody,
+                                    ),
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: Spacing.xl),
-                    ],
+                        const SizedBox(height: Spacing.xl),
+                      ],
+                    ),
                   ),
                 ),
               ),
