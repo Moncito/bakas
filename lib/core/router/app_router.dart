@@ -6,6 +6,9 @@ import 'package:bakas/core/router/auth_redirect.dart';
 import 'package:bakas/core/router/stub_screen.dart';
 import 'package:bakas/features/auth/data/auth_repository.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
+import 'package:bakas/features/auth/presentation/email_code_screen.dart';
+import 'package:bakas/features/auth/presentation/email_entry_screen.dart';
+import 'package:bakas/features/auth/presentation/welcome_screen.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
 import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
@@ -80,11 +83,27 @@ GoRoute _stub(
 List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
   // Get started
   _stub('/splash', AppRoute.splash),
-  _stub('/welcome', AppRoute.welcome),
-  _stub(
-    '/auth/email',
-    AppRoute.emailEntry,
-    routes: [_stub('code', AppRoute.emailCode)],
+  GoRoute(
+    path: '/welcome',
+    name: AppRoute.welcome.name,
+    builder: (context, state) => const WelcomeScreen(),
+  ),
+  GoRoute(
+    path: '/auth/email',
+    name: AppRoute.emailEntry.name,
+    builder: (context, state) => const EmailEntryScreen(),
+    routes: [
+      GoRoute(
+        path: 'code',
+        name: AppRoute.emailCode.name,
+        // The address travels as `extra`, never in the URL. Without it
+        // (a restored or typed link) start again from EmailEntry.
+        redirect: (context, state) =>
+            state.extra is String ? null : '/auth/email',
+        builder: (context, state) =>
+            EmailCodeScreen(email: state.extra! as String),
+      ),
+    ],
   ),
   _stub('/auth/callback', AppRoute.authCallback),
   GoRoute(
