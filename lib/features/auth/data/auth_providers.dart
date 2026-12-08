@@ -14,10 +14,14 @@ final authStatusProvider = StreamProvider<AuthStatus>((ref) async* {
 });
 
 /// The signed-in user, or null.
+///
+/// Until [authStatusProvider] has its first value (it streams, so a fresh
+/// read is still loading), falls back to the stored session, which is known
+/// synchronously and offline.
 final Provider<SignedIn?> signedInUserProvider =
-    Provider.autoDispose<SignedIn?>(
-      (ref) => switch (ref.watch(authStatusProvider)) {
-        AsyncData(value: final SignedIn user) => user,
-        _ => null,
-      },
-    );
+    Provider.autoDispose<SignedIn?>((ref) {
+      final status =
+          ref.watch(authStatusProvider).value ??
+          ref.watch(authRepositoryProvider).currentStatus;
+      return status is SignedIn ? status : null;
+    });
