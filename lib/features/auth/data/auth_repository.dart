@@ -47,15 +47,35 @@ class AuthRepository {
     ),
   );
 
-  /// Claims [username] for the signed-in user, then refreshes the session so
-  /// [currentStatus] becomes [SignedIn].
-  Future<void> claimUsername(String username) async {
+  /// Whether nobody has claimed [username] yet. Needs the network; throws
+  /// [NetworkFailure] offline.
+  Future<bool> isUsernameAvailable(String username) => _guard(() async {
+    final rows = await _client
+        .from('users')
+        .select('id')
+        .eq('username', Username.normalize(username))
+        .limit(1);
+    return rows.isEmpty;
+  });
+
+  /// Claims [username] for the signed-in user (and sets [displayName] when
+  /// given), then refreshes the session so [currentStatus] becomes
+  /// [SignedIn].
+  Future<void> claimUsername(String username, {String? displayName}) async {
     if (Username.validate(username) != null) throw const UsernameInvalid();
     await _guard(() async {
       await _client.rpc<void>(
         'claim_username',
         params: {'new_username': Username.normalize(username)},
       );
+      final name = displayName?.trim() ?? '';
+      final userId = _auth.currentUser?.id;
+      if (name.isNotEmpty && userId != null) {
+        await _client
+            .from('users')
+            .update({'display_name': name})
+            .eq('id', userId);
+      }
       await _auth.refreshSession();
     });
   }
