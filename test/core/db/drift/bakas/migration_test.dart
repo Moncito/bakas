@@ -1,6 +1,6 @@
 // dart format width=80
 import 'package:bakas/core/db/app_database.dart';
-import 'package:drift/drift.dart';
+import 'package:drift/drift.dart' hide isNull;
 import 'package:drift_dev/api/migrations_native.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -8,6 +8,7 @@ import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
+import 'generated/schema_v4.dart' as v4;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -156,6 +157,58 @@ void main() {
         expect(row.note, 'Ulan pero tuloy.');
         expect(row.mood, 3);
         expect(await newDb.select(newDb.settings).get(), isEmpty);
+      },
+    );
+  });
+
+  // v3 → v4 adds `synced_updated_at` (sync bookkeeping): data stays, and
+  // every existing row starts unsynced so the first sync pushes it.
+  test('migration from v3 to v4 keeps data, all rows unsynced', () async {
+    const at = '2026-12-06T07:00:00.000Z';
+    const habit = v3.HabitsData(
+      id: 'h1',
+      createdAt: at,
+      updatedAt: at,
+      userId: 'u1',
+      name: 'Morning run',
+      icon: 'run',
+      color: '#E8472A',
+      frequency: 'daily',
+      isActive: 1,
+    );
+    const checkIn = v3.CheckInsData(
+      id: 'c1',
+      createdAt: at,
+      updatedAt: at,
+      habitId: 'h1',
+      userId: 'u1',
+      checkedDate: '2026-12-06',
+      note: 'Ulan pero tuloy.',
+      mood: 3,
+    );
+    const setting = v3.SettingsData(key: 'language', value: 'fil');
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 3,
+      newVersion: 4,
+      createOld: v3.DatabaseAtV3.new,
+      createNew: v4.DatabaseAtV4.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch
+          ..insertAll(oldDb.habits, [habit])
+          ..insertAll(oldDb.checkIns, [checkIn])
+          ..insertAll(oldDb.settings, [setting]);
+      },
+      validateItems: (newDb) async {
+        final h = (await newDb.select(newDb.habits).get()).single;
+        expect(h.name, 'Morning run');
+        expect(h.syncedUpdatedAt, isNull);
+        final c = (await newDb.select(newDb.checkIns).get()).single;
+        expect(c.note, 'Ulan pero tuloy.');
+        expect(c.mood, 3);
+        expect(c.syncedUpdatedAt, isNull);
+        expect((await newDb.select(newDb.settings).get()).single.value, 'fil');
       },
     );
   });
