@@ -1,5 +1,6 @@
 import 'package:bakas/app.dart';
 import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/sync/sync_remote.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
 import 'package:bakas/features/auth/data/auth_repository.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
@@ -41,6 +42,8 @@ Future<ProviderContainer> pumpBakasApp(
           auth ?? FakeAuthRepository(status),
         ),
         appDatabaseProvider.overrideWithValue(database ?? openTestDatabase()),
+        // No sync server in widget tests (sync has its own tests).
+        syncRemoteProvider.overrideWithValue(null),
         // Midday by default, so tests get the day theme unless they ask.
         clockProvider.overrideWithValue(
           clock ?? () => DateTime(2026, 12, 6, 12),

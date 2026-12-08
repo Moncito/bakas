@@ -1,5 +1,6 @@
 import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/settings/app_language.dart';
+import 'package:bakas/core/sync/sync_controller.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
 import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/l10n/l10n.dart';
@@ -16,6 +17,8 @@ class BakasApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Keeps background sync running while someone is signed in.
+    ref.watch(syncControllerProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,
       theme: AppTheme.day,
