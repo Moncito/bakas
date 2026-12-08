@@ -1,0 +1,327 @@
+import 'dart:io';
+
+import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/db/tables/check_ins.dart';
+import 'package:bakas/core/db/tables/habits.dart';
+import 'package:bakas/core/sync/sync_engine.dart';
+import 'package:bakas/core/utils/local_date.dart';
+import 'package:drift/drift.dart' show Value;
+import 'package:flutter_test/flutter_test.dart';
+
+import '../db/test_database.dart';
+import 'fake_sync_server.dart';
+
+const _user = 'u1';
+final _day = LocalDate.ymd(2026, 12, 9);
+
+void main() {
+  late FakeSyncServer server;
+  late AppDatabase phoneA;
+  late AppDatabase phoneB;
+
+  setUp(() {
+    server = FakeSyncServer();
+    phoneA = openTestDatabase();
+    phoneB = openTestDatabase();
+  });
+
+  SyncEngine engineFor(AppDatabase db, {int pageSize = 500}) =>
+      SyncEngine(db: db, remote: server, userId: _user, pageSize: pageSize);
+
+  Future<SyncOutcome> sync(AppDatabase db) => engineFor(db).sync();
+
+  DateTime at(int minute) => DateTime.utc(2026, 12, 9, 7, minute);
+
+  Future<String> addHabit(
+    AppDatabase db, {
+    String name = 'Morning run',
+    int minute = 0,
+  }) => db.habitsDao.createHabit(
+    userId: _user,
+    name: name,
+    icon: 'move',
+    color: '#E8472A',
+    frequency: HabitFrequency.custom,
+    customDays: [1, 3, 5],
+    now: at(minute),
+  );
+
+  Future<List<HabitRow>> habitsOf(AppDatabase db) => db.select(db.habits).get();
+
+  Future<List<CheckInRow>> checkInsOf(AppDatabase db) =>
+      db.select(db.checkIns).get();
+
+  group('push', () {
+    test('sends new habits and check-ins, then nothing is pending', () async {
+      final id = await addHabit(phoneA);
+      await phoneA.checkInsDao.checkIn(
+        habitId: id,
+        userId: _user,
+        date: _day,
+        note: 'Ulan pero tuloy.',
+        photoPath: 'photos/a.jpg',
+        mood: Mood.good,
+        now: at(1),
+      );
+
+      expect(await phoneA.syncDao.hasPending(_user), isTrue);
+      expect(await sync(phoneA), SyncOutcome.synced);
+
+      expect(server.habits[id]!['name'], 'Morning run');
+      expect(server.habits[id]!['custom_days'], [1, 3, 5]);
+      expect(server.habits[id]!['frequency'], 'custom');
+      final row = server.checkIns.values.single;
+      expect(row['checked_date'], '2026-12-09');
+      expect(await phoneA.syncDao.hasPending(_user), isFalse);
+    });
+
+    test('never sends the note, photo or mood', () async {
+      final id = await addHabit(phoneA);
+      await phoneA.checkInsDao.checkIn(
+        habitId: id,
+        userId: _user,
+        date: _day,
+        note: 'Private',
+        photoPath: 'photos/a.jpg',
+        mood: Mood.great,
+        now: at(1),
+      );
+
+      await sync(phoneA);
+
+      final sent = server.checkIns.values.single.keys.toSet();
+      expect(
+        sent,
+        containsAll(['id', 'habit_id', 'user_id', 'checked_date']),
+      );
+      expect(
+        sent.intersection({'note', 'photo_path', 'mood'}),
+        isEmpty,
+      );
+    });
+
+    test('a change after syncing is pushed on the next run', () async {
+      final id = await addHabit(phoneA);
+      await sync(phoneA);
+
+      await phoneA.habitsDao.updateHabit(
+        id,
+        const HabitsCompanion(name: Value('Evening run')),
+        now: at(5),
+      );
+      expect(await phoneA.syncDao.hasPending(_user), isTrue);
+      await sync(phoneA);
+
+      expect(server.habits[id]!['name'], 'Evening run');
+      expect(await phoneA.syncDao.hasPending(_user), isFalse);
+    });
+
+    test('with nothing pending, nothing is sent', () async {
+      await addHabit(phoneA);
+      await sync(phoneA);
+      final calls = server.upsertCalls;
+
+      await sync(phoneA);
+
+      expect(server.upsertCalls, calls);
+    });
+
+    test('a deletion travels as a tombstone', () async {
+      final id = await addHabit(phoneA);
+      await sync(phoneA);
+
+      await phoneA.habitsDao.deleteHabitAndCheckIns(id, now: at(9));
+      await sync(phoneA);
+
+      expect(server.habits[id]!['deleted_at'], isNotNull);
+    });
+  });
+
+  group('pull', () {
+    test(
+      'another phone gets the habits and days, not the private parts',
+      () async {
+        final id = await addHabit(phoneA);
+        await phoneA.checkInsDao.checkIn(
+          habitId: id,
+          userId: _user,
+          date: _day,
+          note: 'Private',
+          mood: Mood.good,
+          now: at(1),
+        );
+        await sync(phoneA);
+
+        expect(await sync(phoneB), SyncOutcome.synced);
+
+        final habit = (await habitsOf(phoneB)).single;
+        expect(habit.id, id);
+        expect(habit.name, 'Morning run');
+        expect(habit.frequency, HabitFrequency.custom);
+        expect(habit.customDays, [1, 3, 5]);
+        final checkIn = (await checkInsOf(phoneB)).single;
+        expect(checkIn.checkedDate, '2026-12-09');
+        expect(checkIn.note, isNull);
+        expect(checkIn.mood, isNull);
+        // Pulled rows are already in sync.
+        expect(await phoneB.syncDao.hasPending(_user), isFalse);
+      },
+    );
+
+    test('an undone day is undone on the other phone too', () async {
+      final id = await addHabit(phoneA);
+      await phoneA.checkInsDao.checkIn(
+        habitId: id,
+        userId: _user,
+        date: _day,
+        now: at(1),
+      );
+      await sync(phoneA);
+      await sync(phoneB);
+
+      await phoneA.checkInsDao.undoCheckIn(habitId: id, date: _day, now: at(2));
+      await sync(phoneA);
+      await sync(phoneB);
+
+      expect((await checkInsOf(phoneB)).single.deletedAt, isNotNull);
+    });
+
+    test('reads every page and remembers where it stopped', () async {
+      for (var i = 0; i < 5; i++) {
+        await addHabit(phoneA, name: 'Habit $i', minute: i);
+      }
+      await sync(phoneA);
+
+      expect(await engineFor(phoneB, pageSize: 2).sync(), SyncOutcome.synced);
+
+      expect((await habitsOf(phoneB)).length, 5);
+      expect(
+        await phoneB.syncDao.cursor('sync.cursor.habits.$_user'),
+        isNotNull,
+      );
+    });
+  });
+
+  group('conflicts', () {
+    test('the newer edit wins on both phones', () async {
+      final id = await addHabit(phoneA);
+      await sync(phoneA);
+      await sync(phoneB);
+
+      // Both edit offline; B's edit is later.
+      await phoneA.habitsDao.updateHabit(
+        id,
+        const HabitsCompanion(name: Value('From A')),
+        now: at(10),
+      );
+      await phoneB.habitsDao.updateHabit(
+        id,
+        const HabitsCompanion(name: Value('From B')),
+        now: at(20),
+      );
+      await sync(phoneB);
+      await sync(phoneA); // A's older edit is dropped by the server…
+      await sync(phoneB);
+
+      expect(server.habits[id]!['name'], 'From B');
+      expect((await habitsOf(phoneA)).single.name, 'From B'); // …and A updates.
+      expect((await habitsOf(phoneB)).single.name, 'From B');
+    });
+
+    test('a local edit newer than the server is kept and pushed', () async {
+      final id = await addHabit(phoneA);
+      await sync(phoneA);
+      await sync(phoneB);
+      await phoneB.habitsDao.updateHabit(
+        id,
+        const HabitsCompanion(name: Value('Older on B')),
+        now: at(10),
+      );
+      await sync(phoneB);
+
+      await phoneA.habitsDao.updateHabit(
+        id,
+        const HabitsCompanion(name: Value('Newer on A')),
+        now: at(30),
+      );
+      await sync(phoneA);
+
+      expect((await habitsOf(phoneA)).single.name, 'Newer on A');
+      expect(server.habits[id]!['name'], 'Newer on A');
+    });
+
+    test(
+      'the same day checked in on two phones becomes one, notes kept',
+      () async {
+        final id = await addHabit(phoneA);
+        await sync(phoneA);
+        await sync(phoneB);
+
+        // Both check in today while offline: different ids, same day.
+        await phoneA.checkInsDao.checkIn(
+          habitId: id,
+          userId: _user,
+          date: _day,
+          note: 'Note on A',
+          now: at(10),
+        );
+        await phoneB.checkInsDao.checkIn(
+          habitId: id,
+          userId: _user,
+          date: _day,
+          note: 'Note on B',
+          now: at(11),
+        );
+        await sync(phoneA);
+        await sync(phoneB);
+        await sync(phoneA);
+
+        expect(server.checkIns, hasLength(1));
+        final serverId = server.checkIns.keys.single;
+        final onA = (await checkInsOf(phoneA)).single;
+        final onB = (await checkInsOf(phoneB)).single;
+        expect(onA.id, serverId);
+        expect(onB.id, serverId);
+        expect(onA.note, 'Note on A');
+        expect(onB.note, 'Note on B');
+        expect(await phoneB.syncDao.hasPending(_user), isFalse);
+      },
+    );
+  });
+
+  group('failures', () {
+    test('offline: reported as offline and everything stays pending', () async {
+      await addHabit(phoneA);
+      server.failWith = const SocketException('no route');
+
+      expect(await sync(phoneA), SyncOutcome.offline);
+      expect(await phoneA.syncDao.hasPending(_user), isTrue);
+
+      server.failWith = null;
+      expect(await sync(phoneA), SyncOutcome.synced);
+      expect(server.habits, hasLength(1));
+    });
+
+    test('other errors are reported as failed', () async {
+      await addHabit(phoneA);
+      server.failWith = Exception('boom');
+
+      expect(await sync(phoneA), SyncOutcome.failed);
+      expect(await phoneA.syncDao.hasPending(_user), isTrue);
+    });
+
+    test("only the signed-in user's rows are pushed", () async {
+      await addHabit(phoneA);
+      await phoneA.habitsDao.createHabit(
+        userId: 'someone-else',
+        name: 'Not mine',
+        icon: 'move',
+        color: '#E8472A',
+      );
+
+      await sync(phoneA);
+
+      expect(server.habits.values.map((h) => h['name']), ['Morning run']);
+    });
+  });
+}

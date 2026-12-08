@@ -1,0 +1,116 @@
+import 'package:bakas/core/sync/sync_remote.dart';
+
+/// An in-memory Supabase following the same rules as the migration
+/// `…_create_habits_and_check_ins.sql`: last write wins on `updated_at`,
+/// ids and owners never change, one check-in row per habit per day, and
+/// `synced_at` from the server's own clock.
+class FakeSyncServer implements SyncRemote {
+  final Map<String, RemoteRow> habits = {};
+  final Map<String, RemoteRow> checkIns = {};
+
+  /// When set, every call throws it (e.g. a `SocketException`).
+  Exception? failWith;
+
+  int upsertCalls = 0;
+
+  DateTime _clock = DateTime.utc(2026, 12, 9, 8);
+
+  String _tick() =>
+      (_clock = _clock.add(const Duration(milliseconds: 1))).toIso8601String();
+
+  DateTime _updated(RemoteRow r) => DateTime.parse(r['updated_at'] as String);
+
+  void _check() {
+    if (failWith case final error?) throw error;
+  }
+
+  @override
+  Future<void> upsertHabits(List<RemoteRow> rows) async {
+    _check();
+    upsertCalls++;
+    for (final r in rows) {
+      final existing = habits[r['id']];
+      if (existing != null && _updated(r).isBefore(_updated(existing))) {
+        continue;
+      }
+      habits[r['id'] as String] = {
+        ...r,
+        if (existing != null) ...{
+          'user_id': existing['user_id'],
+          'created_at': existing['created_at'],
+        },
+        'synced_at': _tick(),
+      };
+    }
+  }
+
+  @override
+  Future<void> upsertCheckIns(List<RemoteRow> rows) async {
+    _check();
+    upsertCalls++;
+    for (final r in rows) {
+      if (!habits.containsKey(r['habit_id'])) {
+        throw StateError('foreign key: habit ${r['habit_id']} missing');
+      }
+      final existing = checkIns.values
+          .where(
+            (c) =>
+                c['habit_id'] == r['habit_id'] &&
+                c['checked_date'] == r['checked_date'],
+          )
+          .firstOrNull;
+      if (existing != null && _updated(r).isBefore(_updated(existing))) {
+        continue;
+      }
+      final id = (existing?['id'] ?? r['id']) as String;
+      checkIns[id] = {
+        ...r,
+        'id': id,
+        if (existing != null) ...{
+          'user_id': existing['user_id'],
+          'created_at': existing['created_at'],
+        },
+        'synced_at': _tick(),
+      };
+    }
+  }
+
+  List<RemoteRow> _since(
+    Map<String, RemoteRow> table,
+    DateTime? since,
+    int limit,
+  ) {
+    final rows =
+        table.values
+            .where(
+              (r) =>
+                  since == null ||
+                  DateTime.parse(r['synced_at'] as String).isAfter(since),
+            )
+            .toList()
+          ..sort(
+            (a, b) => (a['synced_at'] as String).compareTo(
+              b['synced_at'] as String,
+            ),
+          );
+    return rows.take(limit).map((r) => {...r}).toList();
+  }
+
+  @override
+  Future<List<RemoteRow>> habitsSince(
+    DateTime? since, {
+    required int limit,
+  }) async {
+    _check();
+    return _since(habits, since, limit);
+  }
+
+  @override
+  Future<List<RemoteRow>> checkInsSince(
+    DateTime? since, {
+    required int limit,
+  }) async {
+    _check();
+    return _since(checkIns, since, limit);
+  }
+}

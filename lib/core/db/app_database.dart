@@ -2,6 +2,7 @@ import 'package:bakas/core/db/app_database.steps.dart';
 import 'package:bakas/core/db/daos/check_ins_dao.dart';
 import 'package:bakas/core/db/daos/habits_dao.dart';
 import 'package:bakas/core/db/daos/settings_dao.dart';
+import 'package:bakas/core/db/daos/sync_dao.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/db/tables/habits.dart';
 import 'package:bakas/core/db/tables/settings.dart';
@@ -15,7 +16,7 @@ part 'app_database.g.dart';
 /// Supabase sync pushes and pulls in the background (PROJECT_PLAN.md §5.2).
 @DriftDatabase(
   tables: [Habits, CheckIns, Settings],
-  daos: [HabitsDao, CheckInsDao, SettingsDao],
+  daos: [HabitsDao, CheckInsDao, SettingsDao, SyncDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
@@ -26,7 +27,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump when a table changes, then run
   /// `dart run drift_dev make-migrations` and write the migration step.
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -38,6 +39,12 @@ class AppDatabase extends _$AppDatabase {
       // v3: device-only settings (app language, Username onboarding).
       from2To3: (m, schema) async {
         await m.createTable(schema.settings);
+      },
+      // v4: sync bookkeeping. Existing rows start unsynced, so everything
+      // made before sync existed is pushed on the first sync.
+      from3To4: (m, schema) async {
+        await m.addColumn(schema.habits, schema.habits.syncedUpdatedAt);
+        await m.addColumn(schema.checkIns, schema.checkIns.syncedUpdatedAt);
       },
     ),
     beforeOpen: (details) async {
