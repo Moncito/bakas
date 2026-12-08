@@ -658,5 +658,107 @@
   "firstSquareGridSemantics": "Your grid. Today is the first square.",
   "@firstSquareGridSemantics": {
     "description": "Screen-reader label of the FirstSquare grid."
+  },
+  "welcomeTagline": "Build habits. Keep the days.\nEvery day you show up becomes a day you can step back into.",
+  "@welcomeTagline": {
+    "description": "Welcome screen, under the wordmark. The line break is kept."
+  },
+  "welcomeContinueEmail": "Continue with email",
+  "@welcomeContinueEmail": {
+    "description": "Welcome main button: email sign-in (Google and Apple come later)."
+  },
+  "welcomeIconSemantics": "Bakas: a grid with one square lit",
+  "@welcomeIconSemantics": {
+    "description": "Screen-reader label of the Welcome app icon."
+  },
+  "authBack": "Back",
+  "@authBack": {
+    "description": "Screen-reader label of the sign-in back button."
+  },
+  "emailTitle": "What’s your email?",
+  "@emailTitle": {
+    "description": "EmailEntry heading."
+  },
+  "emailTitleEmphasis": "email?",
+  "@emailTitleEmphasis": {
+    "description": "Word of emailTitle shown in italics; must appear in emailTitle."
+  },
+  "emailBody": "We’ll send a 6-digit code. No password to remember.",
+  "@emailBody": {
+    "description": "Under the EmailEntry heading."
+  },
+  "emailLabel": "Email",
+  "@emailLabel": {
+    "description": "Email field label."
+  },
+  "emailSendCode": "Send code",
+  "@emailSendCode": {
+    "description": "EmailEntry main button."
+  },
+  "emailNewHere": "New here? The same code creates your account.",
+  "@emailNewHere": {
+    "description": "Under the Send code button."
+  },
+  "emailInvalid": "That email doesn’t look right.",
+  "@emailInvalid": {
+    "description": "Under the email field: not a valid address."
+  },
+  "authOffline": "You’re offline. Connect and try again.",
+  "@authOffline": {
+    "description": "Sign-in failed: no connection."
+  },
+  "authRateLimited": "Too many tries. Wait a minute, then try again.",
+  "@authRateLimited": {
+    "description": "Sign-in failed: rate limited."
+  },
+  "authFailed": "Something went wrong. Try again.",
+  "@authFailed": {
+    "description": "Sign-in failed for another reason."
+  },
+  "codeTitle": "Check your inbox.",
+  "@codeTitle": {
+    "description": "EmailCode heading."
+  },
+  "codeTitleEmphasis": "inbox.",
+  "@codeTitleEmphasis": {
+    "description": "Word of codeTitle shown in italics; must appear in codeTitle."
+  },
+  "codeSentTo": "We sent a code to {email}. It expires in 10 minutes.",
+  "@codeSentTo": {
+    "description": "Under the EmailCode heading; {email} is shown bold.",
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "codeSemantics": "6-digit code",
+  "@codeSemantics": {
+    "description": "Screen-reader label of the code boxes."
+  },
+  "codeResendIn": "RESEND IN {time}",
+  "@codeResendIn": {
+    "description": "Countdown before a new code can be sent; {time} is m:ss.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "codeResend": "Send a new code",
+  "@codeResend": {
+    "description": "Button to send a new code once the countdown ends."
+  },
+  "codeResent": "New code sent.",
+  "@codeResent": {
+    "description": "Shown after a new code was sent."
+  },
+  "codeVerify": "Verify",
+  "@codeVerify": {
+    "description": "EmailCode main button."
+  },
+  "codeInvalid": "That code didn’t work. Check it, or send a new one.",
+  "@codeInvalid": {
+    "description": "Under the code boxes: wrong or expired code."
   }
 }
