@@ -1,0 +1,71 @@
+<!doctype html>
+<!--
+  Bakas sign-in code email (Supabase Auth).
+
+  Used for BOTH "Magic link" (returning users) and "Confirm signup" (first
+  sign-in) in Authentication → Emails, because signInWithOtp sends the second
+  one to a new address. The app signs in with the 6-digit code only, so there
+  is deliberately no link (a link would open the Site URL, not the app).
+
+  Colors are the day palette (lib/core/theme/tokens.dart). Email clients
+  can't load the app's bundled fonts, so web-safe fallbacks are used.
+  Setup: supabase/templates/README.md
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light" />
+    <meta name="supported-color-schemes" content="light" />
+    <title>Your Bakas code</title>
+  </head>
+  <body style="margin:0; padding:0; background-color:#F7F4EF;">
+    <!-- Inbox preview text -->
+    <div style="display:none; max-height:0; overflow:hidden; opacity:0;">
+      {{ .Token }} is your code. It works once and expires soon.
+    </div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F7F4EF;">
+      <tr>
+        <td align="center" style="padding:40px 16px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:480px;">
+            <!-- Wordmark -->
+            <tr>
+              <td style="padding:0 8px 24px 8px; font-family:Georgia, 'Times New Roman', serif; font-style:italic; font-size:34px; line-height:1; color:#111008;">
+                bakas
+              </td>
+            </tr>
+            <!-- Card -->
+            <tr>
+              <td style="background-color:#FFFFFF; border:1px solid #E0D9CF; border-radius:20px; padding:36px 32px;">
+                <h1 style="margin:0 0 12px 0; font-family:Georgia, 'Times New Roman', serif; font-weight:normal; font-size:30px; line-height:1.15; color:#111008;">
+                  Your sign-in <em>code</em>
+                </h1>
+                <p style="margin:0 0 28px 0; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:16px; line-height:1.5; color:#4F4A40;">
+                  Type this code in Bakas to sign in. No password to remember.
+                </p>
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td align="center" style="background-color:#EEE9E1; border-radius:14px; padding:20px 12px; font-family:'SF Mono', Menlo, Consolas, 'Courier New', monospace; font-size:36px; font-weight:bold; letter-spacing:10px; color:#111008;">
+                      {{ .Token }}
+                    </td>
+                  </tr>
+                </table>
+                <p style="margin:28px 0 0 0; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:14px; line-height:1.5; color:#6B6558;">
+                  It expires in 10 minutes and works once.
+                  Didn’t ask for it? You can ignore this email; nobody can sign in without the code.
+                </p>
+              </td>
+            </tr>
+            <!-- Footer -->
+            <tr>
+              <td style="padding:24px 8px 0 8px; font-family:-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size:12px; line-height:1.5; color:#A89F93;">
+                Sent to {{ .Email }} by Bakas.<br />
+                Build habits. Keep the days.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
