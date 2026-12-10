@@ -180,4 +180,72 @@ void main() {
       expect(row.mood, Mood.great);
     });
   });
+
+  group('watchDayWithHabits', () {
+    Future<String> habit(String name) => db.habitsDao.createHabit(
+      userId: 'u1',
+      name: name,
+      icon: 'book',
+      color: '#2AA8E8',
+      now: t0,
+    );
+
+    Future<List<(CheckInRow, HabitRow)>> day(LocalDate date) =>
+        db.checkInsDao.watchDayWithHabits('u1', date).first;
+
+    test('pairs each check-in with its habit, oldest first', () async {
+      final read = await habit('Read');
+      await db.checkInsDao.checkIn(
+        habitId: read,
+        userId: 'u1',
+        date: day2,
+        note: 'Ch. 3',
+        now: t2,
+      );
+      await checkIn(day2, note: 'Ran', now: t1);
+
+      final rows = await day(day2);
+
+      expect([for (final (_, h) in rows) h.name], ['Run', 'Read']);
+      expect([for (final (c, _) in rows) c.note], ['Ran', 'Ch. 3']);
+    });
+
+    test('leaves out other days, other users and undone days', () async {
+      await checkIn(day1);
+      await db.checkInsDao.checkIn(
+        habitId: habitId,
+        userId: 'u2',
+        date: day2,
+        now: t1,
+      );
+      final read = await habit('Read');
+      await db.checkInsDao.checkIn(
+        habitId: read,
+        userId: 'u1',
+        date: day2,
+        now: t1,
+      );
+      await db.checkInsDao.undoCheckIn(habitId: read, date: day2, now: t2);
+
+      expect(await day(day2), isEmpty);
+      expect(await day(day1), hasLength(1));
+    });
+
+    test('keeps archived habits, drops deleted ones', () async {
+      final read = await habit('Read');
+      await checkIn(day2, now: t1);
+      await db.checkInsDao.checkIn(
+        habitId: read,
+        userId: 'u1',
+        date: day2,
+        now: t1,
+      );
+      await db.habitsDao.archiveHabit(habitId, now: t2);
+      await db.habitsDao.deleteHabit(read, now: t2);
+
+      final rows = await day(day2);
+
+      expect([for (final (_, h) in rows) h.name], ['Run']);
+    });
+  });
 }
