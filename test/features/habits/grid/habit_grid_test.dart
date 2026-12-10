@@ -124,7 +124,7 @@ void main() {
       expect(viewport.contains(todayRect.center), isTrue);
     });
 
-    testWidgets('tapping a past day plays a selection haptic', (tester) async {
+    testWidgets('tapping a past day plays a light haptic', (tester) async {
       LocalDate? tapped;
       await pumpGrid(tester, counts: _activity(), onDayTap: (d) => tapped = d);
 
@@ -137,7 +137,7 @@ void main() {
           isA<MethodCall>().having(
             (c) => c.arguments,
             'type',
-            'HapticFeedbackType.selectionClick',
+            'HapticFeedbackType.lightImpact',
           ),
         ],
       );

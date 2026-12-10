@@ -13,7 +13,7 @@ import 'package:flutter/services.dart';
 ///
 /// Draws [weeks] (from `buildGrid`) as columns of seven squares in one
 /// [CustomPainter], scrolled so today's column is visible. Tapping a past or
-/// present day plays a selection haptic and calls [onDayTap] ("Tap a square
+/// present day plays a light haptic and calls [onDayTap] ("Tap a square
 /// to step into that day").
 ///
 /// * All-habits grid: squares use the light scale by check-in count, and the
@@ -107,7 +107,8 @@ class _HabitGridState extends State<HabitGrid>
       gap: widget.gap,
     );
     if (day == null || day.isFuture || widget.onDayTap == null) return;
-    unawaited(HapticFeedback.selectionClick());
+    // Motion spec 04 (Square → day): light impact on tap.
+    unawaited(HapticFeedback.lightImpact());
     widget.onDayTap!(day.date);
   }
 
