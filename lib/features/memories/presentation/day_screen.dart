@@ -1,0 +1,545 @@
+import 'dart:async';
+
+import 'package:bakas/core/router/app_route.dart';
+import 'package:bakas/core/theme/app_theme.dart';
+import 'package:bakas/core/theme/tokens.dart';
+import 'package:bakas/core/theme/typography.dart';
+import 'package:bakas/core/utils/hex_color.dart';
+import 'package:bakas/core/utils/local_date.dart';
+import 'package:bakas/core/utils/today.dart';
+import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
+import 'package:bakas/features/memories/domain/day_memory.dart';
+import 'package:bakas/features/memories/presentation/day_providers.dart';
+import 'package:bakas/l10n/l10n.dart';
+import 'package:bakas/shared/widgets/bakas_icon_button.dart';
+import 'package:bakas/shared/widgets/emphasized_text.dart';
+import 'package:bakas/shared/widgets/local_photo.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
+
+/// Height of the photo carousel (prototype Day).
+const double dayPhotoHeight = 236;
+
+/// Step into a day: what was left on it — photos, notes, moods and the
+/// habits checked in (v1 prototype Day).
+///
+/// Not built yet, waiting on later milestones: place and weather (title and
+/// chips), sunset, voice notes, and sharing a day.
+class DayScreen extends ConsumerWidget {
+  const DayScreen({required this.date, super.key});
+
+  final LocalDate date;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    final memory = ref.watch(dayMemoryProvider(date.iso));
+    return Scaffold(
+      backgroundColor: p.memoryBackground,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _TopBar(date: date),
+            Expanded(
+              child: switch (memory) {
+                AsyncData(:final value) => _DayBody(date: date, memory: value),
+                _ => const SizedBox.expand(),
+              },
+            ),
+            _DayNav(date: date),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TopBar extends StatelessWidget {
+  const _TopBar({required this.date});
+
+  final LocalDate date;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(Spacing.md, Spacing.sm, Spacing.md, 0),
+      child: Row(
+        children: [
+          BakasIconButton(
+            icon: Icons.chevron_left_rounded,
+            semanticLabel: l10n.dayBack,
+            onPressed: () => context.canPop()
+                ? context.pop()
+                : context.goNamed(AppRoute.memories.name),
+          ),
+          Expanded(
+            child: Text(
+              DateFormat(
+                'EEE · MMM d · y',
+                l10n.localeName,
+              ).format(date.toDateTime()).toUpperCase(),
+              textAlign: TextAlign.center,
+              style: Theme.of(
+                context,
+              ).textTheme.labelMedium!.mono.copyWith(color: p.inkBody),
+            ),
+          ),
+          // Balances the back button (Share comes with Social).
+          const SizedBox(width: ControlSizes.touch),
+        ],
+      ),
+    );
+  }
+}
+
+class _DayBody extends StatelessWidget {
+  const _DayBody({required this.date, required this.memory});
+
+  final LocalDate date;
+  final DayMemory memory;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final weekday = DateFormat(
+      'EEEE',
+      l10n.localeName,
+    ).format(date.toDateTime());
+
+    final String title;
+    final String emphasis;
+    if (memory.partOfDay case final part?) {
+      emphasis = partOfDayLabel(l10n, part);
+      title = l10n.dayTitle(weekday, emphasis);
+    } else {
+      emphasis = l10n.dayEmptyQuiet;
+      title = l10n.dayEmptyTitle(weekday);
+    }
+
+    return ListView(
+      padding: const EdgeInsets.only(bottom: Spacing.md),
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(
+            Spacing.lg,
+            Spacing.md,
+            Spacing.lg,
+            0,
+          ),
+          child: EmphasizedText(
+            title,
+            emphasis: emphasis,
+            style: context.bakasText.dayTitle,
+          ),
+        ),
+        if (memory.isEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.lg,
+              Spacing.smd,
+              Spacing.lg,
+              0,
+            ),
+            child: Text(
+              l10n.dayEmptyBody,
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium!.copyWith(color: p.inkBody),
+            ),
+          ),
+        if (memory.moods.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.lg,
+              Spacing.smd,
+              Spacing.lg,
+              0,
+            ),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final mood in memory.moods)
+                  _Chip(
+                    l10n.dayMood(moodLabel(l10n, mood)).toUpperCase(),
+                  ),
+              ],
+            ),
+          ),
+        if (memory.photos.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.md,
+              Spacing.md,
+              Spacing.md,
+              0,
+            ),
+            child: _Photos(photos: memory.photos),
+          ),
+        for (final note in memory.notes)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.md,
+              Spacing.sm,
+              Spacing.md,
+              0,
+            ),
+            child: _NoteCard(note: note),
+          ),
+        if (memory.habits.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.md,
+              Spacing.sm,
+              Spacing.md,
+              0,
+            ),
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: [
+                for (final habit in memory.habits)
+                  _HabitChip(
+                    name: habit.name,
+                    color: colorFromHex(habit.color, fallback: p.accent),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The localized word for a [PartOfDay] ("evening").
+String partOfDayLabel(AppLocalizations l10n, PartOfDay part) => switch (part) {
+  PartOfDay.morning => l10n.dayPartMorning,
+  PartOfDay.afternoon => l10n.dayPartAfternoon,
+  PartOfDay.evening => l10n.dayPartEvening,
+  PartOfDay.night => l10n.dayPartNight,
+};
+
+/// Mono chip on the memory background ("MOOD · GOOD").
+class _Chip extends StatelessWidget {
+  const _Chip(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: p.memoryChip,
+        shape: const StadiumBorder(),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        child: Text(
+          label,
+          style: Theme.of(
+            context,
+          ).textTheme.labelSmall!.mono.copyWith(color: p.ink),
+        ),
+      ),
+    );
+  }
+}
+
+/// Every photo of the day, swipeable, with when it was left and its place
+/// in the set ("6:42 PM · 1 of 3").
+class _Photos extends StatefulWidget {
+  const _Photos({required this.photos});
+
+  final List<DayPhoto> photos;
+
+  @override
+  State<_Photos> createState() => _PhotosState();
+}
+
+class _PhotosState extends State<_Photos> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final photos = widget.photos;
+    final index = _index.clamp(0, photos.length - 1);
+    String time(DateTime t) => DateFormat.jm(l10n.localeName).format(t);
+
+    return SizedBox(
+      height: dayPhotoHeight,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(Radii.card),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            PageView.builder(
+              itemCount: photos.length,
+              onPageChanged: (i) {
+                unawaited(HapticFeedback.selectionClick());
+                setState(() => _index = i);
+              },
+              itemBuilder: (context, i) => Semantics(
+                image: true,
+                label: l10n.dayPhotoSemantics(time(photos[i].time)),
+                child: LocalPhoto(path: photos[i].path, radius: 0),
+              ),
+            ),
+            Positioned(
+              left: Spacing.smd,
+              bottom: Spacing.smd,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: ShapeDecoration(
+                    color: p.ink.withValues(alpha: 0.55),
+                    shape: const StadiumBorder(),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
+                    child: Text(
+                      l10n
+                          .dayPhotoPosition(
+                            time(photos[index].time),
+                            index + 1,
+                            photos.length,
+                          )
+                          .toUpperCase(),
+                      style: Theme.of(context).textTheme.labelSmall!.mono
+                          .copyWith(color: p.background),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A note read back: the words in serif, and the habit it was left for.
+class _NoteCard extends StatelessWidget {
+  const _NoteCard({required this.note});
+
+  final DayNote note;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: p.background,
+        borderRadius: BorderRadius.circular(Radii.lg),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, Spacing.smd, 14, Spacing.smd),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('“${note.text}”', style: context.bakasText.memoryNote),
+            const SizedBox(height: 6),
+            Text(
+              l10n.dayNoteFrom(note.habitName),
+              style: Theme.of(context).textTheme.labelMedium!.copyWith(
+                color: p.inkBody,
+                letterSpacing: 0,
+                fontWeight: FontWeight.w400,
+                fontVariations: const [FontVariation.weight(400)],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A habit checked in that day: its color dot and name.
+class _HabitChip extends StatelessWidget {
+  const _HabitChip({required this.name, required this.color});
+
+  final String name;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: p.background,
+        shape: const StadiumBorder(),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: Spacing.smd,
+          vertical: 7,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox.square(
+              dimension: Spacing.sm,
+              child: DecoratedBox(
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+            ),
+            const SizedBox(width: 6),
+            Text(
+              name,
+              style: Theme.of(
+                context,
+              ).textTheme.labelMedium!.copyWith(letterSpacing: 0),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// ← previous day · Open time-dial · next day →. There is no next day
+/// after today.
+class _DayNav extends ConsumerWidget {
+  const _DayNav({required this.date});
+
+  final LocalDate date;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final today = ref.watch(todayProvider);
+    final previous = date.addDays(-1);
+    final next = date.addDays(1);
+    final hasNext = next.iso.compareTo(today.iso) <= 0;
+
+    void open(LocalDate day) {
+      unawaited(HapticFeedback.selectionClick());
+      context.goNamed(
+        AppRoute.day.name,
+        pathParameters: {RouteParams.date: day.iso},
+      );
+    }
+
+    String label(LocalDate day) => DateFormat(
+      'MMM d',
+      l10n.localeName,
+    ).format(day.toDateTime()).toUpperCase();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        Spacing.md,
+        Spacing.sm,
+        Spacing.md,
+        Spacing.md,
+      ),
+      child: Row(
+        children: [
+          _DayButton(
+            label: label(previous),
+            semanticLabel: l10n.dayPrevious(label(previous)),
+            icon: Icons.arrow_back_rounded,
+            onPressed: () => open(previous),
+          ),
+          Expanded(
+            child: Center(
+              child: TextButton(
+                onPressed: () => context.goNamed(AppRoute.timeDial.name),
+                style: TextButton.styleFrom(
+                  foregroundColor: context.palette.ink,
+                  minimumSize: const Size(0, ControlSizes.touch),
+                  textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(
+                    fontWeight: FontWeight.w600,
+                    fontVariations: const [FontVariation.weight(600)],
+                    letterSpacing: 0,
+                  ),
+                ),
+                child: Text(l10n.dayOpenTimeDial),
+              ),
+            ),
+          ),
+          Visibility(
+            visible: hasNext,
+            maintainSize: true,
+            maintainAnimation: true,
+            maintainState: true,
+            child: _DayButton(
+              label: label(next),
+              semanticLabel: l10n.dayNext(label(next)),
+              icon: Icons.arrow_forward_rounded,
+              iconAfter: true,
+              onPressed: hasNext ? () => open(next) : null,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A pill with a date and an arrow ("← DEC 9").
+class _DayButton extends StatelessWidget {
+  const _DayButton({
+    required this.label,
+    required this.semanticLabel,
+    required this.icon,
+    required this.onPressed,
+    this.iconAfter = false,
+  });
+
+  final String label;
+  final String semanticLabel;
+  final IconData icon;
+  final VoidCallback? onPressed;
+  final bool iconAfter;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    final arrow = Icon(icon, size: 14, color: p.ink);
+    final text = Text(
+      label,
+      style: Theme.of(
+        context,
+      ).textTheme.labelMedium!.mono.copyWith(color: p.ink, letterSpacing: 0),
+    );
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      excludeSemantics: true,
+      child: Material(
+        color: p.background,
+        shape: const StadiumBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          child: SizedBox(
+            height: ControlSizes.touch,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: iconAfter
+                    ? [text, const SizedBox(width: 6), arrow]
+                    : [arrow, const SizedBox(width: 6), text],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
