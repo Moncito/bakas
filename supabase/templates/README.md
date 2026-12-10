@@ -34,7 +34,11 @@ sends to anyone outside the Supabase organization.
    - Email OTP length: **6** (the app has six boxes)
    - Email OTP expiration: **600** seconds (the app and the email say
      10 minutes)
-4. Paste `sign_in_code.html` and the subject into both templates above.
+4. Apply the templates, subjects and OTP settings with the script (pasting
+   in the dashboard is easy to lose):
+   `supabase/templates/apply.sh [project-ref]` — it asks for a personal
+   access token (Account → Access Tokens), pushes everything, and prints the
+   settings back so you can check them. Revoke the token afterwards.
 5. **Authentication → Rate Limits**: custom SMTP starts at 30 emails an hour;
    raise it before a beta.
 
