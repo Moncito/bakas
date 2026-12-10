@@ -50,6 +50,12 @@ abstract final class DayColors {
 
   /// Chips on [memoryBackground] (prototype Day: "MOOD · GOOD").
   static const Color memoryChip = Color(0xFFD9D3C9);
+
+  /// The dark "On this day" card (prototype Memories).
+  static const Color memoryCard = Color(0xFF3B3A33);
+
+  /// Text on [memoryCard].
+  static const Color onMemoryCard = background;
 }
 
 /// Night (ambient) palette (§3.3).
@@ -97,6 +103,12 @@ abstract final class NightColors {
 
   /// Placeholder, a step lighter than [memoryBackground] like day.
   static const Color memoryChip = surfaceRaised;
+
+  /// Placeholder: the prototype has no night Memories screen yet.
+  static const Color memoryCard = surfaceRaised;
+
+  /// Placeholder.
+  static const Color onMemoryCard = ink;
 }
 
 /// Contribution grid "light" scale (§3.2) — squares glow like lit windows.
