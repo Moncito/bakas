@@ -33,6 +33,8 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     required this.gridGlow,
     required this.memoryBackground,
     required this.memoryChip,
+    required this.memoryCard,
+    required this.onMemoryCard,
   });
 
   static const BakasPalette day = BakasPalette(
@@ -61,6 +63,8 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     gridGlow: GridColors.glow,
     memoryBackground: DayColors.memoryBackground,
     memoryChip: DayColors.memoryChip,
+    memoryCard: DayColors.memoryCard,
+    onMemoryCard: DayColors.onMemoryCard,
   );
 
   static const BakasPalette night = BakasPalette(
@@ -89,6 +93,8 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     gridGlow: GridColors.glow,
     memoryBackground: NightColors.memoryBackground,
     memoryChip: NightColors.memoryChip,
+    memoryCard: NightColors.memoryCard,
+    onMemoryCard: NightColors.onMemoryCard,
   );
 
   final Color background;
@@ -139,6 +145,12 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
   /// Chips on [memoryBackground] (mood).
   final Color memoryChip;
 
+  /// The "On this day" card (Memories).
+  final Color memoryCard;
+
+  /// Text on [memoryCard].
+  final Color onMemoryCard;
+
   /// Grid color for an activity [level]: 0 = empty, 1–4 = glow1–glow4.
   /// Values outside 0–4 are clamped.
   Color gridLevel(int level) => switch (level) {
@@ -176,6 +188,8 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     Color? gridGlow,
     Color? memoryBackground,
     Color? memoryChip,
+    Color? memoryCard,
+    Color? onMemoryCard,
   }) {
     return BakasPalette(
       background: background ?? this.background,
@@ -203,6 +217,8 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
       gridGlow: gridGlow ?? this.gridGlow,
       memoryBackground: memoryBackground ?? this.memoryBackground,
       memoryChip: memoryChip ?? this.memoryChip,
+      memoryCard: memoryCard ?? this.memoryCard,
+      onMemoryCard: onMemoryCard ?? this.onMemoryCard,
     );
   }
 
@@ -236,6 +252,8 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
       gridGlow: mix(gridGlow, other.gridGlow),
       memoryBackground: mix(memoryBackground, other.memoryBackground),
       memoryChip: mix(memoryChip, other.memoryChip),
+      memoryCard: mix(memoryCard, other.memoryCard),
+      onMemoryCard: mix(onMemoryCard, other.onMemoryCard),
     );
   }
 }
