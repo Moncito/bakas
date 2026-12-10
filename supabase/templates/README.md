@@ -22,6 +22,10 @@ sends to anyone outside the Supabase organization.
 1. **Resend** (resend.com): add and verify the sending domain (DNS records at
    the domain provider), then create an API key with *Sending access* for
    that domain. The key only ever goes into the Supabase form below.
+   **No domain yet (bakas-dev today):** skip the domain and send from
+   Resend's shared `onboarding@resend.dev`. Resend then only delivers to the
+   email the Resend account was made with — fine while Sainty is the only
+   tester; switch the sender to the real domain before anyone else signs in.
 2. **Supabase → Authentication → Emails → SMTP Settings**, enable custom SMTP:
    - Sender email: `auth@<your domain>` — Sender name: `Bakas`
    - Host `smtp.resend.com`, port `465`, username `resend`,
