@@ -10,6 +10,7 @@ import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
 import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:bakas/features/memories/presentation/day_screen.dart';
+import 'package:bakas/features/memories/presentation/memories_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
 import 'package:bakas/features/onboarding/presentation/username_screen.dart';
@@ -128,6 +129,7 @@ void main() {
             AppRoute.firstHabit => find.byType(FirstHabitScreen),
             AppRoute.firstSquare => find.byType(FirstSquareScreen),
             AppRoute.day => find.byType(DayScreen),
+            AppRoute.memories => find.byType(MemoriesScreen),
             _ => stubFor(route),
           },
           findsOneWidget,

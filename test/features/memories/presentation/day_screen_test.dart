@@ -9,6 +9,7 @@ import 'package:bakas/core/router/stub_screen.dart';
 import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/memories/presentation/day_screen.dart';
+import 'package:bakas/features/memories/presentation/memories_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -172,7 +173,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(DayScreen), findsNothing);
-      expect(stubFor(AppRoute.memories), findsOneWidget);
+      expect(find.byType(MemoriesScreen), findsOneWidget);
     });
 
     for (final location in ['/memories/2026-12-07', '/memories/2026-02-30']) {
@@ -182,7 +183,7 @@ void main() {
         await open(tester, location);
 
         expect(find.byType(DayScreen), findsNothing);
-        expect(stubFor(AppRoute.memories), findsOneWidget);
+        expect(find.byType(MemoriesScreen), findsOneWidget);
       });
     }
 

@@ -873,5 +873,105 @@
         "type": "String"
       }
     }
+  },
+  "memoriesTitle": "Memories",
+  "@memoriesTitle": {
+    "description": "Memories tab heading."
+  },
+  "memoriesYearAgo": "On this day · 1 year ago",
+  "@memoriesYearAgo": {
+    "description": "Label on the On-this-day card (shown in capitals)."
+  },
+  "memoriesMonthAgo": "On this day · 1 month ago",
+  "@memoriesMonthAgo": {
+    "description": "Label on the On-this-day card when nothing was left a year ago (shown in capitals)."
+  },
+  "memoriesWeekAgo": "On this day · 1 week ago",
+  "@memoriesWeekAgo": {
+    "description": "Label on the On-this-day card when nothing was left a year or a month ago (shown in capitals)."
+  },
+  "memoriesCardLine": "{line} {date}.",
+  "@memoriesCardLine": {
+    "description": "On-this-day card text: the day's note (or its habits), then its date, e.g. \"Your first 5K. Dec 5, 2025.\"",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "memoriesOpenDate": "Open {date}",
+  "@memoriesOpenDate": {
+    "description": "Screen-reader label of the On-this-day card and of a calendar day.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "memoriesPreviousMonth": "Previous month",
+  "@memoriesPreviousMonth": {
+    "description": "Calendar: previous-month button."
+  },
+  "memoriesNextMonth": "Next month",
+  "@memoriesNextMonth": {
+    "description": "Calendar: next-month button."
+  },
+  "memoriesDaysLit": "{count, plural, =1{day lit} other{days lit}}",
+  "@memoriesDaysLit": {
+    "description": "Under the calendar, after the number of days with a check-in that month.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoriesPhotos": "{count, plural, =1{photo} other{photos}}",
+  "@memoriesPhotos": {
+    "description": "Under the calendar, after the number of photos left that month.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoriesEmptyTitle": "Nothing to look back on",
+  "@memoriesEmptyTitle": {
+    "description": "EmptyMemories heading; memoriesEmptyTitleEmphasis follows it in italics."
+  },
+  "memoriesEmptyTitleEmphasis": "yet.",
+  "@memoriesEmptyTitleEmphasis": {
+    "description": "Italic end of the EmptyMemories heading."
+  },
+  "memoriesEmptyBody": "Every bakas you leave becomes a day you can step into. Here’s what unlocks as you go:",
+  "@memoriesEmptyBody": {
+    "description": "EmptyMemories text above the milestones."
+  },
+  "memoriesMilestoneDay": "Day {day}",
+  "@memoriesMilestoneDay": {
+    "description": "EmptyMemories milestone label, e.g. \"Day 7\" (shown in capitals).",
+    "placeholders": {
+      "day": {
+        "type": "int"
+      }
+    }
+  },
+  "memoriesMilestoneFirstDay": "Step into your first day",
+  "@memoriesMilestoneFirstDay": {
+    "description": "EmptyMemories milestone at day 1."
+  },
+  "memoriesMilestoneFirstWeek": "Your first week glows as one",
+  "@memoriesMilestoneFirstWeek": {
+    "description": "EmptyMemories milestone at day 7."
+  },
+  "memoriesMilestoneFirstMonth": "The time-dial and your first recap",
+  "@memoriesMilestoneFirstMonth": {
+    "description": "EmptyMemories milestone at day 30."
+  },
+  "memoriesBuddySemantics": "Bakas buddy waiting",
+  "@memoriesBuddySemantics": {
+    "description": "Screen-reader label of the EmptyMemories illustration."
   }
 }

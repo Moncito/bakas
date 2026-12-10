@@ -16,6 +16,7 @@ import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
 import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:bakas/features/memories/presentation/day_screen.dart';
+import 'package:bakas/features/memories/presentation/memories_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
 import 'package:bakas/features/onboarding/presentation/username_screen.dart';
@@ -202,9 +203,10 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
       // Memories
       StatefulShellBranch(
         routes: [
-          _stub(
-            '/memories',
-            AppRoute.memories,
+          GoRoute(
+            path: '/memories',
+            name: AppRoute.memories.name,
+            builder: (context, state) => const MemoriesScreen(),
             routes: [
               // Static segment before the :date parameter so it matches first.
               _stub('time-dial', AppRoute.timeDial, parent: rootKey),

@@ -3,6 +3,7 @@ import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/router/stub_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:bakas/features/memories/presentation/day_screen.dart';
+import 'package:bakas/features/memories/presentation/memories_screen.dart';
 import 'package:bakas/shared/widgets/bakas_tab_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -44,7 +45,7 @@ void main() {
 
       await tester.tap(find.text('Memories'));
       await tester.pumpAndSettle();
-      expect(stubFor(AppRoute.memories), findsOneWidget);
+      expect(find.byType(MemoriesScreen), findsOneWidget);
 
       await tester.tap(find.text('Friends'));
       await tester.pumpAndSettle();
@@ -65,7 +66,12 @@ void main() {
       await go(tester, '/memories');
 
       expect(
-        tester.getSemantics(find.text('Memories')),
+        tester.getSemantics(
+          find.descendant(
+            of: find.byType(BakasTabBar),
+            matching: find.text('Memories'),
+          ),
+        ),
         matchesSemantics(
           label: 'Memories',
           isButton: true,
@@ -127,7 +133,7 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Back'));
       await tester.pumpAndSettle();
 
-      expect(stubFor(AppRoute.memories), findsOneWidget);
+      expect(find.byType(MemoriesScreen), findsOneWidget);
       expect(find.byType(BakasTabBar), findsOneWidget);
     });
 
