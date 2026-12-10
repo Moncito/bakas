@@ -760,5 +760,118 @@
   "codeInvalid": "That code didn’t work. Check it, or send a new one.",
   "@codeInvalid": {
     "description": "Under the code boxes: wrong or expired code."
+  },
+  "dayBack": "Back",
+  "@dayBack": {
+    "description": "Day: back button."
+  },
+  "dayTitle": "A {weekday} {part}",
+  "@dayTitle": {
+    "description": "Day heading: the weekday and the part of the day of the last check-in, e.g. \"A Thursday evening\". {part} is shown in italics.",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      },
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "dayPartMorning": "morning",
+  "@dayPartMorning": {
+    "description": "dayTitle {part}: 5 AM–noon."
+  },
+  "dayPartAfternoon": "afternoon",
+  "@dayPartAfternoon": {
+    "description": "dayTitle {part}: noon–5 PM."
+  },
+  "dayPartEvening": "evening",
+  "@dayPartEvening": {
+    "description": "dayTitle {part}: 5–10 PM."
+  },
+  "dayPartNight": "night",
+  "@dayPartNight": {
+    "description": "dayTitle {part}: 10 PM–5 AM."
+  },
+  "dayEmptyTitle": "A quiet {weekday}",
+  "@dayEmptyTitle": {
+    "description": "Day heading when nothing was checked in that day. dayEmptyQuiet is shown in italics.",
+    "placeholders": {
+      "weekday": {
+        "type": "String"
+      }
+    }
+  },
+  "dayEmptyQuiet": "quiet",
+  "@dayEmptyQuiet": {
+    "description": "Word of dayEmptyTitle shown in italics; must appear in dayEmptyTitle."
+  },
+  "dayEmptyBody": "Nothing left here this day.",
+  "@dayEmptyBody": {
+    "description": "Day: under the heading when nothing was checked in that day."
+  },
+  "dayMood": "Mood · {mood}",
+  "@dayMood": {
+    "description": "Day: chip with a mood of that day, e.g. \"Mood · Good\" (shown in capitals).",
+    "placeholders": {
+      "mood": {
+        "type": "String"
+      }
+    }
+  },
+  "dayPhotoPosition": "{time} · {index} of {count}",
+  "@dayPhotoPosition": {
+    "description": "Day: over the photo, when it was left and which photo it is, e.g. \"6:42 PM · 1 of 3\".",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dayPhotoSemantics": "Photo from {time}",
+  "@dayPhotoSemantics": {
+    "description": "Screen-reader label of a Day photo.",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayNoteFrom": "Note · {habit}",
+  "@dayNoteFrom": {
+    "description": "Day: under a note, the habit it was left for.",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "dayOpenTimeDial": "Open time-dial",
+  "@dayOpenTimeDial": {
+    "description": "Day: link to the time-dial."
+  },
+  "dayPrevious": "Previous day, {date}",
+  "@dayPrevious": {
+    "description": "Screen-reader label of the previous-day button.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "dayNext": "Next day, {date}",
+  "@dayNext": {
+    "description": "Screen-reader label of the next-day button.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

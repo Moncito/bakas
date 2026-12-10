@@ -165,5 +165,21 @@
   "codeResend": "Magpadala ng bagong code",
   "codeResent": "Naipadala na ang bagong code.",
   "codeVerify": "I-verify",
-  "codeInvalid": "Hindi gumana ang code. Tingnan ulit, o magpadala ng bago."
+  "codeInvalid": "Hindi gumana ang code. Tingnan ulit, o magpadala ng bago.",
+  "dayBack": "Bumalik",
+  "dayTitle": "Isang {part} ng {weekday}",
+  "dayPartMorning": "umaga",
+  "dayPartAfternoon": "hapon",
+  "dayPartEvening": "gabi",
+  "dayPartNight": "hatinggabi",
+  "dayEmptyTitle": "Isang tahimik na {weekday}",
+  "dayEmptyQuiet": "tahimik",
+  "dayEmptyBody": "Walang naiwang bakas sa araw na ito.",
+  "dayMood": "Pakiramdam · {mood}",
+  "dayPhotoPosition": "{time} · {index} sa {count}",
+  "dayPhotoSemantics": "Litrato mula {time}",
+  "dayNoteFrom": "Tala · {habit}",
+  "dayOpenTimeDial": "Buksan ang time-dial",
+  "dayPrevious": "Nakaraang araw, {date}",
+  "dayNext": "Susunod na araw, {date}"
 }

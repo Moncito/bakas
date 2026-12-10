@@ -2,6 +2,7 @@ import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/router/stub_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
+import 'package:bakas/features/memories/presentation/day_screen.dart';
 import 'package:bakas/shared/widgets/bakas_tab_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -101,7 +102,7 @@ void main() {
         '/check-in',
         '/habits/new',
         '/habits/h1',
-        '/memories/2026-12-07',
+        '/memories/2026-12-05',
         '/memories/time-dial',
         '/feed/u/sainty',
         '/profile/settings',
@@ -120,10 +121,10 @@ void main() {
       tester,
     ) async {
       await pumpApp(tester);
-      await go(tester, '/memories/2026-12-07');
-      expect(stubFor(AppRoute.day), findsOneWidget);
+      await go(tester, '/memories/2026-12-05');
+      expect(find.byType(DayScreen), findsOneWidget);
 
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.bySemanticsLabel('Back'));
       await tester.pumpAndSettle();
 
       expect(stubFor(AppRoute.memories), findsOneWidget);

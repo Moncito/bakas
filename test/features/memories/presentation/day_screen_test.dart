@@ -1,0 +1,200 @@
+import 'dart:io';
+
+import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/db/tables/check_ins.dart';
+import 'package:bakas/core/media/photo_store.dart';
+import 'package:bakas/core/router/app_route.dart';
+import 'package:bakas/core/router/app_router.dart';
+import 'package:bakas/core/router/stub_screen.dart';
+import 'package:bakas/core/theme/tokens.dart';
+import 'package:bakas/core/utils/local_date.dart';
+import 'package:bakas/features/memories/presentation/day_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../../core/db/test_database.dart';
+import '../../../helpers/pump_app.dart';
+
+/// A Saturday; the test clock is Sunday 6 Dec 2026, noon (pump_app).
+final _day = LocalDate.parse('2026-12-05');
+
+void main() {
+  late AppDatabase db;
+  late String run;
+  late String read;
+
+  setUp(() async {
+    db = openTestDatabase();
+    run = await db.habitsDao.createHabit(
+      userId: 'u1',
+      name: 'Morning run',
+      icon: 'move',
+      color: HabitColor.coral.hex,
+      now: DateTime(2026),
+    );
+    read = await db.habitsDao.createHabit(
+      userId: 'u1',
+      name: 'Read',
+      icon: 'book',
+      color: HabitColor.values[1].hex,
+      now: DateTime(2026),
+    );
+  });
+
+  Future<void> leaveDay() async {
+    await db.checkInsDao.checkIn(
+      habitId: run,
+      userId: 'u1',
+      date: _day,
+      note: 'Ulan pero tuloy.',
+      photoPath: 'photos/run.jpg',
+      mood: Mood.good,
+      now: DateTime(2026, 12, 5, 7),
+    );
+    await db.checkInsDao.checkIn(
+      habitId: read,
+      userId: 'u1',
+      date: _day,
+      photoPath: 'photos/book.jpg',
+      mood: Mood.great,
+      now: DateTime(2026, 12, 5, 19, 30),
+    );
+  }
+
+  Future<GoRouter> open(
+    WidgetTester tester,
+    String location, {
+    Locale? locale,
+  }) async {
+    tester.view
+      ..physicalSize = const Size(1170, 2532)
+      ..devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    final container = await pumpBakasApp(
+      tester,
+      database: db,
+      locale: locale,
+      overrides: [
+        // Photo files are missing in tests: their placeholder shows.
+        documentsDirectoryProvider.overrideWith(
+          (ref) async => Directory.systemTemp,
+        ),
+      ],
+    );
+    final router = container.read(appRouterProvider)..go(location);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.pumpAndSettle();
+    return router;
+  }
+
+  Finder stubFor(AppRoute route) => find.byWidgetPredicate(
+    (w) => w is StubScreen && w.route == route,
+  );
+
+  String? openDate(GoRouter router) => router
+      .routerDelegate
+      .currentConfiguration
+      .pathParameters[RouteParams.date];
+
+  group('Day', () {
+    testWidgets('shows everything left that day, merged', (tester) async {
+      await leaveDay();
+      await open(tester, '/memories/2026-12-05');
+
+      expect(find.text('SAT · DEC 5 · 2026'), findsOneWidget);
+      // Named after the last check-in (7:30 PM).
+      expect(
+        find.text('A Saturday evening', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.text('MOOD · GOOD'), findsOneWidget);
+      expect(find.text('MOOD · GREAT'), findsOneWidget);
+      expect(find.text('“Ulan pero tuloy.”'), findsOneWidget);
+      expect(find.text('Note · Morning run'), findsOneWidget);
+      expect(find.text('Morning run'), findsOneWidget);
+      expect(find.text('Read'), findsOneWidget);
+      expect(find.textContaining('1 OF 2'), findsOneWidget);
+    });
+
+    testWidgets('swiping shows the next photo', (tester) async {
+      await leaveDay();
+      await open(tester, '/memories/2026-12-05');
+
+      await tester.drag(find.byType(PageView), const Offset(-400, 0));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('2 OF 2'), findsOneWidget);
+    });
+
+    testWidgets('a day with nothing left is quiet', (tester) async {
+      await open(tester, '/memories/2026-12-04');
+
+      expect(find.text('A quiet Friday', findRichText: true), findsOneWidget);
+      expect(find.text('Nothing left here this day.'), findsOneWidget);
+      expect(find.byType(PageView), findsNothing);
+    });
+
+    testWidgets('steps to the previous and next day', (tester) async {
+      final router = await open(tester, '/memories/2026-12-05');
+
+      await tester.tap(find.bySemanticsLabel('Previous day, DEC 4'));
+      await tester.pumpAndSettle();
+      expect(openDate(router), '2026-12-04');
+      expect(find.text('FRI · DEC 4 · 2026'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Next day, DEC 5'));
+      await tester.pumpAndSettle();
+      expect(openDate(router), '2026-12-05');
+    });
+
+    testWidgets('there is no next day after today', (tester) async {
+      await open(tester, '/memories/2026-12-06');
+
+      expect(find.text('SUN · DEC 6 · 2026'), findsOneWidget);
+      expect(find.bySemanticsLabel('Next day, DEC 7'), findsNothing);
+      expect(find.bySemanticsLabel('Previous day, DEC 5'), findsOneWidget);
+    });
+
+    testWidgets('links to the time-dial', (tester) async {
+      await open(tester, '/memories/2026-12-05');
+
+      await tester.tap(find.text('Open time-dial'));
+      await tester.pumpAndSettle();
+
+      expect(stubFor(AppRoute.timeDial), findsOneWidget);
+    });
+
+    testWidgets('back returns to Memories', (tester) async {
+      await open(tester, '/memories/2026-12-05');
+
+      await tester.tap(find.bySemanticsLabel('Back'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DayScreen), findsNothing);
+      expect(stubFor(AppRoute.memories), findsOneWidget);
+    });
+
+    for (final location in ['/memories/2026-12-07', '/memories/2026-02-30']) {
+      testWidgets('$location (future or not a day) opens Memories', (
+        tester,
+      ) async {
+        await open(tester, location);
+
+        expect(find.byType(DayScreen), findsNothing);
+        expect(stubFor(AppRoute.memories), findsOneWidget);
+      });
+    }
+
+    testWidgets('works in Filipino', (tester) async {
+      await leaveDay();
+      await open(tester, '/memories/2026-12-05', locale: const Locale('fil'));
+
+      expect(
+        find.text('Isang gabi ng Sabado', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.text('Tala · Morning run'), findsOneWidget);
+    });
+  });
+}

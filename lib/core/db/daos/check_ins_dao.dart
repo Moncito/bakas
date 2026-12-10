@@ -1,5 +1,6 @@
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
+import 'package:bakas/core/db/tables/habits.dart';
 import 'package:bakas/core/utils/ids.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:drift/drift.dart';
@@ -7,7 +8,7 @@ import 'package:drift/drift.dart';
 part 'check_ins_dao.g.dart';
 
 /// Reads and writes check-ins. One live check-in per habit per day.
-@DriftAccessor(tables: [CheckIns])
+@DriftAccessor(tables: [CheckIns, Habits])
 class CheckInsDao extends DatabaseAccessor<AppDatabase>
     with _$CheckInsDaoMixin {
   CheckInsDao(super.attachedDatabase);
@@ -57,6 +58,32 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
             c.deletedAt.isNull(),
       );
     return query.watch();
+  }
+
+  /// Every live check-in of the user on [date] with its habit, in the order
+  /// they were made — the data behind the Day screen. Archived habits are
+  /// kept (their days still happened); deleted ones are not.
+  Stream<List<(CheckInRow, HabitRow)>> watchDayWithHabits(
+    String userId,
+    LocalDate date,
+  ) {
+    final query =
+        select(checkIns).join([
+            innerJoin(habits, habits.id.equalsExp(checkIns.habitId)),
+          ])
+          ..where(
+            checkIns.userId.equals(userId) &
+                checkIns.checkedDate.equals(date.iso) &
+                checkIns.deletedAt.isNull() &
+                habits.deletedAt.isNull(),
+          )
+          ..orderBy([OrderingTerm.asc(checkIns.createdAt)]);
+    return query.watch().map(
+      (rows) => [
+        for (final row in rows)
+          (row.readTable(checkIns), row.readTable(habits)),
+      ],
+    );
   }
 
   /// Checks in [habitId] on [date] and returns the check-in id.

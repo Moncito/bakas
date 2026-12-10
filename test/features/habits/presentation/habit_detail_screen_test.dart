@@ -3,13 +3,13 @@ import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/db/tables/habits.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/router/app_router.dart';
-import 'package:bakas/core/router/stub_screen.dart';
 import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/habits/grid/habit_grid.dart';
 import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/habit_providers.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
+import 'package:bakas/features/memories/presentation/day_screen.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -159,9 +159,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.byWidgetPredicate(
-          (w) => w is StubScreen && w.route == AppRoute.day,
-        ),
+        find.byType(DayScreen),
         findsOneWidget,
       );
       expect(

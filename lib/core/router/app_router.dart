@@ -4,6 +4,8 @@ import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/router/app_shell.dart';
 import 'package:bakas/core/router/auth_redirect.dart';
 import 'package:bakas/core/router/stub_screen.dart';
+import 'package:bakas/core/utils/local_date.dart';
+import 'package:bakas/core/utils/today.dart';
 import 'package:bakas/features/auth/data/auth_repository.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/auth/presentation/email_code_screen.dart';
@@ -13,11 +15,13 @@ import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
 import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
+import 'package:bakas/features/memories/presentation/day_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
 import 'package:bakas/features/onboarding/presentation/username_screen.dart';
 import 'package:bakas/shared/widgets/bakas_sheet_page.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -55,6 +59,15 @@ GoRouter appRouter(Ref ref) {
     status.dispose();
   });
   return router;
+}
+
+LocalDate? _dayOrNull(String? iso) {
+  if (iso == null) return null;
+  try {
+    return LocalDate.parse(iso);
+  } on FormatException {
+    return null;
+  }
 }
 
 GoRoute _stub(
@@ -195,7 +208,28 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
             routes: [
               // Static segment before the :date parameter so it matches first.
               _stub('time-dial', AppRoute.timeDial, parent: rootKey),
-              _stub(':${RouteParams.date}', AppRoute.day, parent: rootKey),
+              GoRoute(
+                path: ':${RouteParams.date}',
+                name: AppRoute.day.name,
+                parentNavigatorKey: rootKey,
+                // Only real days up to today; anything else opens Memories.
+                redirect: (context, state) {
+                  final day = _dayOrNull(
+                    state.pathParameters[RouteParams.date],
+                  );
+                  final today = ProviderScope.containerOf(
+                    context,
+                  ).read(todayProvider);
+                  return day == null || day.iso.compareTo(today.iso) > 0
+                      ? state.namedLocation(AppRoute.memories.name)
+                      : null;
+                },
+                builder: (context, state) => DayScreen(
+                  date: LocalDate.parse(
+                    state.pathParameters[RouteParams.date]!,
+                  ),
+                ),
+              ),
             ],
           ),
         ],
