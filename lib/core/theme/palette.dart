@@ -31,6 +31,8 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     required this.glow3,
     required this.glow4,
     required this.gridGlow,
+    required this.memoryBackground,
+    required this.memoryChip,
   });
 
   static const BakasPalette day = BakasPalette(
@@ -57,6 +59,8 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     glow3: GridColors.glow3,
     glow4: GridColors.glow4,
     gridGlow: GridColors.glow,
+    memoryBackground: DayColors.memoryBackground,
+    memoryChip: DayColors.memoryChip,
   );
 
   static const BakasPalette night = BakasPalette(
@@ -83,6 +87,8 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     glow3: GridColors.glow3,
     glow4: GridColors.glow4,
     gridGlow: GridColors.glow,
+    memoryBackground: NightColors.memoryBackground,
+    memoryChip: NightColors.memoryChip,
   );
 
   final Color background;
@@ -127,6 +133,12 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
   /// Glow behind level-4 squares.
   final Color gridGlow;
 
+  /// Behind a remembered day (Day screen).
+  final Color memoryBackground;
+
+  /// Chips on [memoryBackground] (mood).
+  final Color memoryChip;
+
   /// Grid color for an activity [level]: 0 = empty, 1–4 = glow1–glow4.
   /// Values outside 0–4 are clamped.
   Color gridLevel(int level) => switch (level) {
@@ -162,6 +174,8 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     Color? glow3,
     Color? glow4,
     Color? gridGlow,
+    Color? memoryBackground,
+    Color? memoryChip,
   }) {
     return BakasPalette(
       background: background ?? this.background,
@@ -187,6 +201,8 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
       glow3: glow3 ?? this.glow3,
       glow4: glow4 ?? this.glow4,
       gridGlow: gridGlow ?? this.gridGlow,
+      memoryBackground: memoryBackground ?? this.memoryBackground,
+      memoryChip: memoryChip ?? this.memoryChip,
     );
   }
 
@@ -218,6 +234,8 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
       glow3: mix(glow3, other.glow3),
       glow4: mix(glow4, other.glow4),
       gridGlow: mix(gridGlow, other.gridGlow),
+      memoryBackground: mix(memoryBackground, other.memoryBackground),
+      memoryChip: mix(memoryChip, other.memoryChip),
     );
   }
 }
