@@ -248,4 +248,28 @@ void main() {
       expect([for (final (_, h) in rows) h.name], ['Run']);
     });
   });
+
+  group('watchFirstCheckInDate', () {
+    Stream<LocalDate?> first() => db.checkInsDao.watchFirstCheckInDate('u1');
+
+    test('null before any check-in', () async {
+      expect(await first().first, isNull);
+    });
+
+    test('the earliest live day of the user', () async {
+      await checkIn(day2);
+      await checkIn(day1);
+      await db.checkInsDao.checkIn(
+        habitId: habitId,
+        userId: 'u2',
+        date: LocalDate.parse('2026-01-01'),
+        now: t0,
+      );
+
+      expect((await first().first)?.iso, '2026-12-05');
+
+      await db.checkInsDao.undoCheckIn(habitId: habitId, date: day1, now: t1);
+      expect((await first().first)?.iso, '2026-12-06');
+    });
+  });
 }

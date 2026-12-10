@@ -60,6 +60,19 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
     return query.watch();
   }
 
+  /// The day of the user's first live check-in, or null before any — the
+  /// start of Memories (and whether there is anything to look back on).
+  Stream<LocalDate?> watchFirstCheckInDate(String userId) {
+    final first = checkIns.checkedDate.min();
+    final query = selectOnly(checkIns)
+      ..addColumns([first])
+      ..where(checkIns.userId.equals(userId) & checkIns.deletedAt.isNull());
+    return query.watchSingle().map((row) {
+      final iso = row.read(first);
+      return iso == null ? null : LocalDate.parse(iso);
+    });
+  }
+
   /// Every live check-in of the user on [date] with its habit, in the order
   /// they were made — the data behind the Day screen. Archived habits are
   /// kept (their days still happened); deleted ones are not.
