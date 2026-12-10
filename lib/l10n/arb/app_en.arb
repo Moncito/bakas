@@ -973,5 +973,66 @@
   "memoriesBuddySemantics": "Bakas buddy waiting",
   "@memoriesBuddySemantics": {
     "description": "Screen-reader label of the EmptyMemories illustration."
+  },
+  "timeDialClose": "Close time-dial",
+  "@timeDialClose": {
+    "description": "Time-dial: close button."
+  },
+  "timeDialTravelling": "Travelling to",
+  "@timeDialTravelling": {
+    "description": "Time-dial: small label above the month (shown in capitals)."
+  },
+  "timeDialDaysLit": "{days, plural, =0{No days lit} =1{1 day lit} other{{days} days lit}}",
+  "@timeDialDaysLit": {
+    "description": "Time-dial: days with a check-in in the chosen month.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDialLongestRun": "{run, plural, =1{your longest run was 1 day} other{your longest run was {run} days}}",
+  "@timeDialLongestRun": {
+    "description": "Time-dial: after timeDialDaysLit and \" · \", the longest run of days in a row that month.",
+    "placeholders": {
+      "run": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDialMonthsAgo": "{count, plural, =0{this month} =1{month ago} other{months ago}}",
+  "@timeDialMonthsAgo": {
+    "description": "Time-dial: under the number in the middle of the dial, e.g. \"−3 / months ago\" (shown in capitals).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDialHint": "Twist two fingers to travel through time",
+  "@timeDialHint": {
+    "description": "Time-dial: hint under the dial."
+  },
+  "timeDialStepInto": "Step into {date}",
+  "@timeDialStepInto": {
+    "description": "Time-dial: button that opens the chosen day, e.g. \"Step into Oct 14\".",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "timeDialSemantics": "Time-dial",
+  "@timeDialSemantics": {
+    "description": "Screen-reader name of the dial."
+  },
+  "timeDialValue": "{count, plural, =0{This month} =1{1 month ago} other{{count} months ago}}",
+  "@timeDialValue": {
+    "description": "Screen-reader value of the dial.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

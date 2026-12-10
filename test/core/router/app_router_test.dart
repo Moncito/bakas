@@ -11,6 +11,7 @@ import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:bakas/features/memories/presentation/day_screen.dart';
 import 'package:bakas/features/memories/presentation/memories_screen.dart';
+import 'package:bakas/features/memories/presentation/time_dial_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
 import 'package:bakas/features/onboarding/presentation/username_screen.dart';
@@ -130,6 +131,7 @@ void main() {
             AppRoute.firstSquare => find.byType(FirstSquareScreen),
             AppRoute.day => find.byType(DayScreen),
             AppRoute.memories => find.byType(MemoriesScreen),
+            AppRoute.timeDial => find.byType(TimeDialScreen),
             _ => stubFor(route),
           },
           findsOneWidget,
@@ -154,7 +156,7 @@ void main() {
 
       router.go('/memories/time-dial');
       await tester.pumpAndSettle();
-      expect(stubFor(AppRoute.timeDial), findsOneWidget);
+      expect(find.byType(TimeDialScreen), findsOneWidget);
 
       router.go('/memories/2026-12-05');
       await tester.pumpAndSettle();

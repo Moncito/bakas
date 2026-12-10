@@ -57,3 +57,20 @@ final Provider<AsyncValue<OnThisDay?>> onThisDayProvider =
       }
       return const AsyncData(null);
     });
+
+/// The signed-in user's check-ins between two days, inclusive (keyed
+/// `yyyy-MM-dd|yyyy-MM-dd`), live — the time-dial's mini grid.
+final StreamProviderFamily<List<CheckInRow>, String> checkInsBetweenProvider =
+    StreamProvider.autoDispose.family<List<CheckInRow>, String>((ref, range) {
+      final user = ref.watch(signedInUserProvider);
+      if (user == null) return Stream.value(const []);
+      final [from, to] = range.split('|');
+      return ref
+          .watch(appDatabaseProvider)
+          .checkInsDao
+          .watchUserCheckIns(
+            user.userId,
+            from: LocalDate.parse(from),
+            to: LocalDate.parse(to),
+          );
+    });

@@ -5,11 +5,11 @@ import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/media/photo_store.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/router/app_router.dart';
-import 'package:bakas/core/router/stub_screen.dart';
 import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/memories/presentation/day_screen.dart';
 import 'package:bakas/features/memories/presentation/memories_screen.dart';
+import 'package:bakas/features/memories/presentation/time_dial_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -89,10 +89,6 @@ void main() {
     return router;
   }
 
-  Finder stubFor(AppRoute route) => find.byWidgetPredicate(
-    (w) => w is StubScreen && w.route == route,
-  );
-
   String? openDate(GoRouter router) => router
       .routerDelegate
       .currentConfiguration
@@ -163,7 +159,7 @@ void main() {
       await tester.tap(find.text('Open time-dial'));
       await tester.pumpAndSettle();
 
-      expect(stubFor(AppRoute.timeDial), findsOneWidget);
+      expect(find.byType(TimeDialScreen), findsOneWidget);
     });
 
     testWidgets('back returns to Memories', (tester) async {
