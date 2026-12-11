@@ -3,6 +3,7 @@ import 'package:bakas/core/settings/app_language.dart';
 import 'package:bakas/core/sync/sync_controller.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
 import 'package:bakas/core/theme/app_theme.dart';
+import 'package:bakas/core/theme/system_bars.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,6 +33,8 @@ class BakasApp extends ConsumerWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: ref.watch(appRouterProvider),
+      // Status and navigation bars follow the day / night theme.
+      builder: (context, child) => SystemBars(child: child!),
     );
   }
 }

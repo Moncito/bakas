@@ -1,6 +1,7 @@
 import 'package:bakas/core/brand.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/theme/app_theme.dart';
+import 'package:bakas/core/theme/system_bars.dart';
 import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_button.dart';
@@ -30,61 +31,67 @@ class WelcomeScreen extends StatelessWidget {
         builder: (context) {
           final l10n = context.l10n;
           final p = context.palette;
-          return Scaffold(
-            backgroundColor: p.background,
-            body: SafeArea(
-              child: Column(
-                children: [
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, constraints) => SingleChildScrollView(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: Spacing.xl,
-                        ),
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: constraints.maxHeight,
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Semantics(
-                                label: l10n.welcomeIconSemantics,
-                                image: true,
-                                child: const AppIconTile(),
+          // Always dark: light status bar icons, whatever the app theme.
+          return SystemBars(
+            child: Scaffold(
+              backgroundColor: p.background,
+              body: SafeArea(
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, constraints) =>
+                            SingleChildScrollView(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: Spacing.xl,
                               ),
-                              const SizedBox(height: 36),
-                              Text(
-                                Brand.wordmark,
-                                style: context.bakasText.heroWordmark,
+                              child: ConstrainedBox(
+                                constraints: BoxConstraints(
+                                  minHeight: constraints.maxHeight,
+                                ),
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Semantics(
+                                      label: l10n.welcomeIconSemantics,
+                                      image: true,
+                                      child: const AppIconTile(),
+                                    ),
+                                    const SizedBox(height: 36),
+                                    Text(
+                                      Brand.wordmark,
+                                      style: context.bakasText.heroWordmark,
+                                    ),
+                                    const SizedBox(height: Spacing.smd),
+                                    Text(
+                                      l10n.welcomeTagline,
+                                      textAlign: TextAlign.center,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyLarge!
+                                          .copyWith(color: p.inkBody),
+                                    ),
+                                  ],
+                                ),
                               ),
-                              const SizedBox(height: Spacing.smd),
-                              Text(
-                                l10n.welcomeTagline,
-                                textAlign: TextAlign.center,
-                                style: Theme.of(context).textTheme.bodyLarge!
-                                    .copyWith(color: p.inkBody),
-                              ),
-                            ],
-                          ),
-                        ),
+                            ),
                       ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      Spacing.mlg,
-                      0,
-                      Spacing.mlg,
-                      Spacing.xl,
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(
+                        Spacing.mlg,
+                        0,
+                        Spacing.mlg,
+                        Spacing.xl,
+                      ),
+                      child: BakasButton(
+                        label: l10n.welcomeContinueEmail,
+                        onPressed: () =>
+                            context.pushNamed(AppRoute.emailEntry.name),
+                      ),
                     ),
-                    child: BakasButton(
-                      label: l10n.welcomeContinueEmail,
-                      onPressed: () =>
-                          context.pushNamed(AppRoute.emailEntry.name),
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           );
