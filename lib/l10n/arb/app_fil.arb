@@ -199,5 +199,14 @@
   "memoriesMilestoneFirstDay": "Balikan ang una mong araw",
   "memoriesMilestoneFirstWeek": "Sabay na liliwanag ang una mong linggo",
   "memoriesMilestoneFirstMonth": "Ang time-dial at ang una mong recap",
-  "memoriesBuddySemantics": "Naghihintay si Bakas buddy"
+  "memoriesBuddySemantics": "Naghihintay si Bakas buddy",
+  "timeDialClose": "Isara ang time-dial",
+  "timeDialTravelling": "Papunta sa",
+  "timeDialDaysLit": "{days, plural, =0{Walang araw na may ilaw} other{{days} araw na may ilaw}}",
+  "timeDialLongestRun": "{run, plural, other{pinakamahabang tuloy-tuloy: {run} araw}}",
+  "timeDialMonthsAgo": "{count, plural, =0{ngayong buwan} other{buwan na ang nakalipas}}",
+  "timeDialHint": "Pihitin gamit ang dalawang daliri para bumalik sa nakaraan",
+  "timeDialStepInto": "Pumasok sa {date}",
+  "timeDialSemantics": "Time-dial",
+  "timeDialValue": "{count, plural, =0{Ngayong buwan} other{{count} buwan na ang nakalipas}}"
 }
