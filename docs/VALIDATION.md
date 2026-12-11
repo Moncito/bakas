@@ -22,6 +22,11 @@ Install: copy to the phone and open it (allow "install unknown apps" once), or
 
 Never put the Supabase secret key in the env file used for a build.
 
+Java: the project's Gradle 8.14 runs on Java ≤ 24, but Android Studio 2026.2 bundles Java 25
+(the build then fails with only `25.0.4.1` as its error). Use Java 21 once per machine:
+`brew install openjdk@21`, then
+`flutter config --jdk-dir "$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home"`.
+
 ## 2. Before the sessions (Sainty, on the budget phone)
 
 Device: ≈2–3 GB RAM, ₱8–10k (PROJECT_PLAN §9). Write down the model and Android version.
