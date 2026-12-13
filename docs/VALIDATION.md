@@ -68,16 +68,22 @@ for 20+ seconds (then note where).
 
 | Item | Result | Notes |
 |---|---|---|
-| Phone model / Android version | | |
-| Grid scroll | smooth / stutters | |
-| Time-dial (two fingers) | | |
-| Time-dial (one finger) | | |
-| Haptics | | |
-| Day opens | | |
-| Photo check-in | | |
-| Night readability | | |
-| Filipino copy | | |
-| Offline | | |
+Run on Sainty's iPhone (iOS 26.5), demo build — no Android phone was available. Everything
+below worked, cameras included. The budget-Android speed check (PROJECT_PLAN §9) is still
+**pending**: borrow a ₱8–10k Android phone before the closed beta (M4 performance pass).
+
+| Item | Result | Notes |
+|---|---|---|
+| Phone model / Android version | iPhone, iOS 26.5 | budget Android: pending |
+| Grid scroll | works | Android speed pending |
+| Time-dial (two fingers) | works | |
+| Time-dial (one finger) | works | |
+| Haptics | works | |
+| Day opens | works | |
+| Photo check-in | works (camera and gallery) | |
+| Night readability | | not reported |
+| Filipino copy | | not reported; native-speaker review still open |
+| Offline | | not reported |
 
 ### Sessions
 
@@ -96,14 +102,17 @@ for 20+ seconds (then note where).
 
 ### Patterns
 
-- What most people said or did:
-- Surprises:
-- Asked-for features (not promises):
+Sainty's summary (13 Dec 2026); per-person exact words weren't recorded.
+
+- What most people said or did: they loved it and were amazed.
+- Surprises: none beyond the next point.
+- Asked-for features (not promises): the main note was that it feels unfinished — expected
+  for a vertical slice; M4 fills in the rest.
 
 ## 5. Decision
 
-- [ ] **Go** — continue to M4 (v1 Beta) as planned.
+- [x] **Go** — continue to M4 (v1 Beta) as planned.
 - [ ] **Adjust** — change before M4 (list what, and update PROJECT_PLAN §6):
 - [ ] **Stop** — the concept doesn't land; rethink.
 
-Decided by Sainty on: ____
+Decided by Sainty on: 13 Dec 2026
