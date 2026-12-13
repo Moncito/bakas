@@ -32,6 +32,9 @@ abstract final class DayColors {
   /// Text on a filled [accentInk] button (DeleteAccount "Delete forever").
   static const Color onAccentInk = Color(0xFFFFFFFF);
 
+  /// Switch knob (prototype Settings toggles).
+  static const Color switchThumb = Color(0xFFFFFFFF);
+
   /// Text on coral buttons ("Leave today's bakas").
   static const Color onAccent = ink;
 
@@ -92,6 +95,10 @@ abstract final class NightColors {
   /// prototype (no night DeleteAccount); placeholder like the other night
   /// values.
   static const Color onAccentInk = background;
+
+  /// Switch knob: light on the dark night track. Placeholder (no night
+  /// Settings in the prototype).
+  static const Color switchThumb = ink;
 
   /// Placeholder: dark text on the coral button, like day.
   static const Color onAccent = background;

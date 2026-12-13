@@ -1166,5 +1166,33 @@
   "cameraDeniedNotNow": "Not now",
   "@cameraDeniedNotNow": {
     "description": "Closes the camera-off sheet."
+  },
+  "reminderTitle": "Bakas",
+  "@reminderTitle": {
+    "description": "Daily reminder notification title."
+  },
+  "reminderBody": "Leave today’s bakas. One tap is enough.",
+  "@reminderBody": {
+    "description": "Daily reminder notification text."
+  },
+  "reminderChannel": "Daily reminder",
+  "@reminderChannel": {
+    "description": "Name of the reminder's notification category in Android settings."
+  },
+  "settingsReminders": "REMINDERS",
+  "@settingsReminders": {
+    "description": "Settings section label above the daily reminder."
+  },
+  "settingsDailyReminder": "Daily reminder",
+  "@settingsDailyReminder": {
+    "description": "Settings row: the daily reminder switch."
+  },
+  "settingsReminderOffDenied": "Notifications are off for Bakas. Turn them on in Settings.",
+  "@settingsReminderOffDenied": {
+    "description": "Shown when the phone doesn't allow notifications."
+  },
+  "settingsReminderChangeTime": "Change reminder time",
+  "@settingsReminderChangeTime": {
+    "description": "Screen-reader hint: tapping the row changes the time."
   }
 }

@@ -1,17 +1,24 @@
+import 'dart:async';
+
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/theme/typography.dart';
 import 'package:bakas/features/auth/data/auth_repository.dart';
+import 'package:bakas/features/auth/presentation/auth_messages.dart';
 import 'package:bakas/features/profile/presentation/export_data.dart';
+import 'package:bakas/features/reminders/data/reminders.dart';
+import 'package:bakas/features/reminders/domain/reminder_schedule.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_icon_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Settings (v1 prototype). For now only its ACCOUNT section: the DATA,
-/// REMINDERS & LOOK and PRIVACY rows arrive with their M4 features.
+/// Settings (v1 prototype): the daily reminder and the ACCOUNT section.
+/// The prototype's other rows (low-data mode, night mode, language,
+/// privacy) arrive with their features.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -51,6 +58,11 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: Spacing.md),
+            SettingsGroup(
+              title: l10n.settingsReminders,
+              rows: const [DailyReminderRow()],
+            ),
+            const SizedBox(height: 14),
             SettingsGroup(
               title: l10n.settingsAccount,
               rows: [
@@ -189,6 +201,117 @@ class SettingsRow extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// "Daily reminder · 6:00 AM" with a switch (prototype Settings). Turning it
+/// on asks the phone for notifications; tapping the row changes the time.
+class DailyReminderRow extends ConsumerStatefulWidget {
+  const DailyReminderRow({super.key});
+
+  @override
+  ConsumerState<DailyReminderRow> createState() => _DailyReminderRowState();
+}
+
+class _DailyReminderRowState extends ConsumerState<DailyReminderRow> {
+  bool _denied = false;
+
+  Future<void> _toggle(bool on) async {
+    unawaited(HapticFeedback.selectionClick());
+    if (!on) {
+      setState(() => _denied = false);
+      await turnReminderOff(ref);
+      return;
+    }
+    final allowed = await turnReminderOn(ref);
+    if (mounted) setState(() => _denied = !allowed);
+  }
+
+  Future<void> _pickTime(ReminderTime current) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: current.hour, minute: current.minute),
+    );
+    if (picked == null) return;
+    await setReminderTime(ref, (hour: picked.hour, minute: picked.minute));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final textTheme = Theme.of(context).textTheme;
+    final enabled = ref.watch(reminderEnabledProvider).value ?? false;
+    final time = ref.watch(reminderTimeProvider).value ?? defaultReminderTime;
+    final timeLabel = MaterialLocalizations.of(
+      context,
+    ).formatTimeOfDay(TimeOfDay(hour: time.hour, minute: time.minute));
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          button: true,
+          hint: l10n.settingsReminderChangeTime,
+          child: InkWell(
+            onTap: () => _pickTime(time),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: ControlSizes.medium,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            l10n.settingsDailyReminder,
+                            style: textTheme.bodyMedium!.copyWith(
+                              fontWeight: FontWeight.w500,
+                              fontVariations: const [
+                                FontVariation.weight(500),
+                              ],
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            timeLabel,
+                            style: textTheme.labelMedium!.copyWith(
+                              color: p.inkBody,
+                              letterSpacing: 0,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Switch(
+                      value: enabled,
+                      onChanged: _toggle,
+                      activeTrackColor: p.success,
+                      activeThumbColor: p.switchThumb,
+                      inactiveTrackColor: p.handle,
+                      inactiveThumbColor: p.switchThumb,
+                      trackOutlineColor: const WidgetStatePropertyAll(
+                        Colors.transparent,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+        if (_denied)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, Spacing.smd),
+            child: AuthErrorText(l10n.settingsReminderOffDenied),
+          ),
+      ],
     );
   }
 }
