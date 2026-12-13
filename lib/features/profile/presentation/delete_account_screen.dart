@@ -8,6 +8,7 @@ import 'package:bakas/features/auth/data/auth_providers.dart';
 import 'package:bakas/features/auth/domain/auth_failure.dart';
 import 'package:bakas/features/auth/presentation/auth_messages.dart';
 import 'package:bakas/features/profile/data/account_deletion.dart';
+import 'package:bakas/features/profile/presentation/export_data.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_button.dart';
 import 'package:bakas/shared/widgets/bakas_icon_button.dart';
@@ -31,7 +32,7 @@ bool confirmsDeletion(String typed, String username) {
 /// Says what is deleted, asks for the user's @handle, then deletes the
 /// account on the server and erases this phone's copy; signing out then
 /// takes the app to Welcome. The prototype's friends line waits for
-/// friends (v1.1), and "Export my data first" for the export task.
+/// friends (v1.1).
 class DeleteAccountScreen extends ConsumerStatefulWidget {
   const DeleteAccountScreen({super.key});
 
@@ -149,6 +150,11 @@ class _DeleteAccountScreenState extends ConsumerState<DeleteAccountScreen> {
                   _WhatHappens(
                     lines: [l10n.deleteServerData, l10n.deletePhoneData],
                   ),
+                  const SizedBox(height: Spacing.smd),
+                  ExportData(
+                    builder: (context, {required busy, required onTap}) =>
+                        _ExportFirst(busy: busy, onTap: onTap),
+                  ),
                   const SizedBox(height: 18),
                   if (handleAt < 0)
                     Text(label, style: labelStyle)
@@ -258,6 +264,89 @@ class _WhatHappens extends StatelessWidget {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Export my data first": the export, offered once more before deleting.
+class _ExportFirst extends StatelessWidget {
+  const _ExportFirst({required this.busy, required this.onTap});
+
+  final bool busy;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final textTheme = Theme.of(context).textTheme;
+    return Semantics(
+      button: true,
+      container: true,
+      child: Material(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(Radii.lg),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: ControlSizes.medium),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: Spacing.md,
+                vertical: Spacing.sm,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          l10n.deleteExportFirst,
+                          style: textTheme.labelLarge!.copyWith(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            fontVariations: const [FontVariation.weight(600)],
+                            letterSpacing: 0,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          l10n.deleteExportDetail,
+                          style: textTheme.labelMedium!.copyWith(
+                            color: p.inkBody,
+                            letterSpacing: 0,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: Spacing.smd),
+                  if (busy)
+                    SizedBox.square(
+                      dimension: 18,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: p.ink,
+                        semanticsLabel: l10n.exportPreparing,
+                      ),
+                    )
+                  else
+                    ExcludeSemantics(
+                      child: Icon(
+                        Icons.download_rounded,
+                        size: 18,
+                        color: p.ink,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

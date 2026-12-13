@@ -168,6 +168,7 @@ Full spec: **Motion spec** board on the design canvas (§2A) — follow it for t
 | Effects | Fragment shaders (GLSL) for glow / light / wear-in |
 | Animation | Built-in animation APIs + `flutter_animate` |
 | Media | `image_picker`, `cached_network_image` |
+| Data export | `archive` (zip), `share_plus` (share sheet) — approved Dec 2026 for M4 export |
 | Audio | `record` (voice notes), `just_audio` (playback) |
 | Location | `geolocator` |
 | Haptics | `HapticFeedback`; platform channel for custom patterns (Core Haptics / Android vibrator) — later |

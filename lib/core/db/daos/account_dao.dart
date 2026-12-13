@@ -11,6 +11,27 @@ part 'account_dao.g.dart';
 class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
   AccountDao(super.attachedDatabase);
 
+  /// Everything [userId] has on this phone, for their data export: habits
+  /// (oldest first) and check-ins (by day), without deleted ones.
+  Future<({List<HabitRow> habits, List<CheckInRow> checkIns})> exportUser(
+    String userId,
+  ) => transaction(() async {
+    final habitRows =
+        await (select(habits)
+              ..where((h) => h.userId.equals(userId) & h.deletedAt.isNull())
+              ..orderBy([(h) => OrderingTerm.asc(h.createdAt)]))
+            .get();
+    final checkInRows =
+        await (select(checkIns)
+              ..where((c) => c.userId.equals(userId) & c.deletedAt.isNull())
+              ..orderBy([
+                (c) => OrderingTerm.asc(c.checkedDate),
+                (c) => OrderingTerm.asc(c.createdAt),
+              ]))
+            .get();
+    return (habits: habitRows, checkIns: checkInRows);
+  });
+
   /// Erases everything stored for [userId] — habits, check-ins (with their
   /// private notes and moods) and sync bookkeeping — and returns the
   /// relative paths of the user's photos so the caller can delete the
