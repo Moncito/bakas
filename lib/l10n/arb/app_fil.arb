@@ -237,5 +237,12 @@
   "cameraDeniedTitle": "Naka-off ang camera para sa Bakas",
   "cameraDeniedBody": "Para makakuha ng photo ngayon, i-on ang Camera para sa Bakas sa Settings. Puwede ka pa ring pumili mula sa photos mo.",
   "cameraDeniedOpenSettings": "Buksan ang Settings",
-  "cameraDeniedNotNow": "Hindi muna"
+  "cameraDeniedNotNow": "Hindi muna",
+  "reminderTitle": "Bakas",
+  "reminderBody": "Iwan ang bakas mo ngayon. Isang tap lang, sapat na.",
+  "reminderChannel": "Araw-araw na paalala",
+  "settingsReminders": "PAALALA",
+  "settingsDailyReminder": "Araw-araw na paalala",
+  "settingsReminderOffDenied": "Naka-off ang notifications para sa Bakas. I-on sa Settings.",
+  "settingsReminderChangeTime": "Palitan ang oras ng paalala"
 }

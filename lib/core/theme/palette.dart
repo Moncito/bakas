@@ -21,6 +21,7 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     required this.inkBody,
     required this.accentInk,
     required this.onAccentInk,
+    required this.switchThumb,
     required this.onAccent,
     required this.handle,
     required this.scrim,
@@ -52,6 +53,7 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     inkBody: DayColors.inkBody,
     accentInk: DayColors.accentInk,
     onAccentInk: DayColors.onAccentInk,
+    switchThumb: DayColors.switchThumb,
     onAccent: DayColors.onAccent,
     handle: DayColors.handle,
     scrim: DayColors.scrim,
@@ -83,6 +85,7 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     inkBody: NightColors.inkBody,
     accentInk: NightColors.accentInk,
     onAccentInk: NightColors.onAccentInk,
+    switchThumb: NightColors.switchThumb,
     onAccent: NightColors.onAccent,
     handle: NightColors.handle,
     scrim: NightColors.scrim,
@@ -120,6 +123,9 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
 
   /// Text on a filled [accentInk] button ("Delete forever").
   final Color onAccentInk;
+
+  /// The knob of an on/off switch (Settings).
+  final Color switchThumb;
 
   /// Text and icons on [accent] fills.
   final Color onAccent;
@@ -182,6 +188,7 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
     Color? inkBody,
     Color? accentInk,
     Color? onAccentInk,
+    Color? switchThumb,
     Color? onAccent,
     Color? handle,
     Color? scrim,
@@ -212,6 +219,7 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
       inkBody: inkBody ?? this.inkBody,
       accentInk: accentInk ?? this.accentInk,
       onAccentInk: onAccentInk ?? this.onAccentInk,
+      switchThumb: switchThumb ?? this.switchThumb,
       onAccent: onAccent ?? this.onAccent,
       handle: handle ?? this.handle,
       scrim: scrim ?? this.scrim,
@@ -248,6 +256,7 @@ class BakasPalette extends ThemeExtension<BakasPalette> {
       inkBody: mix(inkBody, other.inkBody),
       accentInk: mix(accentInk, other.accentInk),
       onAccentInk: mix(onAccentInk, other.onAccentInk),
+      switchThumb: mix(switchThumb, other.switchThumb),
       onAccent: mix(onAccent, other.onAccent),
       handle: mix(handle, other.handle),
       scrim: mix(scrim, other.scrim),

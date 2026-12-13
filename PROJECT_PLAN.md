@@ -173,7 +173,7 @@ Full spec: **Motion spec** board on the design canvas (§2A) — follow it for t
 | Audio | `record` (voice notes), `just_audio` (playback) |
 | Location | `geolocator` |
 | Haptics | `HapticFeedback`; platform channel for custom patterns (Core Haptics / Android vibrator) — later |
-| Notifications | `flutter_local_notifications` + Firebase Cloud Messaging |
+| Notifications | `flutter_local_notifications` (+ its `timezone` package for scheduling) + Firebase Cloud Messaging |
 | Monitoring | `sentry_flutter`, `posthog_flutter` |
 | Lints | `very_good_analysis` |
 | Tests | `flutter_test`, `mocktail`, `alchemist` (goldens), `integration_test`, Maestro (E2E) |

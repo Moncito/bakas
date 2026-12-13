@@ -1,5 +1,6 @@
 import 'package:bakas/app.dart';
 import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/notifications/local_notifications.dart';
 import 'package:bakas/core/sync/sync_remote.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
 import 'package:bakas/features/auth/data/auth_repository.dart';
@@ -11,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../core/db/test_database.dart';
 import 'fake_auth_repository.dart';
+import 'fake_notifications.dart';
 
 /// Pumps [BakasApp] with a [FakeAuthRepository] instead of Supabase, an
 /// in-memory database (empty unless [database] is given) and a fixed clock.
@@ -24,6 +26,7 @@ Future<ProviderContainer> pumpBakasApp(
   DateTime Function()? clock,
   AppDatabase? database,
   bool reduceMotion = true,
+  FakeNotifications? notifications,
   List<Override> overrides = const [],
 }) async {
   // Reduce Motion by default: endless animations (today's pulse on a fresh
@@ -44,6 +47,10 @@ Future<ProviderContainer> pumpBakasApp(
         appDatabaseProvider.overrideWithValue(database ?? openTestDatabase()),
         // No sync server in widget tests (sync has its own tests).
         syncRemoteProvider.overrideWithValue(null),
+        // Never the phone's notifications in tests.
+        localNotificationsProvider.overrideWithValue(
+          notifications ?? FakeNotifications(),
+        ),
         // Midday by default, so tests get the day theme unless they ask.
         clockProvider.overrideWithValue(
           clock ?? () => DateTime(2026, 12, 6, 12),
