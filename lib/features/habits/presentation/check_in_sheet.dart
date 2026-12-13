@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
+import 'package:bakas/core/links/links.dart';
 import 'package:bakas/core/media/photo_store.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
 import 'package:bakas/core/theme/app_theme.dart';
@@ -95,12 +96,58 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
     );
     if (source == null || !mounted) return;
     final store = await ref.read(photoStoreProvider.future);
-    final path = await store.add(source);
+    final String? path;
+    try {
+      path = await store.add(source);
+    } on CameraAccessDenied {
+      if (mounted) await _explainCameraDenied();
+      return;
+    }
     if (path == null || !mounted) return;
     final previous = _photo;
     setState(() => _photo = path);
     if (previous != null) await store.remove(previous);
   }
+
+  /// Camera access was refused earlier, so iOS won't ask again: say how to
+  /// turn it back on instead of doing nothing.
+  Future<void> _explainCameraDenied() => showBakasSheet<void>(
+    context: context,
+    builder: (sheetContext) {
+      final l10n = sheetContext.l10n;
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.cameraDeniedTitle,
+            style: sheetContext.bakasText.sheetTitle,
+          ),
+          const SizedBox(height: Spacing.sm),
+          Text(
+            l10n.cameraDeniedBody,
+            style: Theme.of(sheetContext).textTheme.bodyMedium!.copyWith(
+              color: sheetContext.palette.inkBody,
+            ),
+          ),
+          const SizedBox(height: Spacing.lg),
+          BakasButton(
+            label: l10n.cameraDeniedOpenSettings,
+            onPressed: () {
+              Navigator.pop(sheetContext);
+              unawaited(ref.read(openLinkProvider)(BakasLinks.appSettings));
+            },
+          ),
+          const SizedBox(height: Spacing.sm),
+          BakasButton(
+            label: l10n.cameraDeniedNotNow,
+            variant: BakasButtonVariant.text,
+            onPressed: () => Navigator.pop(sheetContext),
+          ),
+        ],
+      );
+    },
+  );
 
   Future<void> _removePhoto() async {
     final path = _photo;

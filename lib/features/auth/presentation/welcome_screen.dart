@@ -3,6 +3,7 @@ import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/system_bars.dart';
 import 'package:bakas/core/theme/tokens.dart';
+import 'package:bakas/features/auth/presentation/legal_line.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_button.dart';
 import 'package:flutter/material.dart';
@@ -19,7 +20,7 @@ const double _iconCellGap = 7;
 ///
 /// Always dark, like the prototype, whatever the hour. Email is the only way
 /// in for now: the prototype's Google and Apple buttons need native sign-in
-/// set up first, and its Terms / Privacy line needs those pages to exist.
+/// set up first.
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
@@ -84,10 +85,16 @@ class WelcomeScreen extends StatelessWidget {
                         Spacing.mlg,
                         Spacing.xl,
                       ),
-                      child: BakasButton(
-                        label: l10n.welcomeContinueEmail,
-                        onPressed: () =>
-                            context.pushNamed(AppRoute.emailEntry.name),
+                      child: Column(
+                        children: [
+                          BakasButton(
+                            label: l10n.welcomeContinueEmail,
+                            onPressed: () =>
+                                context.pushNamed(AppRoute.emailEntry.name),
+                          ),
+                          const SizedBox(height: Spacing.smd),
+                          const LegalLine(),
+                        ],
                       ),
                     ),
                   ],

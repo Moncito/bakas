@@ -230,5 +230,12 @@
   "deleteExportFirst": "I-export muna ang data ko",
   "deleteExportDetail": "Photos, notes at check-ins bilang .zip",
   "exportPreparing": "Inihahanda ang data mo",
-  "exportFailed": "Hindi na-export ang data mo. Subukan ulit."
+  "exportFailed": "Hindi na-export ang data mo. Subukan ulit.",
+  "legalAgree": "Kapag nagpatuloy ka, sumasang-ayon ka sa {terms} at {privacy}.",
+  "legalTerms": "Terms",
+  "legalPrivacy": "Privacy Policy",
+  "cameraDeniedTitle": "Naka-off ang camera para sa Bakas",
+  "cameraDeniedBody": "Para makakuha ng photo ngayon, i-on ang Camera para sa Bakas sa Settings. Puwede ka pa ring pumili mula sa photos mo.",
+  "cameraDeniedOpenSettings": "Buksan ang Settings",
+  "cameraDeniedNotNow": "Hindi muna"
 }

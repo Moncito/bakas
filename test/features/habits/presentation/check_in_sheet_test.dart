@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
+import 'package:bakas/core/links/links.dart';
 import 'package:bakas/core/media/photo_store.dart';
 import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/utils/local_date.dart';
@@ -26,9 +27,15 @@ class _FakePhotoStore extends PhotoStore {
   final List<String> removed = [];
   int _next = 0;
 
+  /// Camera access was refused earlier.
+  bool cameraDenied = false;
+
   @override
   Future<String?> add(PhotoSource source) async {
     asked.add(source);
+    if (cameraDenied && source == PhotoSource.camera) {
+      throw const CameraAccessDenied();
+    }
     return 'photos/test-${_next++}.jpg';
   }
 
@@ -58,6 +65,7 @@ void main() {
   });
 
   late _FakePhotoStore photos;
+  late List<Uri> opened;
 
   Future<GoRouter> openSheet(WidgetTester tester, {String? habit}) async {
     tester.view
@@ -65,6 +73,7 @@ void main() {
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
     photos = _FakePhotoStore();
+    opened = [];
     final container = await pumpBakasApp(
       tester,
       database: db,
@@ -74,6 +83,10 @@ void main() {
         documentsDirectoryProvider.overrideWith(
           (ref) async => Directory('/nonexistent'),
         ),
+        openLinkProvider.overrideWithValue((uri) async {
+          opened.add(uri);
+          return true;
+        }),
       ],
     );
     final router = container.read(appRouterProvider)
@@ -226,6 +239,34 @@ void main() {
       )).singleWhere((c) => c.habitId == read);
       expect(saved.photoPath, 'photos/test-0.jpg');
       expect(photos.removed, isEmpty);
+    });
+
+    testWidgets('camera turned off: explains and opens Settings', (
+      tester,
+    ) async {
+      await openSheet(tester);
+      photos.cameraDenied = true;
+
+      await addPhoto(tester, 'Take a photo');
+
+      expect(find.text('Camera is off for Bakas'), findsOneWidget);
+      expect(find.byType(LocalPhoto), findsNothing);
+      await tester.tap(find.text('Open Settings'));
+      await tester.pumpAndSettle();
+      expect(opened, [BakasLinks.appSettings]);
+      expect(find.text('Camera is off for Bakas'), findsNothing);
+    });
+
+    testWidgets('camera turned off: Not now just closes', (tester) async {
+      await openSheet(tester);
+      photos.cameraDenied = true;
+
+      await addPhoto(tester, 'Take a photo');
+      await tester.tap(find.text('Not now'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Camera is off for Bakas'), findsNothing);
+      expect(opened, isEmpty);
     });
 
     testWidgets('choose from your photos', (tester) async {

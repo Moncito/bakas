@@ -1128,5 +1128,43 @@
   "exportFailed": "Couldn’t export your data. Try again.",
   "@exportFailed": {
     "description": "Export failed."
+  },
+  "legalAgree": "By continuing you agree to the {terms} and {privacy}.",
+  "@legalAgree": {
+    "description": "Under Welcome's sign-in button; terms and privacy are legalTerms and legalPrivacy, shown as links.",
+    "placeholders": {
+      "terms": {
+        "type": "String",
+        "example": "Terms"
+      },
+      "privacy": {
+        "type": "String",
+        "example": "Privacy Policy"
+      }
+    }
+  },
+  "legalTerms": "Terms",
+  "@legalTerms": {
+    "description": "Link to the Terms page."
+  },
+  "legalPrivacy": "Privacy Policy",
+  "@legalPrivacy": {
+    "description": "Link to the Privacy Policy page."
+  },
+  "cameraDeniedTitle": "Camera is off for Bakas",
+  "@cameraDeniedTitle": {
+    "description": "Sheet title when camera access was refused earlier."
+  },
+  "cameraDeniedBody": "To take a photo for today, turn on Camera for Bakas in Settings. You can still choose one from your photos.",
+  "@cameraDeniedBody": {
+    "description": "Sheet body: how to turn camera access back on."
+  },
+  "cameraDeniedOpenSettings": "Open Settings",
+  "@cameraDeniedOpenSettings": {
+    "description": "Opens this app's page in the phone's Settings."
+  },
+  "cameraDeniedNotNow": "Not now",
+  "@cameraDeniedNotNow": {
+    "description": "Closes the camera-off sheet."
   }
 }

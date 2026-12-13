@@ -1,0 +1,5 @@
+# GitHub Pages site for Bakas' public pages (Privacy Policy, Terms).
+# Built by .github/workflows/pages.yml from this folder only.
+title: Bakas
+description: Build habits. Keep the days.
+theme: jekyll-theme-minimal

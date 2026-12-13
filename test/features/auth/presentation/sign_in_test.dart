@@ -1,3 +1,4 @@
+import 'package:bakas/core/links/links.dart';
 import 'package:bakas/features/auth/domain/auth_failure.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/auth/presentation/email_code_screen.dart';
@@ -12,15 +13,28 @@ import '../../../helpers/pump_app.dart';
 
 void main() {
   late FakeAuthRepository auth;
+  late List<Uri> opened;
 
-  setUp(() => auth = FakeAuthRepository());
+  setUp(() {
+    auth = FakeAuthRepository();
+    opened = [];
+  });
 
   Future<void> open(WidgetTester tester) async {
     tester.view
       ..physicalSize = const Size(1170, 2532)
       ..devicePixelRatio = 3;
     addTearDown(tester.view.reset);
-    await pumpBakasApp(tester, auth: auth);
+    await pumpBakasApp(
+      tester,
+      auth: auth,
+      overrides: [
+        openLinkProvider.overrideWithValue((uri) async {
+          opened.add(uri);
+          return true;
+        }),
+      ],
+    );
   }
 
   bool enabled(WidgetTester tester, String label) =>
@@ -60,6 +74,24 @@ void main() {
       // Google and Apple wait on native sign-in.
       expect(find.textContaining('Google'), findsNothing);
       expect(find.textContaining('Apple'), findsNothing);
+    });
+
+    testWidgets('the Terms and Privacy Policy links open their pages', (
+      tester,
+    ) async {
+      await open(tester);
+
+      expect(
+        find.text(
+          'By continuing you agree to the Terms and Privacy Policy.',
+          findRichText: true,
+        ),
+        findsOneWidget,
+      );
+      await tester.tapOnText(find.textRange.ofSubstring('Terms'));
+      await tester.tapOnText(find.textRange.ofSubstring('Privacy Policy'));
+
+      expect(opened, [BakasLinks.terms, BakasLinks.privacy]);
     });
 
     testWidgets('Continue with email opens EmailEntry', (tester) async {
