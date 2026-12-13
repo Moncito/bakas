@@ -375,7 +375,8 @@ Each task needs acceptance criteria written as Given / When / Then before coding
 ### M4 — v1 Beta
 - [ ] Account deletion + data export (§6.2)
 - [ ] Permission explainer screens, privacy policy + terms links
-- [ ] Low-data mode setting + Wi-Fi-only media sync (§6.3)
+- ~~Low-data mode setting + Wi-Fi-only media sync (§6.3)~~ → moved to M5 (Dec 2026): nothing
+  large uploads until sharing; photos are already always saved small (1600 px, 70 %).
 - [ ] Optional gallery import (§6.1) **[DECIDE]**
 - [ ] Daily reminder + nightly "How was today?" (local notifications)
 - [ ] Analytics events + retention funnel (§6.4), Sentry
@@ -385,6 +386,7 @@ Each task needs acceptance criteria written as Given / When / Then before coding
 ### M5 — v1.1 Social & richness
 - [ ] Follow / unfollow, public profile `/@username`
 - [ ] Feed of friends' shared check-ins; groove reaction, save
+- [ ] Low-data mode setting + Wi-Fi-only upload of shared photos (§6.3) — from M4
 - [ ] Report / block / hide + moderation queue + community guidelines (§6.2)
 - [ ] Communities (join, feed)
 - [ ] Voice notes (record / play), private storage

@@ -54,7 +54,7 @@ and `lib/shared/`. See CLAUDE.md for the tree.
 - **When** (`sync_controller.dart`): on sign-in / app start, on resume, 2 s after a local
   change if anything is pending, and 1 min after an offline or failed run. Never blocks the
   UI; runs never overlap. Off in demo mode and widget tests.
-- Media upload policy: photos are not synced yet (Wi-Fi-only media sync is M4).
+- Media upload policy: photos are not synced yet (Wi-Fi-only media sync comes with sharing in M5).
 
 ## 3. Data model
 
