@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/tokens.dart';
@@ -10,6 +11,7 @@ import 'package:bakas/core/utils/today.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/memories/domain/day_memory.dart';
 import 'package:bakas/features/memories/presentation/day_providers.dart';
+import 'package:bakas/features/nightly/data/nightly_providers.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_icon_button.dart';
 import 'package:bakas/shared/widgets/emphasized_text.dart';
@@ -23,8 +25,8 @@ import 'package:intl/intl.dart';
 /// Height of the photo carousel (prototype Day).
 const double dayPhotoHeight = 236;
 
-/// Step into a day: what was left on it — photos, notes, moods and the
-/// habits checked in (v1 prototype Day).
+/// Step into a day: what was left on it — photos, notes, moods, the
+/// night's "How was today?" and the habits checked in (v1 prototype Day).
 ///
 /// Not built yet, waiting on later milestones: place and weather (title and
 /// chips), sunset, voice notes, and sharing a day.
@@ -37,6 +39,7 @@ class DayScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final p = context.palette;
     final memory = ref.watch(dayMemoryProvider(date.iso));
+    final entry = ref.watch(dayEntryProvider(date.iso)).value;
     return Scaffold(
       backgroundColor: p.memoryBackground,
       body: SafeArea(
@@ -46,7 +49,11 @@ class DayScreen extends ConsumerWidget {
             _TopBar(date: date),
             Expanded(
               child: switch (memory) {
-                AsyncData(:final value) => _DayBody(date: date, memory: value),
+                AsyncData(:final value) => _DayBody(
+                  date: date,
+                  memory: value,
+                  entry: entry,
+                ),
                 _ => const SizedBox.expand(),
               },
             ),
@@ -99,15 +106,25 @@ class _TopBar extends StatelessWidget {
 }
 
 class _DayBody extends StatelessWidget {
-  const _DayBody({required this.date, required this.memory});
+  const _DayBody({required this.date, required this.memory, this.entry});
 
   final LocalDate date;
   final DayMemory memory;
+
+  /// How the day felt, from the nightly "How was today?", if answered.
+  final DayEntryRow? entry;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final p = context.palette;
+    final night = entry;
+    // The night's mood leads; habit moods follow, each once.
+    final moods = [
+      ?night?.mood,
+      for (final mood in memory.moods)
+        if (mood != night?.mood) mood,
+    ];
     final weekday = DateFormat(
       'EEEE',
       l10n.localeName,
@@ -139,7 +156,7 @@ class _DayBody extends StatelessWidget {
             style: context.bakasText.dayTitle,
           ),
         ),
-        if (memory.isEmpty)
+        if (memory.isEmpty && night == null)
           Padding(
             padding: const EdgeInsets.fromLTRB(
               Spacing.lg,
@@ -154,7 +171,7 @@ class _DayBody extends StatelessWidget {
               ).textTheme.bodyMedium!.copyWith(color: p.inkBody),
             ),
           ),
-        if (memory.moods.isNotEmpty)
+        if (moods.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(
               Spacing.lg,
@@ -166,7 +183,7 @@ class _DayBody extends StatelessWidget {
               spacing: 6,
               runSpacing: 6,
               children: [
-                for (final mood in memory.moods)
+                for (final mood in moods)
                   _Chip(
                     l10n.dayMood(moodLabel(l10n, mood)).toUpperCase(),
                   ),
@@ -183,6 +200,16 @@ class _DayBody extends StatelessWidget {
             ),
             child: _Photos(photos: memory.photos),
           ),
+        if (night?.line case final line?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.md,
+              Spacing.md,
+              Spacing.md,
+              0,
+            ),
+            child: _NoteCard(text: line, caption: l10n.dayNightLine),
+          ),
         for (final note in memory.notes)
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -191,7 +218,10 @@ class _DayBody extends StatelessWidget {
               Spacing.md,
               0,
             ),
-            child: _NoteCard(note: note),
+            child: _NoteCard(
+              text: note.text,
+              caption: l10n.dayNoteFrom(note.habitName),
+            ),
           ),
         if (memory.habits.isNotEmpty)
           Padding(
@@ -332,13 +362,15 @@ class _PhotosState extends State<_Photos> {
 
 /// A note read back: the words in serif, and the habit it was left for.
 class _NoteCard extends StatelessWidget {
-  const _NoteCard({required this.note});
+  const _NoteCard({required this.text, required this.caption});
 
-  final DayNote note;
+  final String text;
+
+  /// Where it came from ("Note · Morning run", "Before sleep").
+  final String caption;
 
   @override
   Widget build(BuildContext context) {
-    final l10n = context.l10n;
     final p = context.palette;
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -350,10 +382,10 @@ class _NoteCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('“${note.text}”', style: context.bakasText.memoryNote),
+            Text('“$text”', style: context.bakasText.memoryNote),
             const SizedBox(height: 6),
             Text(
-              l10n.dayNoteFrom(note.habitName),
+              caption,
               style: Theme.of(context).textTheme.labelMedium!.copyWith(
                 color: p.inkBody,
                 letterSpacing: 0,

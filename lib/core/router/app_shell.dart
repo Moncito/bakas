@@ -1,26 +1,51 @@
+import 'dart:async';
+
+import 'package:bakas/core/router/app_route.dart';
+import 'package:bakas/features/nightly/data/nightly_providers.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_tab_bar.dart';
 import 'package:bakas/shared/widgets/tab_icons.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// The four tabs with the Bakas tab bar underneath.
-class AppShell extends StatelessWidget {
+///
+/// At night it also opens "How was today?" once (PROJECT_PLAN §6.4), the
+/// first time the tabs show after 10 PM.
+class AppShell extends ConsumerStatefulWidget {
   const AppShell({required this.navigationShell, super.key});
 
   final StatefulNavigationShell navigationShell;
 
   @override
+  ConsumerState<AppShell> createState() => _AppShellState();
+}
+
+class _AppShellState extends ConsumerState<AppShell> {
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(askTonightProvider, (previous, next) {
+      if (next.value != true || previous?.value == true) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(context.pushNamed(AppRoute.night.name));
+      });
+    }, fireImmediately: true);
+  }
+
+  @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final shell = widget.navigationShell;
     return Scaffold(
-      body: navigationShell,
+      body: shell,
       bottomNavigationBar: BakasTabBar(
-        currentIndex: navigationShell.currentIndex,
+        currentIndex: shell.currentIndex,
         // Tapping the open tab again returns to its first screen.
-        onTap: (index) => navigationShell.goBranch(
+        onTap: (index) => shell.goBranch(
           index,
-          initialLocation: index == navigationShell.currentIndex,
+          initialLocation: index == shell.currentIndex,
         ),
         items: [
           BakasTabItem(glyph: TabGlyph.today, label: l10n.tabToday),

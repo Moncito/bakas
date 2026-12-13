@@ -12,6 +12,7 @@ import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:bakas/features/memories/presentation/day_screen.dart';
 import 'package:bakas/features/memories/presentation/memories_screen.dart';
 import 'package:bakas/features/memories/presentation/time_dial_screen.dart';
+import 'package:bakas/features/nightly/presentation/night_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
 import 'package:bakas/features/onboarding/presentation/username_screen.dart';
@@ -41,6 +42,7 @@ const Map<AppRoute, String> _locations = {
   AppRoute.voiceRecord: '/check-in/voice',
   AppRoute.checkInDone: '/check-in/done',
   AppRoute.streakBroken: '/habits/h1/streak-broken',
+  AppRoute.night: '/night',
   AppRoute.createHabit: '/habits/new',
   AppRoute.habitDetail: '/habits/h1',
   AppRoute.editHabit: '/habits/h1/edit',
@@ -135,6 +137,7 @@ void main() {
             AppRoute.memories => find.byType(MemoriesScreen),
             AppRoute.timeDial => find.byType(TimeDialScreen),
             AppRoute.settings => find.byType(SettingsScreen),
+            AppRoute.night => find.byType(NightScreen),
             AppRoute.deleteAccount => find.byType(DeleteAccountScreen),
             _ => stubFor(route),
           },
