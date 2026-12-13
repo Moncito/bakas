@@ -4,6 +4,7 @@ import 'package:bakas/core/sync/sync_controller.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
 import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/system_bars.dart';
+import 'package:bakas/features/reminders/data/reminders.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,7 +20,10 @@ class BakasApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Keeps background sync running while someone is signed in.
-    ref.watch(syncControllerProvider);
+    ref
+      ..watch(syncControllerProvider)
+      // Keeps the daily reminder scheduled to match the setting.
+      ..watch(reminderSchedulerProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,
       theme: AppTheme.day,

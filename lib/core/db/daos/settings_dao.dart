@@ -8,6 +8,12 @@ part 'settings_dao.g.dart';
 abstract final class SettingsKeys {
   /// The app language chosen in onboarding, e.g. `en` or `fil`.
   static const String language = 'language';
+
+  /// Whether the daily reminder is on: `true` or `false` (off if unset).
+  static const String reminderEnabled = 'reminder.enabled';
+
+  /// The daily reminder's time, `HH:mm` (6:00 if unset).
+  static const String reminderTime = 'reminder.time';
 }
 
 /// Reads and writes device-only preferences.
