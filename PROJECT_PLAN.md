@@ -169,6 +169,7 @@ Full spec: **Motion spec** board on the design canvas (§2A) — follow it for t
 | Animation | Built-in animation APIs + `flutter_animate` |
 | Media | `image_picker`, `cached_network_image` |
 | Data export | `archive` (zip), `share_plus` (share sheet) — approved Dec 2026 for M4 export |
+| Links | `url_launcher` (Privacy / Terms pages, the app's Settings page) — approved Dec 2026 |
 | Audio | `record` (voice notes), `just_audio` (playback) |
 | Location | `geolocator` |
 | Haptics | `HapticFeedback`; platform channel for custom patterns (Core Haptics / Android vibrator) — later |
