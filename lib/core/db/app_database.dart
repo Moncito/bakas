@@ -1,4 +1,5 @@
 import 'package:bakas/core/db/app_database.steps.dart';
+import 'package:bakas/core/db/daos/account_dao.dart';
 import 'package:bakas/core/db/daos/check_ins_dao.dart';
 import 'package:bakas/core/db/daos/habits_dao.dart';
 import 'package:bakas/core/db/daos/settings_dao.dart';
@@ -16,7 +17,7 @@ part 'app_database.g.dart';
 /// Supabase sync pushes and pulls in the background (PROJECT_PLAN.md §5.2).
 @DriftDatabase(
   tables: [Habits, CheckIns, Settings],
-  daos: [HabitsDao, CheckInsDao, SettingsDao, SyncDao],
+  daos: [HabitsDao, CheckInsDao, SettingsDao, SyncDao, AccountDao],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
