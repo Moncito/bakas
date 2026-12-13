@@ -66,6 +66,13 @@ void main() {
       photoPath: 'photos/missing.jpg',
     );
 
+    await db.dayEntriesDao.saveEntry(
+      userId: 'u1',
+      date: LocalDate.parse('2026-12-01'),
+      mood: Mood.good,
+      line: 'Long shift.',
+    );
+
     final zip = await export.build(userId: 'u1', username: 'sainty');
 
     expect(zip.path, endsWith('bakas-export-2026-12-14.zip'));
@@ -92,6 +99,9 @@ void main() {
     expect(first['note'], 'First 5K');
     expect(first['mood'], 'great');
     expect(first['photo'], 'photos/a.jpg');
+    expect(json['days'], [
+      {'date': '2026-12-01', 'mood': 'good', 'line': 'Long shift.'},
+    ]);
   });
 
   test('an account with nothing yet still exports', () async {
