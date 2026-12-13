@@ -194,6 +194,14 @@ void main() {
             ),
           ),
           (
+            'destructive',
+            BakasButton(
+              label: 'Delete forever',
+              variant: BakasButtonVariant.destructive,
+              onPressed: () {},
+            ),
+          ),
+          (
             'disabled',
             const BakasButton(label: 'Send code', onPressed: null),
           ),

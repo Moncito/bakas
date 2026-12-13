@@ -25,6 +25,7 @@ class BakasTextField extends StatefulWidget {
     this.enabled = true,
     this.prefix,
     this.suffix,
+    this.hint,
     super.key,
   });
 
@@ -49,6 +50,9 @@ class BakasTextField extends StatefulWidget {
   final bool enabled;
   final Widget? prefix;
   final Widget? suffix;
+
+  /// Placeholder shown while empty, in the tertiary ink ("@sainty").
+  final String? hint;
 
   @override
   State<BakasTextField> createState() => _BakasTextFieldState();
@@ -114,7 +118,9 @@ class _BakasTextFieldState extends State<BakasTextField> {
                 inputFormatters: widget.inputFormatters,
                 enabled: widget.enabled,
                 cursorColor: p.accent,
-                decoration: const InputDecoration(
+                decoration: InputDecoration(
+                  hintText: widget.hint,
+                  hintStyle: style.copyWith(color: p.inkTertiary),
                   border: InputBorder.none,
                   counterText: '',
                   isDense: true,

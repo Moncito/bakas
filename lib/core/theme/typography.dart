@@ -106,6 +106,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
   const BakasTextStyles({
     required this.wordmark,
     required this.screenTitle,
+    required this.pageTitle,
     required this.statNumber,
     required this.sheetTitle,
     required this.noteInput,
@@ -128,6 +129,12 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       fontSize: 40,
       height: 44 / 40,
       letterSpacing: -0.5,
+      color: ink,
+    ),
+    pageTitle: TextStyle(
+      fontFamily: FontFamilies.serif,
+      fontSize: 34,
+      height: 38 / 34,
       color: ink,
     ),
     statNumber: TextStyle(
@@ -192,6 +199,9 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
   /// "Memories", "Friends" (prototype).
   final TextStyle screenTitle;
 
+  /// Serif 34 / 38 next to a back button — "Settings" (prototype).
+  final TextStyle pageTitle;
+
   /// Mono 24 bold numbers in stat tiles (Home: "34 day streak").
   final TextStyle statNumber;
 
@@ -222,6 +232,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
   BakasTextStyles copyWith({
     TextStyle? wordmark,
     TextStyle? screenTitle,
+    TextStyle? pageTitle,
     TextStyle? statNumber,
     TextStyle? sheetTitle,
     TextStyle? noteInput,
@@ -233,6 +244,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
   }) => BakasTextStyles(
     wordmark: wordmark ?? this.wordmark,
     screenTitle: screenTitle ?? this.screenTitle,
+    pageTitle: pageTitle ?? this.pageTitle,
     statNumber: statNumber ?? this.statNumber,
     sheetTitle: sheetTitle ?? this.sheetTitle,
     noteInput: noteInput ?? this.noteInput,
@@ -249,6 +261,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     return BakasTextStyles(
       wordmark: TextStyle.lerp(wordmark, other.wordmark, t)!,
       screenTitle: TextStyle.lerp(screenTitle, other.screenTitle, t)!,
+      pageTitle: TextStyle.lerp(pageTitle, other.pageTitle, t)!,
       statNumber: TextStyle.lerp(statNumber, other.statNumber, t)!,
       sheetTitle: TextStyle.lerp(sheetTitle, other.sheetTitle, t)!,
       noteInput: TextStyle.lerp(noteInput, other.noteInput, t)!,
