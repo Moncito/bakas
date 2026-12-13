@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:bakas/core/utils/ids.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
@@ -20,19 +21,36 @@ const String photoFolder = 'photos';
 /// the user cancelled. A function so tests can swap it out.
 typedef PhotoPicker = Future<String?> Function(PhotoSource source);
 
+/// The user said no to the camera (iOS keeps that answer until they change
+/// it in Settings). Choosing from the photo library never needs
+/// permission: the system picker only shares the photo that was picked.
+class CameraAccessDenied implements Exception {
+  const CameraAccessDenied();
+}
+
 /// [PhotoPicker] backed by the phone's own camera and photo library.
+///
+/// Throws [CameraAccessDenied] when camera access was refused.
 Future<String?> systemPhotoPicker(PhotoSource source) async {
-  final file = await ImagePicker().pickImage(
-    source: source == PhotoSource.camera
-        ? ImageSource.camera
-        : ImageSource.gallery,
-    maxWidth: maxPhotoSide,
-    maxHeight: maxPhotoSide,
-    imageQuality: photoQuality,
-    requestFullMetadata: false,
-  );
+  final XFile? file;
+  try {
+    file = await _pick(source);
+  } on PlatformException catch (e) {
+    if (e.code == 'camera_access_denied') throw const CameraAccessDenied();
+    rethrow;
+  }
   return file?.path;
 }
+
+Future<XFile?> _pick(PhotoSource source) => ImagePicker().pickImage(
+  source: source == PhotoSource.camera
+      ? ImageSource.camera
+      : ImageSource.gallery,
+  maxWidth: maxPhotoSide,
+  maxHeight: maxPhotoSide,
+  imageQuality: photoQuality,
+  requestFullMetadata: false,
+);
 
 /// The file for a stored relative photo [path] under [root].
 File resolvePhoto(Directory root, String path) => File('${root.path}/$path');
