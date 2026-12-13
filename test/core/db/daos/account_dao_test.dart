@@ -1,5 +1,6 @@
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/daos/settings_dao.dart';
+import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,10 +38,19 @@ void main() {
     await checkIn(mine, 'u1', '2026-12-02');
     await checkIn(mine, 'u1', '2026-12-03', photo: 'photos/b.jpg');
     await db.syncDao.setCursor('sync.cursor.habits.u1', DateTime.utc(2026));
+    await db.dayEntriesDao.saveEntry(
+      userId: 'u1',
+      date: LocalDate.parse('2026-12-01'),
+      mood: Mood.good,
+      line: 'private',
+    );
+    await db.settingsDao.setValue('night.asked.u1', '2026-12-01');
 
     final photos = await db.accountDao.eraseUser('u1');
 
     expect(photos, unorderedEquals(['photos/a.jpg', 'photos/b.jpg']));
+    expect(await db.select(db.dayEntries).get(), isEmpty);
+    expect(await db.settingsDao.watchValue('night.asked.u1').first, isNull);
     expect(await db.select(db.habits).get(), isEmpty);
     expect(await db.select(db.checkIns).get(), isEmpty);
     expect(await db.syncDao.cursor('sync.cursor.habits.u1'), isNull);
@@ -88,5 +98,6 @@ void main() {
       '2026-12-03',
     ]);
     expect(data.checkIns.first.photoPath, 'photos/a.jpg');
+    expect(data.days, isEmpty);
   });
 }

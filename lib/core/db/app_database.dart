@@ -1,10 +1,12 @@
 import 'package:bakas/core/db/app_database.steps.dart';
 import 'package:bakas/core/db/daos/account_dao.dart';
 import 'package:bakas/core/db/daos/check_ins_dao.dart';
+import 'package:bakas/core/db/daos/day_entries_dao.dart';
 import 'package:bakas/core/db/daos/habits_dao.dart';
 import 'package:bakas/core/db/daos/settings_dao.dart';
 import 'package:bakas/core/db/daos/sync_dao.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
+import 'package:bakas/core/db/tables/day_entries.dart';
 import 'package:bakas/core/db/tables/habits.dart';
 import 'package:bakas/core/db/tables/settings.dart';
 import 'package:drift/drift.dart';
@@ -16,8 +18,15 @@ part 'app_database.g.dart';
 /// The on-device database. The UI always reads from here (offline-first);
 /// Supabase sync pushes and pulls in the background (PROJECT_PLAN.md §5.2).
 @DriftDatabase(
-  tables: [Habits, CheckIns, Settings],
-  daos: [HabitsDao, CheckInsDao, SettingsDao, SyncDao, AccountDao],
+  tables: [Habits, CheckIns, Settings, DayEntries],
+  daos: [
+    HabitsDao,
+    CheckInsDao,
+    SettingsDao,
+    SyncDao,
+    AccountDao,
+    DayEntriesDao,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
@@ -28,7 +37,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump when a table changes, then run
   /// `dart run drift_dev make-migrations` and write the migration step.
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -46,6 +55,10 @@ class AppDatabase extends _$AppDatabase {
       from3To4: (m, schema) async {
         await m.addColumn(schema.habits, schema.habits.syncedUpdatedAt);
         await m.addColumn(schema.checkIns, schema.checkIns.syncedUpdatedAt);
+      },
+      // v5: the nightly "How was today?" (device-only).
+      from4To5: (m, schema) async {
+        await m.createTable(schema.dayEntries);
       },
     ),
     beforeOpen: (details) async {
