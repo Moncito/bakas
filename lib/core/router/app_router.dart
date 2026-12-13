@@ -4,6 +4,7 @@ import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/router/app_shell.dart';
 import 'package:bakas/core/router/auth_redirect.dart';
 import 'package:bakas/core/router/stub_screen.dart';
+import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/core/utils/today.dart';
 import 'package:bakas/features/auth/data/auth_repository.dart';
@@ -21,6 +22,9 @@ import 'package:bakas/features/memories/presentation/time_dial_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
 import 'package:bakas/features/onboarding/presentation/username_screen.dart';
+import 'package:bakas/features/profile/presentation/delete_account_screen.dart';
+import 'package:bakas/features/profile/presentation/profile_settings_button.dart';
+import 'package:bakas/features/profile/presentation/settings_screen.dart';
 import 'package:bakas/shared/widgets/bakas_sheet_page.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show ProviderScope;
@@ -261,20 +265,31 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
       // You
       StatefulShellBranch(
         routes: [
-          _stub(
-            '/profile',
-            AppRoute.profile,
+          GoRoute(
+            path: '/profile',
+            name: AppRoute.profile.name,
+            // The Profile design comes later in M4; until then the tab is a
+            // stub with the way to Settings, top right as in the prototype.
+            builder: (context, state) => const StubScreen(
+              route: AppRoute.profile,
+              actions: [
+                ProfileSettingsButton(),
+                SizedBox(width: Spacing.md),
+              ],
+            ),
             routes: [
               _stub('edit', AppRoute.editProfile, parent: rootKey),
-              _stub(
-                'settings',
-                AppRoute.settings,
-                parent: rootKey,
+              GoRoute(
+                path: 'settings',
+                name: AppRoute.settings.name,
+                parentNavigatorKey: rootKey,
+                builder: (context, state) => const SettingsScreen(),
                 routes: [
-                  _stub(
-                    'delete-account',
-                    AppRoute.deleteAccount,
-                    parent: rootKey,
+                  GoRoute(
+                    path: 'delete-account',
+                    name: AppRoute.deleteAccount.name,
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) => const DeleteAccountScreen(),
                   ),
                 ],
               ),
