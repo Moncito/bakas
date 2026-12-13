@@ -1,0 +1,107 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:archive/archive.dart';
+import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/db/tables/check_ins.dart';
+import 'package:bakas/core/theme/tokens.dart';
+import 'package:bakas/core/utils/local_date.dart';
+import 'package:bakas/features/profile/data/data_export.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../core/db/test_database.dart';
+
+void main() {
+  late AppDatabase db;
+  late Directory photos;
+  late Directory out;
+  late DataExport export;
+
+  setUp(() {
+    db = openTestDatabase();
+    photos = Directory.systemTemp.createTempSync('bakas_photos');
+    out = Directory.systemTemp.createTempSync('bakas_out');
+    addTearDown(() {
+      photos.deleteSync(recursive: true);
+      out.deleteSync(recursive: true);
+    });
+    export = DataExport(
+      db: db,
+      photosRoot: () async => photos,
+      outputDir: () async => out,
+      clock: () => DateTime(2026, 12, 14, 9),
+    );
+  });
+
+  test('names the file after the day', () {
+    expect(
+      exportFileName(DateTime(2026, 3, 7)),
+      'bakas-export-2026-03-07.zip',
+    );
+  });
+
+  test('zips bakas.json and the photos it names', () async {
+    final habit = await db.habitsDao.createHabit(
+      userId: 'u1',
+      name: 'Morning run',
+      icon: 'move',
+      color: HabitColor.coral.hex,
+    );
+    File('${photos.path}/photos/a.jpg')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([1, 2, 3]);
+    await db.checkInsDao.checkIn(
+      habitId: habit,
+      userId: 'u1',
+      date: LocalDate.parse('2026-12-01'),
+      note: 'First 5K',
+      photoPath: 'photos/a.jpg',
+      mood: Mood.great,
+    );
+    // A photo whose file is gone is listed but not zipped.
+    await db.checkInsDao.checkIn(
+      habitId: habit,
+      userId: 'u1',
+      date: LocalDate.parse('2026-12-02'),
+      photoPath: 'photos/missing.jpg',
+    );
+
+    final zip = await export.build(userId: 'u1', username: 'sainty');
+
+    expect(zip.path, endsWith('bakas-export-2026-12-14.zip'));
+    final archive = ZipDecoder().decodeBytes(zip.readAsBytesSync());
+    expect(
+      archive.files.map((f) => f.name),
+      unorderedEquals(['bakas.json', 'photos/a.jpg']),
+    );
+    expect(archive.findFile('photos/a.jpg')!.content, [1, 2, 3]);
+
+    final json =
+        jsonDecode(utf8.decode(archive.findFile('bakas.json')!.content))
+            as Map<String, dynamic>;
+    expect(json['app'], 'Bakas');
+    expect(json['format'], exportFormatVersion);
+    expect(json['user'], {'id': 'u1', 'username': 'sainty'});
+    final habits = json['habits'] as List<dynamic>;
+    expect((habits.single as Map)['name'], 'Morning run');
+    final checkIns = json['checkIns'] as List<dynamic>;
+    expect(checkIns, hasLength(2));
+    final first = checkIns.first as Map<String, dynamic>;
+    expect(first['date'], '2026-12-01');
+    expect(first['habit'], 'Morning run');
+    expect(first['note'], 'First 5K');
+    expect(first['mood'], 'great');
+    expect(first['photo'], 'photos/a.jpg');
+  });
+
+  test('an account with nothing yet still exports', () async {
+    final zip = await export.build(userId: 'u1', username: 'sainty');
+
+    final archive = ZipDecoder().decodeBytes(zip.readAsBytesSync());
+    final json =
+        jsonDecode(utf8.decode(archive.findFile('bakas.json')!.content))
+            as Map<String, dynamic>;
+    expect(json['habits'], isEmpty);
+    expect(json['checkIns'], isEmpty);
+  });
+}

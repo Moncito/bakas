@@ -67,4 +67,26 @@ void main() {
       'fil',
     );
   });
+
+  test('exports the live habits and check-ins, in order', () async {
+    final mine = await habitFor('u1');
+    final theirs = await habitFor('u2');
+    await checkIn(mine, 'u1', '2026-12-03');
+    await checkIn(mine, 'u1', '2026-12-01', photo: 'photos/a.jpg');
+    await checkIn(mine, 'u1', '2026-12-02');
+    await db.checkInsDao.undoCheckIn(
+      habitId: mine,
+      date: LocalDate.parse('2026-12-02'),
+    );
+    await checkIn(theirs, 'u2', '2026-12-01');
+
+    final data = await db.accountDao.exportUser('u1');
+
+    expect(data.habits.map((h) => h.id), [mine]);
+    expect(data.checkIns.map((c) => c.checkedDate), [
+      '2026-12-01',
+      '2026-12-03',
+    ]);
+    expect(data.checkIns.first.photoPath, 'photos/a.jpg');
+  });
 }

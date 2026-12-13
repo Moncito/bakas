@@ -1,0 +1,137 @@
+import 'dart:convert';
+import 'dart:io';
+import 'dart:isolate';
+
+import 'package:archive/archive_io.dart';
+import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/media/photo_store.dart';
+import 'package:bakas/core/theme/ambient_mode.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
+
+/// Version of the export's `bakas.json`, bumped if its shape changes.
+const int exportFormatVersion = 1;
+
+/// The user's data as a .zip (PROJECT_PLAN §6.2, RA 10173 data
+/// portability): `bakas.json` with their habits and check-ins — private
+/// notes and moods included, it's their copy — and their photos under
+/// `photos/`, at the paths `bakas.json` names.
+///
+/// Built from this phone's database, so it works offline.
+class DataExport {
+  DataExport({
+    required this.db,
+    required this.photosRoot,
+    required this.outputDir,
+    required this.clock,
+  });
+
+  final AppDatabase db;
+
+  /// Where photo paths are resolved (the app's documents folder).
+  final Future<Directory> Function() photosRoot;
+
+  /// Where the zip is written (a temporary folder).
+  final Future<Directory> Function() outputDir;
+
+  final DateTime Function() clock;
+
+  /// Writes the export for [userId] and returns the zip.
+  Future<File> build({required String userId, required String username}) async {
+    final data = await db.accountDao.exportUser(userId);
+    final now = clock();
+    final json = exportJson(
+      userId: userId,
+      username: username,
+      exportedAt: now,
+      habits: data.habits,
+      checkIns: data.checkIns,
+    );
+    final root = await photosRoot();
+    final photos = <String>[
+      for (final c in data.checkIns)
+        if (c.photoPath case final path?)
+          if (resolvePhoto(root, path).existsSync()) path,
+    ];
+    final out = await outputDir();
+    final zipPath = '${out.path}/${exportFileName(now)}';
+    final rootPath = root.path;
+    // Zipping photos is slow; keep it off the UI thread.
+    await Isolate.run(() => _writeZip(zipPath, json, rootPath, photos));
+    return File(zipPath);
+  }
+}
+
+/// `bakas-export-2026-12-14.zip`.
+String exportFileName(DateTime now) {
+  String two(int n) => n.toString().padLeft(2, '0');
+  return 'bakas-export-${now.year}-${two(now.month)}-${two(now.day)}.zip';
+}
+
+/// The `bakas.json` document.
+String exportJson({
+  required String userId,
+  required String username,
+  required DateTime exportedAt,
+  required List<HabitRow> habits,
+  required List<CheckInRow> checkIns,
+}) {
+  final habitNames = {for (final h in habits) h.id: h.name};
+  final doc = {
+    'app': 'Bakas',
+    'format': exportFormatVersion,
+    'exportedAt': exportedAt.toUtc().toIso8601String(),
+    'user': {'id': userId, 'username': username},
+    'habits': [
+      for (final h in habits)
+        {
+          'id': h.id,
+          'name': h.name,
+          'icon': h.icon,
+          'color': h.color,
+          'frequency': h.frequency.name,
+          'customDays': h.customDays,
+          'active': h.isActive,
+          'createdAt': h.createdAt.toUtc().toIso8601String(),
+        },
+    ],
+    'checkIns': [
+      for (final c in checkIns)
+        {
+          'id': c.id,
+          'habitId': c.habitId,
+          'habit': habitNames[c.habitId],
+          'date': c.checkedDate,
+          'note': c.note,
+          'mood': c.mood?.name,
+          'photo': c.photoPath,
+          'createdAt': c.createdAt.toUtc().toIso8601String(),
+        },
+    ],
+  };
+  return const JsonEncoder.withIndent('  ').convert(doc);
+}
+
+Future<void> _writeZip(
+  String zipPath,
+  String json,
+  String rootPath,
+  List<String> photos,
+) async {
+  final encoder = ZipFileEncoder()..create(zipPath);
+  final bytes = utf8.encode(json);
+  encoder.addArchiveFile(ArchiveFile('bakas.json', bytes.length, bytes));
+  for (final path in photos) {
+    await encoder.addFile(File('$rootPath/$path'), path);
+  }
+  await encoder.close();
+}
+
+final Provider<DataExport> dataExportProvider = Provider<DataExport>(
+  (ref) => DataExport(
+    db: ref.watch(appDatabaseProvider),
+    photosRoot: () => ref.read(documentsDirectoryProvider.future),
+    outputDir: getTemporaryDirectory,
+    clock: ref.watch(clockProvider),
+  ),
+);
