@@ -225,5 +225,10 @@
   "deleteForever": "Burahin nang tuluyan",
   "deleteKeep": "Itago ang account ko",
   "deleteOffline": "Offline ka. Kumonekta para mabura ang account mo.",
-  "deleteFailed": "Hindi nabura ang account mo. Subukan ulit."
+  "deleteFailed": "Hindi nabura ang account mo. Subukan ulit.",
+  "settingsExport": "I-export ang data ko",
+  "deleteExportFirst": "I-export muna ang data ko",
+  "deleteExportDetail": "Photos, notes at check-ins bilang .zip",
+  "exportPreparing": "Inihahanda ang data mo",
+  "exportFailed": "Hindi na-export ang data mo. Subukan ulit."
 }

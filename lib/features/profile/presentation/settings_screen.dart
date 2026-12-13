@@ -3,6 +3,7 @@ import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/theme/typography.dart';
 import 'package:bakas/features/auth/data/auth_repository.dart';
+import 'package:bakas/features/profile/presentation/export_data.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_icon_button.dart';
 import 'package:flutter/material.dart';
@@ -10,8 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Settings (v1 prototype). For now only its ACCOUNT section: the DATA,
-/// REMINDERS & LOOK and PRIVACY rows arrive with their M4 features, and
-/// "Export my data" with the export task.
+/// REMINDERS & LOOK and PRIVACY rows arrive with their M4 features.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -54,6 +54,14 @@ class SettingsScreen extends ConsumerWidget {
             SettingsGroup(
               title: l10n.settingsAccount,
               rows: [
+                ExportData(
+                  builder: (context, {required busy, required onTap}) =>
+                      SettingsRow(
+                        label: l10n.settingsExport,
+                        busy: busy,
+                        onTap: onTap,
+                      ),
+                ),
                 SettingsRow(
                   label: l10n.settingsSignOut,
                   onTap: () => ref.read(authRepositoryProvider).signOut(),
@@ -78,7 +86,7 @@ class SettingsGroup extends StatelessWidget {
   const SettingsGroup({required this.title, required this.rows, super.key});
 
   final String title;
-  final List<SettingsRow> rows;
+  final List<Widget> rows;
 
   @override
   Widget build(BuildContext context) {
@@ -127,11 +135,17 @@ class SettingsRow extends StatelessWidget {
     required this.onTap,
     this.color,
     this.bold = false,
+    this.busy = false,
     super.key,
   });
 
   final String label;
-  final VoidCallback onTap;
+
+  /// Null while [busy].
+  final VoidCallback? onTap;
+
+  /// Shows a small spinner at the end while its action runs.
+  final bool busy;
 
   /// Label color; ink by default, coral for destructive rows.
   final Color? color;
@@ -149,16 +163,28 @@ class SettingsRow extends StatelessWidget {
           constraints: const BoxConstraints(minHeight: ControlSizes.medium),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                label,
-                style: Theme.of(context).textTheme.bodyMedium!.copyWith(
-                  color: color ?? context.palette.ink,
-                  fontWeight: bold ? FontWeight.w600 : FontWeight.w500,
-                  fontVariations: [FontVariation.weight(weight)],
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    label,
+                    style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                      color: color ?? context.palette.ink,
+                      fontWeight: bold ? FontWeight.w600 : FontWeight.w500,
+                      fontVariations: [FontVariation.weight(weight)],
+                    ),
+                  ),
                 ),
-              ),
+                if (busy)
+                  SizedBox.square(
+                    dimension: 18,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: context.palette.inkSecondary,
+                      semanticsLabel: context.l10n.exportPreparing,
+                    ),
+                  ),
+              ],
             ),
           ),
         ),

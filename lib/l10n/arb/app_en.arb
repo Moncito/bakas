@@ -1108,5 +1108,25 @@
   "deleteFailed": "Couldn’t delete your account. Try again.",
   "@deleteFailed": {
     "description": "Deleting failed for another reason."
+  },
+  "settingsExport": "Export my data",
+  "@settingsExport": {
+    "description": "Settings row: download the user's data as a .zip."
+  },
+  "deleteExportFirst": "Export my data first",
+  "@deleteExportFirst": {
+    "description": "Delete account: download the data before deleting."
+  },
+  "deleteExportDetail": "Photos, notes and check-ins as a .zip",
+  "@deleteExportDetail": {
+    "description": "Under deleteExportFirst: what the export contains."
+  },
+  "exportPreparing": "Preparing your data",
+  "@exportPreparing": {
+    "description": "Screen-reader label while the export is being made."
+  },
+  "exportFailed": "Couldn’t export your data. Try again.",
+  "@exportFailed": {
+    "description": "Export failed."
   }
 }
