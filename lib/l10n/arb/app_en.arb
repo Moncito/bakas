@@ -1034,5 +1034,79 @@
         "type": "int"
       }
     }
+  },
+  "profileSettings": "Settings",
+  "@profileSettings": {
+    "description": "Semantic label of the Settings button on the You tab."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Settings screen heading."
+  },
+  "settingsBack": "Back",
+  "@settingsBack": {
+    "description": "Semantic label of Settings' back button."
+  },
+  "settingsAccount": "ACCOUNT",
+  "@settingsAccount": {
+    "description": "Settings section label above sign out and delete."
+  },
+  "settingsSignOut": "Sign out",
+  "@settingsSignOut": {
+    "description": "Settings row: sign out on this phone."
+  },
+  "settingsDeleteAccount": "Delete account",
+  "@settingsDeleteAccount": {
+    "description": "Settings row that opens Delete account."
+  },
+  "deleteBack": "Back",
+  "@deleteBack": {
+    "description": "Semantic label of Delete account's back button."
+  },
+  "deleteTitle": "Delete your account?",
+  "@deleteTitle": {
+    "description": "Delete account heading; deleteTitleEmphasis is set in italics."
+  },
+  "deleteTitleEmphasis": "account?",
+  "@deleteTitleEmphasis": {
+    "description": "The italic part of deleteTitle; must appear in it exactly."
+  },
+  "deleteBody": "This can’t be undone. Here’s what happens:",
+  "@deleteBody": {
+    "description": "Under the Delete account heading."
+  },
+  "deleteServerData": "Your profile, habits and check-ins are deleted from our servers.",
+  "@deleteServerData": {
+    "description": "What deleting removes from the server."
+  },
+  "deletePhoneData": "Private notes, photos and moods on this phone are erased.",
+  "@deletePhoneData": {
+    "description": "What deleting erases from the phone."
+  },
+  "deleteConfirmLabel": "Type {handle} to confirm",
+  "@deleteConfirmLabel": {
+    "description": "Label above the confirm field; handle is the user's @username.",
+    "placeholders": {
+      "handle": {
+        "type": "String",
+        "example": "@sainty"
+      }
+    }
+  },
+  "deleteForever": "Delete forever",
+  "@deleteForever": {
+    "description": "Button that deletes the account."
+  },
+  "deleteKeep": "Keep my account",
+  "@deleteKeep": {
+    "description": "Button that leaves Delete account without deleting."
+  },
+  "deleteOffline": "You’re offline. Connect to delete your account.",
+  "@deleteOffline": {
+    "description": "Deleting failed: no connection."
+  },
+  "deleteFailed": "Couldn’t delete your account. Try again.",
+  "@deleteFailed": {
+    "description": "Deleting failed for another reason."
   }
 }

@@ -61,6 +61,10 @@ class DemoAuthRepository implements AuthRepository {
         ),
       );
 
+  /// Nothing to delete on a server; the demo data is erased on the phone.
+  @override
+  Future<void> deleteAccount() async {}
+
   @override
   Future<void> signOut() async => _emit(const AuthStatus.signedOut());
 }

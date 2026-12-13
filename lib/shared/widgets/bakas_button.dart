@@ -15,6 +15,10 @@ enum BakasButtonVariant {
 
   /// Text only ("Cancel", "Import past photos instead").
   text,
+
+  /// Deep coral with light text — an action that can't be undone
+  /// ("Delete forever").
+  destructive,
 }
 
 /// Height of a filled [BakasButton].
@@ -77,6 +81,11 @@ class BakasButton extends StatelessWidget {
         p.surfaceRaised,
         p.ink,
         BorderSide(color: p.border),
+      ),
+      BakasButtonVariant.destructive => (
+        p.accentInk,
+        p.onAccentInk,
+        BorderSide.none,
       ),
       BakasButtonVariant.text => (
         Colors.transparent,

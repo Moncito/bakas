@@ -29,6 +29,9 @@ abstract final class DayColors {
   /// Coral for text and destructive actions ("Save", "Delete account").
   static const Color accentInk = Color(0xFFB9321A);
 
+  /// Text on a filled [accentInk] button (DeleteAccount "Delete forever").
+  static const Color onAccentInk = Color(0xFFFFFFFF);
+
   /// Text on coral buttons ("Leave today's bakas").
   static const Color onAccent = ink;
 
@@ -84,6 +87,11 @@ abstract final class NightColors {
 
   /// Placeholder: the night accent already reads well on dark surfaces.
   static const Color accentInk = accent;
+
+  /// Dark text on the bright night coral, for contrast. Not in the
+  /// prototype (no night DeleteAccount); placeholder like the other night
+  /// values.
+  static const Color onAccentInk = background;
 
   /// Placeholder: dark text on the coral button, like day.
   static const Color onAccent = background;
@@ -201,6 +209,9 @@ abstract final class Radii {
 
   /// Raised content cards (Home grid card, CreateHabit name card).
   static const double card = 20;
+
+  /// Grouped rows (Settings sections).
+  static const double group = 18;
 
   /// Top corners of bottom sheets (ErrorState).
   static const double sheet = 28;

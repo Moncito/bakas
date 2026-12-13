@@ -15,6 +15,8 @@ import 'package:bakas/features/memories/presentation/time_dial_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
 import 'package:bakas/features/onboarding/presentation/username_screen.dart';
+import 'package:bakas/features/profile/presentation/delete_account_screen.dart';
+import 'package:bakas/features/profile/presentation/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -132,6 +134,8 @@ void main() {
             AppRoute.day => find.byType(DayScreen),
             AppRoute.memories => find.byType(MemoriesScreen),
             AppRoute.timeDial => find.byType(TimeDialScreen),
+            AppRoute.settings => find.byType(SettingsScreen),
+            AppRoute.deleteAccount => find.byType(DeleteAccountScreen),
             _ => stubFor(route),
           },
           findsOneWidget,
@@ -181,10 +185,10 @@ void main() {
 
       router.go('/profile/settings/delete-account');
       await tester.pumpAndSettle();
-      await tester.tap(find.byType(BackButton));
+      await tester.tap(find.bySemanticsLabel('Back'));
       await tester.pumpAndSettle();
-      expect(stubFor(AppRoute.settings), findsOneWidget);
-      await tester.tap(find.byType(BackButton));
+      expect(find.byType(SettingsScreen), findsOneWidget);
+      await tester.tap(find.bySemanticsLabel('Back'));
       await tester.pumpAndSettle();
       expect(stubFor(AppRoute.profile), findsOneWidget);
     });

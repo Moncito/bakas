@@ -24,6 +24,9 @@ class FakeAuthRepository extends Fake implements AuthRepository {
 
   bool signedOut = false;
 
+  /// Whether [deleteAccount] reached the "server".
+  bool accountDeleted = false;
+
   @override
   AuthStatus get currentStatus => _status;
 
@@ -76,6 +79,12 @@ class FakeAuthRepository extends Fake implements AuthRepository {
       SignedOut() => 'u1',
     };
     emit(AuthStatus.signedIn(userId: userId, username: name));
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    if (failure case final failure?) throw failure;
+    accountDeleted = true;
   }
 
   @override

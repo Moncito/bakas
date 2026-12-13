@@ -80,6 +80,15 @@ class AuthRepository {
     });
   }
 
+  /// Deletes the signed-in user's account and, by cascade, all their data
+  /// on the server (`delete_my_account`). Needs the network; throws
+  /// [NetworkFailure] offline.
+  ///
+  /// Doesn't sign out: the caller erases this phone's data first, then
+  /// calls [signOut] (see `AccountDeletion`).
+  Future<void> deleteAccount() =>
+      _guard(() => _client.rpc<void>('delete_my_account'));
+
   /// Signs out on this device. Local data handling comes with Drift.
   Future<void> signOut() => _guard(_auth.signOut);
 

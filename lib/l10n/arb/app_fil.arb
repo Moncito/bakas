@@ -208,5 +208,22 @@
   "timeDialHint": "Pihitin gamit ang dalawang daliri para bumalik sa nakaraan",
   "timeDialStepInto": "Pumasok sa {date}",
   "timeDialSemantics": "Time-dial",
-  "timeDialValue": "{count, plural, =0{Ngayong buwan} other{{count} buwan na ang nakalipas}}"
+  "timeDialValue": "{count, plural, =0{Ngayong buwan} other{{count} buwan na ang nakalipas}}",
+  "profileSettings": "Mga setting",
+  "settingsTitle": "Mga setting",
+  "settingsBack": "Bumalik",
+  "settingsAccount": "ACCOUNT",
+  "settingsSignOut": "Mag-sign out",
+  "settingsDeleteAccount": "Burahin ang account",
+  "deleteBack": "Bumalik",
+  "deleteTitle": "Burahin ang account mo?",
+  "deleteTitleEmphasis": "account mo?",
+  "deleteBody": "Hindi na ito maibabalik. Ito ang mangyayari:",
+  "deleteServerData": "Mabubura sa servers namin ang profile, habits at check-ins mo.",
+  "deletePhoneData": "Mabubura ang private notes, photos at moods sa phone na ito.",
+  "deleteConfirmLabel": "I-type ang {handle} para kumpirmahin",
+  "deleteForever": "Burahin nang tuluyan",
+  "deleteKeep": "Itago ang account ko",
+  "deleteOffline": "Offline ka. Kumonekta para mabura ang account mo.",
+  "deleteFailed": "Hindi nabura ang account mo. Subukan ulit."
 }
