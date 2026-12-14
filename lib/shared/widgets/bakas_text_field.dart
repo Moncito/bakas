@@ -26,6 +26,7 @@ class BakasTextField extends StatefulWidget {
     this.prefix,
     this.suffix,
     this.hint,
+    this.semanticLabel,
     super.key,
   });
 
@@ -54,6 +55,10 @@ class BakasTextField extends StatefulWidget {
   /// Placeholder shown while empty, in the tertiary ink ("@sainty").
   final String? hint;
 
+  /// What screen readers call the field — the label shown above it
+  /// ("Email"), since that label is a separate widget.
+  final String? semanticLabel;
+
   @override
   State<BakasTextField> createState() => _BakasTextFieldState();
 }
@@ -79,6 +84,8 @@ class _BakasTextFieldState extends State<BakasTextField> {
     final focused = _focus.hasFocus;
     final style = widget.style ?? Theme.of(context).textTheme.bodyLarge!;
     return GestureDetector(
+      // Screen readers focus the text field itself, not this padding.
+      excludeFromSemantics: true,
       onTap: widget.enabled ? _focus.requestFocus : null,
       child: Container(
         height: ControlSizes.large,
@@ -101,30 +108,33 @@ class _BakasTextFieldState extends State<BakasTextField> {
               const SizedBox(width: 2),
             ],
             Expanded(
-              child: TextField(
-                controller: widget.controller,
-                focusNode: _focus,
-                onChanged: widget.onChanged,
-                onSubmitted: widget.onSubmitted,
-                style: style,
-                maxLength: widget.maxLength,
-                keyboardType: widget.keyboardType,
-                textCapitalization: widget.textCapitalization,
-                textInputAction: widget.textInputAction,
-                autocorrect: widget.autocorrect,
-                enableSuggestions: widget.autocorrect,
-                autofocus: widget.autofocus,
-                autofillHints: widget.autofillHints,
-                inputFormatters: widget.inputFormatters,
-                enabled: widget.enabled,
-                cursorColor: p.accent,
-                decoration: InputDecoration(
-                  hintText: widget.hint,
-                  hintStyle: style.copyWith(color: p.inkTertiary),
-                  border: InputBorder.none,
-                  counterText: '',
-                  isDense: true,
-                  contentPadding: EdgeInsets.zero,
+              child: Semantics(
+                label: widget.semanticLabel,
+                child: TextField(
+                  controller: widget.controller,
+                  focusNode: _focus,
+                  onChanged: widget.onChanged,
+                  onSubmitted: widget.onSubmitted,
+                  style: style,
+                  maxLength: widget.maxLength,
+                  keyboardType: widget.keyboardType,
+                  textCapitalization: widget.textCapitalization,
+                  textInputAction: widget.textInputAction,
+                  autocorrect: widget.autocorrect,
+                  enableSuggestions: widget.autocorrect,
+                  autofocus: widget.autofocus,
+                  autofillHints: widget.autofillHints,
+                  inputFormatters: widget.inputFormatters,
+                  enabled: widget.enabled,
+                  cursorColor: p.accent,
+                  decoration: InputDecoration(
+                    hintText: widget.hint,
+                    hintStyle: style.copyWith(color: p.inkTertiary),
+                    border: InputBorder.none,
+                    counterText: '',
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                  ),
                 ),
               ),
             ),

@@ -122,6 +122,7 @@ class _EmailEntryScreenState extends ConsumerState<EmailEntryScreen> {
                   const SizedBox(height: Spacing.sm),
                   BakasTextField(
                     controller: _email,
+                    semanticLabel: l10n.emailLabel,
                     autofocus: true,
                     autocorrect: false,
                     keyboardType: TextInputType.emailAddress,

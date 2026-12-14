@@ -181,6 +181,7 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen> {
                   const SizedBox(height: Spacing.sm),
                   BakasTextField(
                     controller: _displayName,
+                    semanticLabel: l10n.displayNameLabel,
                     maxLength: _displayNameMaxLength,
                     textCapitalization: TextCapitalization.words,
                     textInputAction: TextInputAction.done,
@@ -241,6 +242,7 @@ class _UsernameField extends StatelessWidget {
     final style = Theme.of(context).textTheme.bodyLarge!.mono;
     return BakasTextField(
       controller: controller,
+      semanticLabel: context.l10n.usernameLabel,
       onChanged: onChanged,
       onSubmitted: onSubmitted,
       style: style,
