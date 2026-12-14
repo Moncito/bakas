@@ -50,9 +50,14 @@ class FirstSquareScreen extends ConsumerWidget {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  OnboardingStepLabel(
-                    l10n.onboardingStepLong(3, onboardingSteps),
+                  // Large text: the label wraps instead of pushing the bars
+                  // off screen.
+                  Flexible(
+                    child: OnboardingStepLabel(
+                      l10n.onboardingStepLong(3, onboardingSteps),
+                    ),
                   ),
+                  const SizedBox(width: Spacing.smd),
                   const OnboardingStepBars(step: 3),
                 ],
               ),

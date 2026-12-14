@@ -1,0 +1,123 @@
+import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/demo/demo_seed.dart';
+import 'package:bakas/core/router/app_router.dart';
+import 'package:bakas/core/utils/local_date.dart';
+import 'package:bakas/features/auth/domain/auth_status.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../core/db/test_database.dart';
+import '../helpers/fake_auth_repository.dart';
+import '../helpers/pump_app.dart';
+
+/// The accessibility pass (PROJECT_PLAN M4): every built screen, by day and
+/// at night, at normal and large text, against Flutter's accessibility
+/// guidelines — tap targets big enough and labeled, readable contrast — and
+/// with nothing overflowing.
+
+/// A built screen: where it is and who can open it.
+typedef _Screen = ({String name, String location, AuthStatus status});
+
+const _signedOut = AuthStatus.signedOut();
+
+final List<_Screen> _screens = [
+  (name: 'Welcome', location: '/welcome', status: _signedOut),
+  (name: 'EmailEntry', location: '/auth/email', status: _signedOut),
+  (
+    name: 'Username',
+    location: '/onboarding/username',
+    status: needsUsernameStatus,
+  ),
+  (
+    name: 'FirstHabit',
+    location: '/onboarding/first-habit',
+    status: signedInStatus,
+  ),
+  (
+    name: 'FirstSquare',
+    location: '/onboarding/first-square',
+    status: signedInStatus,
+  ),
+  (name: 'Home', location: '/', status: signedInStatus),
+  (name: 'CheckIn', location: '/check-in', status: signedInStatus),
+  (name: 'CreateHabit', location: '/habits/new', status: signedInStatus),
+  (name: 'HabitDetail', location: '/habits/{habit}', status: signedInStatus),
+  (name: 'EditHabit', location: '/habits/{habit}/edit', status: signedInStatus),
+  (name: 'Memories', location: '/memories', status: signedInStatus),
+  (name: 'Day', location: '/memories/2026-12-05', status: signedInStatus),
+  (name: 'TimeDial', location: '/memories/time-dial', status: signedInStatus),
+  (name: 'Settings', location: '/profile/settings', status: signedInStatus),
+  (
+    name: 'DeleteAccount',
+    location: '/profile/settings/delete-account',
+    status: signedInStatus,
+  ),
+  (name: 'Night', location: '/night', status: signedInStatus),
+];
+
+/// Day and night, normal and large text (2×, well into the phones'
+/// accessibility sizes).
+const List<({String name, int hour, double scale})> _variants = [
+  (name: 'day', hour: 12, scale: 1.0),
+  (name: 'night', hour: 23, scale: 1.0),
+  (name: 'day, large text', hour: 12, scale: 2.0),
+];
+
+void main() {
+  late AppDatabase db;
+  late String habit;
+
+  setUp(() async {
+    db = openTestDatabase();
+    await seedDemoData(db, today: LocalDate.parse('2026-12-06'), userId: 'u1');
+    habit = (await db.select(db.habits).get()).first.id;
+  });
+
+  for (final screen in _screens) {
+    for (final variant in _variants) {
+      testWidgets('${screen.name} · ${variant.name}', (tester) async {
+        tester.view
+          ..physicalSize = const Size(1170, 2532)
+          ..devicePixelRatio = 3;
+        tester.platformDispatcher.textScaleFactorTestValue = variant.scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final semantics = tester.ensureSemantics();
+        try {
+          final container = await pumpBakasApp(
+            tester,
+            status: screen.status,
+            database: db,
+            clock: () => DateTime(2026, 12, 6, variant.hour),
+          );
+          container
+              .read(appRouterProvider)
+              .go(screen.location.replaceAll('{habit}', habit));
+          await tester.pump(const Duration(milliseconds: 50));
+          await tester.pumpAndSettle();
+
+          // Measure the screen at rest: a focused empty field's blinking
+          // cursor would be read as low-contrast text.
+          FocusManager.instance.primaryFocus?.unfocus();
+          await tester.pumpAndSettle();
+
+          // Nothing overflows (large text included).
+          expect(tester.takeException(), isNull);
+          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+          await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+          // Colors don't change with text size, and at large text content
+          // scrolls under the fixed buttons (read as its own contrast), so
+          // contrast is checked at normal size, by day and at night.
+          if (variant.scale == 1) {
+            await expectLater(tester, meetsGuideline(textContrastGuideline));
+          }
+        } finally {
+          // Unmount the app first: a failed check must not leave it holding
+          // the database the next test needs closed.
+          await tester.pumpWidget(const SizedBox());
+          semantics.dispose();
+        }
+      });
+    }
+  }
+}

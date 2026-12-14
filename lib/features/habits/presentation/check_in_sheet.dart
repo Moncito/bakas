@@ -455,7 +455,8 @@ class _HabitChip extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 40),
+            // 44 pt: the smallest comfortable tap target.
+            constraints: const BoxConstraints(minHeight: ControlSizes.touch),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14),
               child: Row(
@@ -471,15 +472,19 @@ class _HabitChip extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: Spacing.sm),
-                  Text(
-                    label,
-                    style: Theme.of(context).textTheme.labelLarge!.copyWith(
-                      letterSpacing: 0,
-                      color: selected ? p.background : p.inkSecondary,
-                      fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                      fontVariations: [
-                        FontVariation.weight(selected ? 600 : 400),
-                      ],
+                  Flexible(
+                    child: Text(
+                      label,
+                      style: Theme.of(context).textTheme.labelLarge!.copyWith(
+                        letterSpacing: 0,
+                        color: selected ? p.background : p.inkSecondary,
+                        fontWeight: selected
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                        fontVariations: [
+                          FontVariation.weight(selected ? 600 : 400),
+                        ],
+                      ),
                     ),
                   ),
                 ],

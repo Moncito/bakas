@@ -6,6 +6,7 @@ import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/features/auth/presentation/legal_line.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_button.dart';
+import 'package:bakas/shared/widgets/emphasized_text.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -62,6 +63,7 @@ class WelcomeScreen extends StatelessWidget {
                                     Text(
                                       Brand.wordmark,
                                       style: context.bakasText.heroWordmark,
+                                      textScaler: headlineTextScaler(context),
                                     ),
                                     const SizedBox(height: Spacing.smd),
                                     Text(

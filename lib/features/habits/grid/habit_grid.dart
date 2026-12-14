@@ -121,6 +121,9 @@ class _HabitGridState extends State<HabitGrid>
     );
 
     final content = GestureDetector(
+      // Screen readers read the grid as one labeled image (and reach each
+      // day through the Memories calendar), so the tap area stays silent.
+      excludeFromSemantics: true,
       behavior: HitTestBehavior.opaque,
       onTapUp: _handleTap,
       child: Padding(

@@ -490,7 +490,7 @@ class _FrequencyToggle extends StatelessWidget {
             onTap: () => onChanged(value),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
-              height: 40,
+              height: ControlSizes.touch,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: on ? p.surfaceRaised : Colors.transparent,

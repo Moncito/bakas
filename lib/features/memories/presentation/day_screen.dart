@@ -473,6 +473,42 @@ class _DayNav extends ConsumerWidget {
       l10n.localeName,
     ).format(day.toDateTime()).toUpperCase();
 
+    final previousButton = _DayButton(
+      label: label(previous),
+      semanticLabel: l10n.dayPrevious(label(previous)),
+      icon: Icons.arrow_back_rounded,
+      onPressed: () => open(previous),
+    );
+    final nextButton = Visibility(
+      visible: hasNext,
+      maintainSize: true,
+      maintainAnimation: true,
+      maintainState: true,
+      child: _DayButton(
+        label: label(next),
+        semanticLabel: l10n.dayNext(label(next)),
+        icon: Icons.arrow_forward_rounded,
+        iconAfter: true,
+        onPressed: hasNext ? () => open(next) : null,
+      ),
+    );
+    final timeDialButton = TextButton(
+      onPressed: () => context.goNamed(AppRoute.timeDial.name),
+      style: TextButton.styleFrom(
+        foregroundColor: context.palette.ink,
+        minimumSize: const Size(0, ControlSizes.touch),
+        textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(
+          fontWeight: FontWeight.w600,
+          fontVariations: const [FontVariation.weight(600)],
+          letterSpacing: 0,
+        ),
+      ),
+      child: Text(l10n.dayOpenTimeDial, textAlign: TextAlign.center),
+    );
+    // Large text: the day buttons on one line, the time-dial under them,
+    // so nothing gets squeezed.
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         Spacing.md,
@@ -480,46 +516,24 @@ class _DayNav extends ConsumerWidget {
         Spacing.md,
         Spacing.md,
       ),
-      child: Row(
-        children: [
-          _DayButton(
-            label: label(previous),
-            semanticLabel: l10n.dayPrevious(label(previous)),
-            icon: Icons.arrow_back_rounded,
-            onPressed: () => open(previous),
-          ),
-          Expanded(
-            child: Center(
-              child: TextButton(
-                onPressed: () => context.goNamed(AppRoute.timeDial.name),
-                style: TextButton.styleFrom(
-                  foregroundColor: context.palette.ink,
-                  minimumSize: const Size(0, ControlSizes.touch),
-                  textStyle: Theme.of(context).textTheme.labelLarge!.copyWith(
-                    fontWeight: FontWeight.w600,
-                    fontVariations: const [FontVariation.weight(600)],
-                    letterSpacing: 0,
-                  ),
+      child: largeText
+          ? Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [previousButton, nextButton],
                 ),
-                child: Text(l10n.dayOpenTimeDial),
-              ),
+                timeDialButton,
+              ],
+            )
+          : Row(
+              children: [
+                previousButton,
+                Expanded(child: Center(child: timeDialButton)),
+                nextButton,
+              ],
             ),
-          ),
-          Visibility(
-            visible: hasNext,
-            maintainSize: true,
-            maintainAnimation: true,
-            maintainState: true,
-            child: _DayButton(
-              label: label(next),
-              semanticLabel: l10n.dayNext(label(next)),
-              icon: Icons.arrow_forward_rounded,
-              iconAfter: true,
-              onPressed: hasNext ? () => open(next) : null,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

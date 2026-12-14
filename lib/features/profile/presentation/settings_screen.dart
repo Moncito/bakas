@@ -13,6 +13,7 @@ import 'package:bakas/features/reminders/data/reminders.dart';
 import 'package:bakas/features/reminders/domain/reminder_schedule.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_icon_button.dart';
+import 'package:bakas/shared/widgets/emphasized_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,6 +55,7 @@ class SettingsScreen extends ConsumerWidget {
                     child: Text(
                       l10n.settingsTitle,
                       style: context.bakasText.pageTitle,
+                      textScaler: headlineTextScaler(context),
                     ),
                   ),
                 ),
@@ -297,15 +299,18 @@ class _DailyReminderRowState extends ConsumerState<DailyReminderRow> {
                         ],
                       ),
                     ),
-                    Switch(
-                      value: enabled,
-                      onChanged: _toggle,
-                      activeTrackColor: p.success,
-                      activeThumbColor: p.switchThumb,
-                      inactiveTrackColor: p.handle,
-                      inactiveThumbColor: p.switchThumb,
-                      trackOutlineColor: const WidgetStatePropertyAll(
-                        Colors.transparent,
+                    Semantics(
+                      label: l10n.settingsDailyReminder,
+                      child: Switch(
+                        value: enabled,
+                        onChanged: _toggle,
+                        activeTrackColor: p.success,
+                        activeThumbColor: p.switchThumb,
+                        inactiveTrackColor: p.handle,
+                        inactiveThumbColor: p.switchThumb,
+                        trackOutlineColor: const WidgetStatePropertyAll(
+                          Colors.transparent,
+                        ),
                       ),
                     ),
                   ],

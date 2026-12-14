@@ -98,8 +98,10 @@ class OnboardingHeader extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                OnboardingStepLabel(
-                  l10n.onboardingStep(step, onboardingSteps),
+                Flexible(
+                  child: OnboardingStepLabel(
+                    l10n.onboardingStep(step, onboardingSteps),
+                  ),
                 ),
                 const SizedBox(width: Spacing.smd),
                 OnboardingStepBars(step: step),

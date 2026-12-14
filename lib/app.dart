@@ -10,6 +10,10 @@ import 'package:bakas/l10n/l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// The largest text scale Bakas applies; every screen is checked to fit
+/// at it (test/accessibility).
+const double maxTextScale = 2;
+
 /// Root widget: day/night theme, localization and the app router.
 class BakasApp extends ConsumerWidget {
   const BakasApp({super.key, this.locale});
@@ -41,7 +45,16 @@ class BakasApp extends ConsumerWidget {
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: ref.watch(appRouterProvider),
       // Status and navigation bars follow the day / night theme.
-      builder: (context, child) => SystemBars(child: child!),
+      // Text grows with the phone's setting up to 2× (the screens are
+      // checked to fit there); headlines grow less (EmphasizedText).
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: MediaQuery.textScalerOf(
+            context,
+          ).clamp(maxScaleFactor: maxTextScale),
+        ),
+        child: SystemBars(child: child!),
+      ),
     );
   }
 }
