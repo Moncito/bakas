@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/settings/app_language.dart';
 import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/tokens.dart';
@@ -102,6 +103,7 @@ class _UsernameScreenState extends ConsumerState<UsernameScreen> {
       await ref
           .read(authRepositoryProvider)
           .claimUsername(_normalized, displayName: _displayName.text);
+      ref.track(AnalyticsEvent.signedUp);
       unawaited(HapticFeedback.lightImpact());
       // The router leaves this screen once the status says signed in.
     } on UsernameTaken {

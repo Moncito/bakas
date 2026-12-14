@@ -1,3 +1,4 @@
+import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/media/photo_store.dart';
 import 'package:bakas/features/auth/data/auth_repository.dart';
@@ -10,9 +11,11 @@ class AccountDeletion {
     required this.auth,
     required this.db,
     required this.photos,
+    this.analytics = const NoAnalytics(),
   });
 
   final AuthRepository auth;
+  final Analytics analytics;
   final AppDatabase db;
   final Future<PhotoStore> Function() photos;
 
@@ -29,6 +32,8 @@ class AccountDeletion {
     for (final path in paths) {
       await store.remove(path);
     }
+    // Counted once the account is really gone; signing out then forgets it.
+    await analytics.capture(AnalyticsEvent.accountDeleted);
     await auth.signOut();
   }
 }
@@ -39,5 +44,6 @@ final Provider<AccountDeletion> accountDeletionProvider =
         auth: ref.watch(authRepositoryProvider),
         db: ref.watch(appDatabaseProvider),
         photos: () => ref.read(photoStoreProvider.future),
+        analytics: ref.watch(analyticsProvider),
       ),
     );

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
@@ -443,6 +444,12 @@ class _CheckButton extends ConsumerWidget {
           userId: item.habit.userId,
           date: today,
         );
+        ref.track(AnalyticsEvent.checkedIn, {
+          'quick': true,
+          'has_photo': false,
+          'has_note': false,
+          'has_mood': false,
+        });
       }
     }
 

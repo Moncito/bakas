@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:bakas/core/analytics/analytics.dart';
+import 'package:bakas/core/analytics/analytics_consent.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/tokens.dart';
@@ -16,9 +18,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Settings (v1 prototype): the daily reminder and the ACCOUNT section.
-/// The prototype's other rows (low-data mode, night mode, language,
-/// privacy) arrive with their features.
+/// Settings (v1 prototype): the daily reminder, sharing anonymous usage
+/// and the ACCOUNT section. The prototype's other rows (low-data mode,
+/// night mode, language, friends' privacy) arrive with their features.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -61,6 +63,11 @@ class SettingsScreen extends ConsumerWidget {
             SettingsGroup(
               title: l10n.settingsReminders,
               rows: const [DailyReminderRow()],
+            ),
+            const SizedBox(height: 14),
+            SettingsGroup(
+              title: l10n.settingsPrivacy,
+              rows: const [ShareUsageRow()],
             ),
             const SizedBox(height: 14),
             SettingsGroup(
@@ -225,6 +232,7 @@ class _DailyReminderRowState extends ConsumerState<DailyReminderRow> {
       return;
     }
     final allowed = await turnReminderOn(ref);
+    if (allowed) ref.track(AnalyticsEvent.reminderTurnedOn);
     if (mounted) setState(() => _denied = !allowed);
   }
 
@@ -312,6 +320,67 @@ class _DailyReminderRowState extends ConsumerState<DailyReminderRow> {
             child: AuthErrorText(l10n.settingsReminderOffDenied),
           ),
       ],
+    );
+  }
+}
+
+/// "Share anonymous usage": analytics and crash reports, on unless turned
+/// off. Never notes, photos, moods or anything typed.
+class ShareUsageRow extends ConsumerWidget {
+  const ShareUsageRow({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final textTheme = Theme.of(context).textTheme;
+    final enabled = ref.watch(analyticsEnabledProvider).value ?? true;
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.settingsShareUsage,
+                    style: textTheme.bodyMedium!.copyWith(
+                      fontWeight: FontWeight.w500,
+                      fontVariations: const [FontVariation.weight(500)],
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    l10n.settingsShareUsageDetail,
+                    style: textTheme.labelMedium!.copyWith(
+                      color: p.inkBody,
+                      letterSpacing: 0,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: Spacing.sm),
+            Switch(
+              value: enabled,
+              onChanged: (on) {
+                unawaited(HapticFeedback.selectionClick());
+                unawaited(setAnalyticsEnabled(ref, enabled: on));
+              },
+              activeTrackColor: p.success,
+              activeThumbColor: p.switchThumb,
+              inactiveTrackColor: p.handle,
+              inactiveThumbColor: p.switchThumb,
+              trackOutlineColor: const WidgetStatePropertyAll(
+                Colors.transparent,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/habits.dart';
 import 'package:bakas/core/router/app_route.dart';
@@ -132,6 +133,7 @@ class _HabitFormScreenState extends ConsumerState<HabitFormScreen> {
         frequency: frequency,
         customDays: days,
       );
+      ref.track(AnalyticsEvent.habitCreated, {'onboarding': false});
     }
     unawaited(HapticFeedback.lightImpact());
     if (mounted) context.pop(savedId);

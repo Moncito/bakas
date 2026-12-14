@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
@@ -62,6 +63,9 @@ class _NightScreenState extends ConsumerState<NightScreen> {
     setState(() => _saving = true);
     unawaited(HapticFeedback.mediumImpact());
     await saveTonight(ref, mood: mood, line: _line.text);
+    ref.track(AnalyticsEvent.nightAnswered, {
+      'has_line': _line.text.trim().isNotEmpty,
+    });
     if (mounted) _close();
   }
 

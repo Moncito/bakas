@@ -108,7 +108,7 @@ void main() {
     }
 
     bool switchOn(WidgetTester tester) =>
-        tester.widget<Switch>(find.byType(Switch)).value;
+        tester.widget<Switch>(find.byType(Switch).first).value;
 
     testWidgets('shows the reminder off, at 6:00 AM', (tester) async {
       await openSettings(tester);
@@ -124,7 +124,7 @@ void main() {
     ) async {
       await openSettings(tester);
 
-      await tester.tap(find.byType(Switch));
+      await tester.tap(find.byType(Switch).first);
       await tester.pumpAndSettle();
 
       expect(notifications.permissionRequests, 1);
@@ -138,7 +138,7 @@ void main() {
       notifications.allow = false;
       await openSettings(tester);
 
-      await tester.tap(find.byType(Switch));
+      await tester.tap(find.byType(Switch).first);
       await tester.pumpAndSettle();
 
       expect(switchOn(tester), isFalse);
