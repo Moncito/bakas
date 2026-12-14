@@ -17,6 +17,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 const double _tileHeight = 84;
+
+/// The tile's two lines of text at normal size (name 20 + gap 2 + hint
+/// 16); the rest of [_tileHeight] is the dot and padding.
+const double _tileTextHeight = 38;
 const double _tileRadius = 18;
 const double _tileGap = 10;
 const double _dotSize = 12;
@@ -153,7 +157,13 @@ class _FirstHabitScreenState extends ConsumerState<FirstHabitScreen> {
                       physics: const NeverScrollableScrollPhysics(),
                       mainAxisSpacing: _tileGap,
                       crossAxisSpacing: _tileGap,
-                      mainAxisExtent: _tileHeight,
+                      // Grows with the text size so names never clip.
+                      mainAxisExtent:
+                          _tileHeight -
+                          _tileTextHeight +
+                          MediaQuery.textScalerOf(
+                            context,
+                          ).scale(_tileTextHeight),
                       children: [
                         for (final preset in HabitPreset.values)
                           _PresetTile(

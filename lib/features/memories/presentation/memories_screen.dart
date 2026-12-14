@@ -231,61 +231,67 @@ class _OnThisDayCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => _openDay(context, day.date),
-          child: SizedBox(
-            height: onThisDayHeight,
-            child: Padding(
-              padding: const EdgeInsets.all(Spacing.md),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Text(
-                          label.toUpperCase(),
-                          style: textTheme.labelSmall!.mono.copyWith(
-                            color: p.glow2,
+          // At least the prototype's height; taller with large text.
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: onThisDayHeight),
+            child: IntrinsicHeight(
+              child: Padding(
+                padding: const EdgeInsets.all(Spacing.md),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Text(
+                            label.toUpperCase(),
+                            style: textTheme.labelSmall!.mono.copyWith(
+                              color: p.glow2,
+                            ),
                           ),
-                        ),
-                        const SizedBox(height: Spacing.xs),
-                        Text(
-                          l10n.memoriesCardLine(line, date),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: context.bakasText.memoryNote.copyWith(
-                            fontSize: 24,
-                            height: 28 / 24,
-                            color: p.onMemoryCard,
+                          const SizedBox(height: Spacing.xs),
+                          Text(
+                            l10n.memoriesCardLine(line, date),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: context.bakasText.memoryNote.copyWith(
+                              fontSize: 24,
+                              height: 28 / 24,
+                              color: p.onMemoryCard,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: Spacing.smd),
-                  SizedBox.square(
-                    dimension: _thumbSize,
-                    child: switch (day.photo) {
-                      final path? => LocalPhoto(
-                        path: path,
-                        radius: 14,
-                        cacheWidth: 192,
+                    const SizedBox(width: Spacing.smd),
+                    Align(
+                      alignment: Alignment.topCenter,
+                      child: SizedBox.square(
+                        dimension: _thumbSize,
+                        child: switch (day.photo) {
+                          final path? => LocalPhoto(
+                            path: path,
+                            radius: 14,
+                            cacheWidth: 192,
+                          ),
+                          null => DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: p.onMemoryCard.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                            child: Icon(
+                              Icons.image_outlined,
+                              size: 22,
+                              color: p.onMemoryCard,
+                            ),
+                          ),
+                        },
                       ),
-                      null => DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: p.onMemoryCard.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: Icon(
-                          Icons.image_outlined,
-                          size: 22,
-                          color: p.onMemoryCard,
-                        ),
-                      ),
-                    },
-                  ),
-                ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
