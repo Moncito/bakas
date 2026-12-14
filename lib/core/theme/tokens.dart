@@ -127,6 +127,22 @@ abstract final class NightColors {
 }
 
 /// Contribution grid "light" scale (§3.2) — squares glow like lit windows.
+/// The five moods' dots on the night "How was today?" (prototype Night),
+/// dim to bright. Data colors, like `HabitColor`: the same at any hour.
+abstract final class MoodColors {
+  static const Color rough = Color(0xFF4A443A);
+  static const Color meh = Color(0xFF8A6A44);
+  static const Color okay = Color(0xFFC08A45);
+  static const Color good = Color(0xFFEDB868);
+  static const Color great = Color(0xFFF0603F);
+
+  /// Behind the chosen mood (prototype Night: warm, a step above surface).
+  static const Color selectedBackground = Color(0xFF2A2219);
+
+  /// Soft glow around the chosen mood's dot.
+  static const Color glow = Color(0x99EDB868);
+}
+
 abstract final class GridColors {
   static const Color empty = Color(0xFFDDD8D0);
   static const Color glow1 = Color(0xFFF3DDB5);

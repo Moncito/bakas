@@ -107,6 +107,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     required this.wordmark,
     required this.screenTitle,
     required this.pageTitle,
+    required this.nightTitle,
     required this.statNumber,
     required this.sheetTitle,
     required this.noteInput,
@@ -135,6 +136,13 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       fontFamily: FontFamilies.serif,
       fontSize: 34,
       height: 38 / 34,
+      color: ink,
+    ),
+    nightTitle: TextStyle(
+      fontFamily: FontFamilies.serif,
+      fontSize: 52,
+      height: 54 / 52,
+      letterSpacing: -0.5,
       color: ink,
     ),
     statNumber: TextStyle(
@@ -202,6 +210,9 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
   /// Serif 34 / 38 next to a back button — "Settings" (prototype).
   final TextStyle pageTitle;
 
+  /// Serif 52 / 54 — "How was *today?*" (prototype Night).
+  final TextStyle nightTitle;
+
   /// Mono 24 bold numbers in stat tiles (Home: "34 day streak").
   final TextStyle statNumber;
 
@@ -233,6 +244,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     TextStyle? wordmark,
     TextStyle? screenTitle,
     TextStyle? pageTitle,
+    TextStyle? nightTitle,
     TextStyle? statNumber,
     TextStyle? sheetTitle,
     TextStyle? noteInput,
@@ -245,6 +257,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     wordmark: wordmark ?? this.wordmark,
     screenTitle: screenTitle ?? this.screenTitle,
     pageTitle: pageTitle ?? this.pageTitle,
+    nightTitle: nightTitle ?? this.nightTitle,
     statNumber: statNumber ?? this.statNumber,
     sheetTitle: sheetTitle ?? this.sheetTitle,
     noteInput: noteInput ?? this.noteInput,
@@ -262,6 +275,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       wordmark: TextStyle.lerp(wordmark, other.wordmark, t)!,
       screenTitle: TextStyle.lerp(screenTitle, other.screenTitle, t)!,
       pageTitle: TextStyle.lerp(pageTitle, other.pageTitle, t)!,
+      nightTitle: TextStyle.lerp(nightTitle, other.nightTitle, t)!,
       statNumber: TextStyle.lerp(statNumber, other.statNumber, t)!,
       sheetTitle: TextStyle.lerp(sheetTitle, other.sheetTitle, t)!,
       noteInput: TextStyle.lerp(noteInput, other.noteInput, t)!,

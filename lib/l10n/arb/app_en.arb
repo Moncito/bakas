@@ -1194,5 +1194,41 @@
   "settingsReminderChangeTime": "Change reminder time",
   "@settingsReminderChangeTime": {
     "description": "Screen-reader hint: tapping the row changes the time."
+  },
+  "nightTitle": "How was today?",
+  "@nightTitle": {
+    "description": "Nightly prompt heading; nightTitleEmphasis is in italics."
+  },
+  "nightTitleEmphasis": "today?",
+  "@nightTitleEmphasis": {
+    "description": "Italic part of nightTitle; must appear in it exactly."
+  },
+  "nightBody": "One tap is enough — the rest can wait until tomorrow.",
+  "@nightBody": {
+    "description": "Under the nightly heading."
+  },
+  "nightLineLabel": "Add a line (optional)",
+  "@nightLineLabel": {
+    "description": "Label above the optional line."
+  },
+  "nightLineHint": "Just one line…",
+  "@nightLineHint": {
+    "description": "Placeholder in the optional line."
+  },
+  "nightSave": "Save and sleep",
+  "@nightSave": {
+    "description": "Saves how the day felt."
+  },
+  "nightSkip": "Skip for tonight",
+  "@nightSkip": {
+    "description": "Closes the nightly prompt without saving."
+  },
+  "nightModeIcon": "Night mode",
+  "@nightModeIcon": {
+    "description": "Screen-reader label of the moon icon."
+  },
+  "dayNightLine": "Before sleep",
+  "@dayNightLine": {
+    "description": "Day screen: under the line written at night."
   }
 }

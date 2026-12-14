@@ -244,5 +244,14 @@
   "settingsReminders": "PAALALA",
   "settingsDailyReminder": "Araw-araw na paalala",
   "settingsReminderOffDenied": "Naka-off ang notifications para sa Bakas. I-on sa Settings.",
-  "settingsReminderChangeTime": "Palitan ang oras ng paalala"
+  "settingsReminderChangeTime": "Palitan ang oras ng paalala",
+  "nightTitle": "Kumusta ang araw mo?",
+  "nightTitleEmphasis": "araw mo?",
+  "nightBody": "Isang tap lang, sapat na — bukas na ang iba.",
+  "nightLineLabel": "Magdagdag ng isang linya (opsyonal)",
+  "nightLineHint": "Isang linya lang…",
+  "nightSave": "I-save at matulog",
+  "nightSkip": "Laktawan muna ngayong gabi",
+  "nightModeIcon": "Night mode",
+  "dayNightLine": "Bago matulog"
 }

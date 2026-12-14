@@ -14,7 +14,8 @@ const int exportFormatVersion = 1;
 
 /// The user's data as a .zip (PROJECT_PLAN §6.2, RA 10173 data
 /// portability): `bakas.json` with their habits and check-ins — private
-/// notes and moods included, it's their copy — and their photos under
+/// notes and moods and "How was today?" included, it's their copy — and
+/// their photos under
 /// `photos/`, at the paths `bakas.json` names.
 ///
 /// Built from this phone's database, so it works offline.
@@ -46,6 +47,7 @@ class DataExport {
       exportedAt: now,
       habits: data.habits,
       checkIns: data.checkIns,
+      days: data.days,
     );
     final root = await photosRoot();
     final photos = <String>[
@@ -75,6 +77,7 @@ String exportJson({
   required DateTime exportedAt,
   required List<HabitRow> habits,
   required List<CheckInRow> checkIns,
+  List<DayEntryRow> days = const [],
 }) {
   final habitNames = {for (final h in habits) h.id: h.name};
   final doc = {
@@ -107,6 +110,11 @@ String exportJson({
           'photo': c.photoPath,
           'createdAt': c.createdAt.toUtc().toIso8601String(),
         },
+    ],
+    // "How was today?": how each day felt, with its optional line.
+    'days': [
+      for (final d in days)
+        {'date': d.date, 'mood': d.mood.name, 'line': d.line},
     ],
   };
   return const JsonEncoder.withIndent('  ').convert(doc);

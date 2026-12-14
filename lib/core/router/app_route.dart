@@ -25,6 +25,7 @@ enum AppRoute {
   voiceRecord,
   checkInDone,
   streakBroken,
+  night,
 
   // Habits
   createHabit,

@@ -19,6 +19,7 @@ import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:bakas/features/memories/presentation/day_screen.dart';
 import 'package:bakas/features/memories/presentation/memories_screen.dart';
 import 'package:bakas/features/memories/presentation/time_dial_screen.dart';
+import 'package:bakas/features/nightly/presentation/night_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
 import 'package:bakas/features/onboarding/presentation/username_screen.dart';
@@ -100,6 +101,12 @@ GoRoute _stub(
 /// * Get started screens live outside the tabs.
 @visibleForTesting
 List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
+  // How was today? (prototype Night): over everything, no tab bar.
+  GoRoute(
+    path: '/night',
+    name: AppRoute.night.name,
+    builder: (context, state) => const NightScreen(),
+  ),
   // Get started
   _stub('/splash', AppRoute.splash),
   GoRoute(

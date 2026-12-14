@@ -9,6 +9,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
+import 'generated/schema_v5.dart' as v5;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -212,4 +213,58 @@ void main() {
       },
     );
   });
+
+  // v4 → v5 adds `day_entries` (the nightly "How was today?"): everything
+  // else stays, and the new table starts empty.
+  test(
+    'migration from v4 to v5 keeps data, adds an empty day_entries',
+    () async {
+      const at = '2026-12-06T07:00:00.000Z';
+      const habit = v4.HabitsData(
+        id: 'h1',
+        createdAt: at,
+        updatedAt: at,
+        userId: 'u1',
+        name: 'Morning run',
+        icon: 'run',
+        color: '#E8472A',
+        frequency: 'daily',
+        isActive: 1,
+      );
+      const checkIn = v4.CheckInsData(
+        id: 'c1',
+        createdAt: at,
+        updatedAt: at,
+        habitId: 'h1',
+        userId: 'u1',
+        checkedDate: '2026-12-06',
+        note: 'Ulan pero tuloy.',
+        mood: 3,
+      );
+
+      await verifier.testWithDataIntegrity(
+        oldVersion: 4,
+        newVersion: 5,
+        createOld: v4.DatabaseAtV4.new,
+        createNew: v5.DatabaseAtV5.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) {
+          batch
+            ..insertAll(oldDb.habits, [habit])
+            ..insertAll(oldDb.checkIns, [checkIn]);
+        },
+        validateItems: (newDb) async {
+          expect(
+            (await newDb.select(newDb.habits).get()).single.name,
+            'Morning run',
+          );
+          expect(
+            (await newDb.select(newDb.checkIns).get()).single.note,
+            'Ulan pero tuloy.',
+          );
+          expect(await newDb.select(newDb.dayEntries).get(), isEmpty);
+        },
+      );
+    },
+  );
 }
