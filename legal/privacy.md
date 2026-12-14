@@ -17,7 +17,8 @@ Philippines ("we").
 - **Your notes, photos and moods stay on your phone.** They are never uploaded.
 - **What we keep on our servers is small:** your email, your username and
   name, your habits, and which days you checked in.
-- **No ads, no selling, no tracking across other apps.**
+- **No ads, no selling, no tracking across other apps.** Anonymous usage
+  events and crash reports help us improve Bakas, and you can turn them off.
 - **You can export everything or delete your account** inside the app, any time:
   You › Settings.
 
@@ -36,8 +37,19 @@ We don't collect your location, contacts, or anything from the rest of your
 photo library. When you add a photo, the phone's own picker shares only the
 photo you choose. The camera is used only when you tap to take a photo.
 
-We don't use analytics or crash-reporting services yet. If we add them, we'll
-update this policy first and say what they collect.
+## Usage analytics and crash reports
+
+To learn whether Bakas helps people keep showing up, the app sends a few
+**anonymous usage events**: for example that a check-in happened (and whether
+it had a photo, note or mood, as yes/no), that a habit was made, or that a day
+was opened. Each event carries only its name, your account's random id and
+yes/no or count details. **Never** your notes, photos, moods, habit names,
+email or anything you type. If the app crashes, it sends a **crash report**:
+the error and where in the code it happened, without personal data or
+screenshots.
+
+This is on by default. Turn it off any time: You › Settings › **Share
+anonymous usage**. It then stops sending both.
 
 ## Who helps us run Bakas
 
@@ -47,6 +59,9 @@ service to us:
 - **Supabase** stores your account and the server data above, in Singapore
   (region ap-southeast-1).
 - **Resend** sends the sign-in code emails.
+- **PostHog** receives the anonymous usage events, in the EU.
+- **Sentry** receives crash reports. [FILL IN / CHECK: the Sentry data region
+  you pick when creating the project, EU or US.]
 - **Apple and Google** distribute the app through their stores, under their
   own privacy policies.
 
