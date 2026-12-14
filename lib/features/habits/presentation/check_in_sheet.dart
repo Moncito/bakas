@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/links/links.dart';
@@ -177,6 +178,12 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
           photoPath: _photo,
           mood: _mood,
         );
+    ref.track(AnalyticsEvent.checkedIn, {
+      'quick': false,
+      'has_photo': _photo != null,
+      'has_note': note.isNotEmpty,
+      'has_mood': _mood != null,
+    });
     unawaited(HapticFeedback.mediumImpact());
     if (mounted) context.pop();
   }

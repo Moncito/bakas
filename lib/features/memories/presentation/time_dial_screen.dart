@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/palette.dart';
@@ -66,6 +67,7 @@ class _TimeDialScreenState extends ConsumerState<TimeDialScreen>
   void initState() {
     super.initState();
     _angle.addListener(_onAngle);
+    ref.track(AnalyticsEvent.timeDialUsed);
   }
 
   @override

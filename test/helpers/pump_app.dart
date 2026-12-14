@@ -1,4 +1,5 @@
 import 'package:bakas/app.dart';
+import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/notifications/local_notifications.dart';
 import 'package:bakas/core/sync/sync_remote.dart';
@@ -12,6 +13,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../core/db/test_database.dart';
+import 'fake_analytics.dart';
 import 'fake_auth_repository.dart';
 import 'fake_notifications.dart';
 
@@ -29,6 +31,7 @@ Future<ProviderContainer> pumpBakasApp(
   AppDatabase? database,
   bool reduceMotion = true,
   FakeNotifications? notifications,
+  FakeAnalytics? analytics,
   bool nightPrompt = false,
   List<Override> overrides = const [],
 }) async {
@@ -54,6 +57,8 @@ Future<ProviderContainer> pumpBakasApp(
         // want that.
         if (!nightPrompt)
           askTonightProvider.overrideWith((ref) => Stream.value(false)),
+        // Never PostHog in tests.
+        analyticsProvider.overrideWithValue(analytics ?? FakeAnalytics()),
         // Never the phone's notifications in tests.
         localNotificationsProvider.overrideWithValue(
           notifications ?? FakeNotifications(),

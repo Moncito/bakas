@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/theme/app_theme.dart';
@@ -85,6 +86,7 @@ class _FirstHabitScreenState extends ConsumerState<FirstHabitScreen> {
         icon: preset.icon,
         color: preset.color.hex,
       );
+      ref.track(AnalyticsEvent.habitCreated, {'onboarding': true});
     }
     if (_picked.isNotEmpty) unawaited(HapticFeedback.lightImpact());
     if (mounted) context.goNamed(AppRoute.firstSquare.name);

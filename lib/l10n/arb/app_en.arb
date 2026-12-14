@@ -1230,5 +1230,17 @@
   "dayNightLine": "Before sleep",
   "@dayNightLine": {
     "description": "Day screen: under the line written at night."
+  },
+  "settingsPrivacy": "PRIVACY",
+  "@settingsPrivacy": {
+    "description": "Settings section label above sharing anonymous usage."
+  },
+  "settingsShareUsage": "Share anonymous usage",
+  "@settingsShareUsage": {
+    "description": "Settings switch: analytics and crash reports."
+  },
+  "settingsShareUsageDetail": "Helps make Bakas better. Never your notes, photos or moods.",
+  "@settingsShareUsageDetail": {
+    "description": "Under the Share anonymous usage switch."
   }
 }

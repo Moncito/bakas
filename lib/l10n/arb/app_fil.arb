@@ -253,5 +253,8 @@
   "nightSave": "I-save at matulog",
   "nightSkip": "Laktawan muna ngayong gabi",
   "nightModeIcon": "Night mode",
-  "dayNightLine": "Bago matulog"
+  "dayNightLine": "Bago matulog",
+  "settingsPrivacy": "PRIVACY",
+  "settingsShareUsage": "Ibahagi ang anonymous na paggamit",
+  "settingsShareUsageDetail": "Nakakatulong para gumanda ang Bakas. Hindi kasama ang notes, photos o moods mo."
 }

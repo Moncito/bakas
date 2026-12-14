@@ -1,3 +1,4 @@
+import 'package:bakas/core/analytics/analytics_consent.dart';
 import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/settings/app_language.dart';
 import 'package:bakas/core/sync/sync_controller.dart';
@@ -23,7 +24,9 @@ class BakasApp extends ConsumerWidget {
     ref
       ..watch(syncControllerProvider)
       // Keeps the daily reminder scheduled to match the setting.
-      ..watch(reminderSchedulerProvider);
+      ..watch(reminderSchedulerProvider)
+      // Analytics and crash reports follow "Share anonymous usage".
+      ..watch(analyticsSyncProvider);
     return MaterialApp.router(
       onGenerateTitle: (context) => context.l10n.appTitle,
       theme: AppTheme.day,

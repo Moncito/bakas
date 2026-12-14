@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/theme/app_theme.dart';
@@ -40,7 +41,7 @@ class DayScreen extends ConsumerWidget {
     final p = context.palette;
     final memory = ref.watch(dayMemoryProvider(date.iso));
     final entry = ref.watch(dayEntryProvider(date.iso)).value;
-    return Scaffold(
+    final screen = Scaffold(
       backgroundColor: p.memoryBackground,
       body: SafeArea(
         child: Column(
@@ -62,6 +63,7 @@ class DayScreen extends ConsumerWidget {
         ),
       ),
     );
+    return TrackOnOpen(event: AnalyticsEvent.dayOpened, child: screen);
   }
 }
 

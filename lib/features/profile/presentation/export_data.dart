@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/features/auth/data/auth_providers.dart';
 import 'package:bakas/features/auth/presentation/auth_messages.dart';
 import 'package:bakas/features/profile/data/data_export.dart';
@@ -63,6 +64,7 @@ class _ExportDataState extends ConsumerState<ExportData> {
           .read(dataExportProvider)
           .build(userId: user.userId, username: user.username);
       await ref.read(shareFileProvider)(zip, origin: origin);
+      ref.track(AnalyticsEvent.dataExported);
     } on Object {
       if (mounted) setState(() => _failed = true);
     } finally {
