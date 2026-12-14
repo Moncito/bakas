@@ -37,6 +37,8 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
+        <!-- PostHog is set up from Dart (main.dart), only when a key is set. -->
+        <meta-data android:name="com.posthog.posthog.AUTO_INIT" android:value="false" />
         <!-- flutter_local_notifications: show scheduled reminders, and
              reschedule them after a reboot or app update. -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />

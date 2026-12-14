@@ -1,4 +1,7 @@
 import 'package:bakas/app.dart';
+import 'package:bakas/core/analytics/analytics.dart';
+import 'package:bakas/core/analytics/crash_reports.dart';
+import 'package:bakas/core/analytics/monitoring_config.dart';
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/demo/demo_auth_repository.dart';
 import 'package:bakas/core/demo/demo_mode.dart';
@@ -9,6 +12,7 @@ import 'package:bakas/features/auth/data/auth_repository.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 Future<void> main() async {
@@ -32,7 +36,30 @@ Future<void> main() async {
     publishableKey: SupabaseConfig.publishableKey,
   );
 
-  runApp(const ProviderScope(child: BakasApp()));
+  // Crash reports and analytics only when their keys are set (.env).
+  // PostHog starts opted out; the app opts in once it has read Settings ›
+  // "Share anonymous usage".
+  Analytics analytics = const NoAnalytics();
+  if (MonitoringConfig.hasPosthog) {
+    final config = PostHogConfig(MonitoringConfig.posthogApiKey)
+      ..host = MonitoringConfig.posthogHost
+      ..optOut = true
+      ..captureApplicationLifecycleEvents = true
+      ..sessionReplay = false
+      ..preloadFeatureFlags = false
+      ..sendFeatureFlagEvent = false;
+    await Posthog().setup(config);
+    analytics = const PostHogAnalytics();
+  }
+
+  await runWithCrashReports(
+    () => runApp(
+      ProviderScope(
+        overrides: [analyticsProvider.overrideWithValue(analytics)],
+        child: const BakasApp(),
+      ),
+    ),
+  );
 }
 
 /// Demo mode: signed in as the demo user, sample data in an in-memory

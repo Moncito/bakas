@@ -12,6 +12,10 @@ abstract final class SettingsKeys {
   /// Whether the daily reminder is on: `true` or `false` (off if unset).
   static const String reminderEnabled = 'reminder.enabled';
 
+  /// Settings › "Share anonymous usage": `false` turns analytics and crash
+  /// reports off (on if unset).
+  static const String analyticsEnabled = 'analytics.enabled';
+
   /// The daily reminder's time, `HH:mm` (6:00 if unset).
   static const String reminderTime = 'reminder.time';
 }
