@@ -164,7 +164,10 @@ class _TimeDialScreenState extends ConsumerState<TimeDialScreen>
           builder: (context, screen) {
             // Short screens (budget phones, split screen) scroll instead,
             // with a smaller dial.
-            final compact = screen.maxHeight < _roomyHeight;
+            // Large text needs the room too.
+            final compact =
+                screen.maxHeight < _roomyHeight ||
+                MediaQuery.textScalerOf(context).scale(1) > 1.3;
             final column = Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -212,7 +215,7 @@ class _TimeDialScreenState extends ConsumerState<TimeDialScreen>
                       Text(
                         l10n.timeDialTravelling.toUpperCase(),
                         style: textTheme.labelMedium!.mono.copyWith(
-                          color: p.inkTertiary,
+                          color: p.inkSecondary,
                         ),
                       ),
                       const SizedBox(height: Spacing.xs),
@@ -302,7 +305,7 @@ class _TimeDialScreenState extends ConsumerState<TimeDialScreen>
                                               .timeDialMonthsAgo(monthsBack)
                                               .toUpperCase(),
                                           style: textTheme.labelSmall!.mono
-                                              .copyWith(color: p.inkTertiary),
+                                              .copyWith(color: p.inkSecondary),
                                         ),
                                       ],
                                     ),
@@ -331,14 +334,14 @@ class _TimeDialScreenState extends ConsumerState<TimeDialScreen>
                           Icon(
                             Icons.rotate_right_rounded,
                             size: 18,
-                            color: p.inkTertiary,
+                            color: p.inkSecondary,
                           ),
                           const SizedBox(width: Spacing.sm),
                           Flexible(
                             child: Text(
                               l10n.timeDialHint,
                               style: textTheme.bodySmall!.copyWith(
-                                color: p.inkTertiary,
+                                color: p.inkSecondary,
                               ),
                             ),
                           ),
@@ -399,7 +402,7 @@ class _MonthSummary extends ConsumerWidget {
     final memory = ref.watch(monthMemoryProvider(month.iso)).value;
     final style = Theme.of(
       context,
-    ).textTheme.bodySmall!.copyWith(color: p.inkTertiary);
+    ).textTheme.bodySmall!.copyWith(color: p.inkSecondary);
     if (memory == null) return Text('', style: style);
     final lit = [for (final iso in memory.counts.keys) LocalDate.parse(iso)];
     final last = addMonths(month, 1).addDays(-1);
