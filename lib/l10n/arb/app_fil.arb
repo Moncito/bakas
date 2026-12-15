@@ -329,5 +329,22 @@
   "memoriesImportInstead": "Mag-import na lang ng lumang litrato",
   "settingsData": "DATA",
   "settingsImportPhotos": "Mag-import ng lumang litrato",
-  "memoriesOpenImportedDate": "Buksan ang {date}, may na-import na litrato"
+  "memoriesOpenImportedDate": "Buksan ang {date}, may na-import na litrato",
+  "feedTitle": "Mga Kaibigan",
+  "feedEmptyTitle": "Mas madali ang habits kapag",
+  "feedEmptyTitleEmphasis": "sabay.",
+  "feedEmptyBody": "Idagdag ang barkada mo para makita ninyong lumalago ang grids ng isa't isa. Makikita lang nila ang pinili mong ibahagi.",
+  "feedEmptyGridsSemantics": "Dalawang grid na magkatabi na may iisang nagliliwanag na araw",
+  "feedFindByUsername": "Hanapin sa username",
+  "findFriendsTitle": "Maghanap ng kaibigan",
+  "findFriendsBack": "Bumalik",
+  "findFriendsHint": "username",
+  "findFriendsFieldLabel": "Maghanap sa username",
+  "findFriendsPrompt": "Maghanap sa username para makita ang barkada mo.",
+  "findFriendsSearching": "Naghahanap",
+  "findFriendsNoResults": "Wala pang may ganyang username.",
+  "findFriendsOffline": "Offline ka. Kailangan ng koneksyon para maghanap.",
+  "findFriendsFailed": "Hindi makapaghanap. Subukan ulit.",
+  "settingsFriendsSeeGrid": "Makikita ng mga kaibigan ang grid ko",
+  "settingsFriendsSeeGridDetail": "Laging pribado ang notes at mood."
 }

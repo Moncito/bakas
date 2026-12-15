@@ -1629,5 +1629,73 @@
         "type": "String"
       }
     }
+  },
+  "feedTitle": "Friends",
+  "@feedTitle": {
+    "description": "Friends tab (Feed / EmptyFeed) title."
+  },
+  "feedEmptyTitle": "Habits are easier",
+  "@feedEmptyTitle": {
+    "description": "EmptyFeed heading; feedEmptyTitleEmphasis follows it in italics."
+  },
+  "feedEmptyTitleEmphasis": "sabay.",
+  "@feedEmptyTitleEmphasis": {
+    "description": "Italic end of the EmptyFeed heading (Filipino for 'together')."
+  },
+  "feedEmptyBody": "Add your barkada to see each other's grids grow. They only see what you choose to share.",
+  "@feedEmptyBody": {
+    "description": "EmptyFeed body under the heading."
+  },
+  "feedEmptyGridsSemantics": "Two grids side by side with a shared glowing day",
+  "@feedEmptyGridsSemantics": {
+    "description": "Screen-reader label of the EmptyFeed illustration."
+  },
+  "feedFindByUsername": "Find by username",
+  "@feedFindByUsername": {
+    "description": "EmptyFeed main button: opens FindFriends."
+  },
+  "findFriendsTitle": "Find friends",
+  "@findFriendsTitle": {
+    "description": "FindFriends screen title."
+  },
+  "findFriendsBack": "Back",
+  "@findFriendsBack": {
+    "description": "Screen-reader label of FindFriends' back button."
+  },
+  "findFriendsHint": "username",
+  "@findFriendsHint": {
+    "description": "Placeholder of the FindFriends search field."
+  },
+  "findFriendsFieldLabel": "Search by username",
+  "@findFriendsFieldLabel": {
+    "description": "Screen-reader label of the FindFriends search field."
+  },
+  "findFriendsPrompt": "Search by username to find your barkada.",
+  "@findFriendsPrompt": {
+    "description": "FindFriends line while the search field is empty."
+  },
+  "findFriendsSearching": "Searching",
+  "@findFriendsSearching": {
+    "description": "Screen-reader label of the FindFriends spinner."
+  },
+  "findFriendsNoResults": "No one with that username yet.",
+  "@findFriendsNoResults": {
+    "description": "FindFriends when nobody's username starts with what was typed."
+  },
+  "findFriendsOffline": "You're offline. Searching needs a connection.",
+  "@findFriendsOffline": {
+    "description": "FindFriends when there is no connection."
+  },
+  "findFriendsFailed": "Couldn't search. Try again.",
+  "@findFriendsFailed": {
+    "description": "FindFriends when the search failed for another reason."
+  },
+  "settingsFriendsSeeGrid": "Friends can see my grid",
+  "@settingsFriendsSeeGrid": {
+    "description": "Settings PRIVACY switch: whether followers see the user's grid."
+  },
+  "settingsFriendsSeeGridDetail": "Notes and mood are always private.",
+  "@settingsFriendsSeeGridDetail": {
+    "description": "Sub line under 'Friends can see my grid'."
   }
 }
