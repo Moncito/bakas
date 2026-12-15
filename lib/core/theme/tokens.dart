@@ -127,6 +127,44 @@ abstract final class NightColors {
 }
 
 /// Contribution grid "light" scale (§3.2) — squares glow like lit windows.
+/// The profile square's five lights (prototype EditProfile): a radial
+/// gradient, light to deep, and the glow around it. Data colors, like
+/// `HabitColor`: the same at any hour.
+abstract final class SquareLightColors {
+  static const List<Color> amber = [
+    Color(0xFFFFE9B8),
+    Color(0xFFEDB868),
+    Color(0xFFE0892F),
+    Color(0xFFB4531B),
+  ];
+  static const List<Color> coral = [
+    Color(0xFFFFD2C4),
+    Color(0xFFF2603E),
+    Color(0xFFB9321A),
+  ];
+  static const List<Color> green = [
+    Color(0xFFD9F7E2),
+    Color(0xFF6FE39A),
+    Color(0xFF1E8A3E),
+  ];
+  static const List<Color> blue = [
+    Color(0xFFD6ECFB),
+    Color(0xFF5BB8EE),
+    Color(0xFF1D4ED8),
+  ];
+  static const List<Color> violet = [
+    Color(0xFFEDE4FF),
+    Color(0xFFA78BFA),
+    Color(0xFF6D3FD6),
+  ];
+
+  static const Color amberGlow = Color(0x99ED963C);
+  static const Color coralGlow = Color(0x8CE8472A);
+  static const Color greenGlow = Color(0x803CCF6E);
+  static const Color blueGlow = Color(0x802AA8E8);
+  static const Color violetGlow = Color(0x808B5CF6);
+}
+
 /// The five moods' dots on the night "How was today?" (prototype Night),
 /// dim to bright. Data colors, like `HabitColor`: the same at any hour.
 abstract final class MoodColors {
