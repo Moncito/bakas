@@ -26,30 +26,47 @@ LocalDate monthsBefore(LocalDate date, int months) {
 /// One month of the Memories calendar (prototype Memories).
 @immutable
 class MonthMemory {
-  const MonthMemory({required this.counts, required this.photos});
+  const MonthMemory({
+    required this.counts,
+    required this.photos,
+    this.imported = const {},
+  });
 
-  /// Counts a month's check-ins: per day, and photos.
-  factory MonthMemory.from(Iterable<CheckInRow> checkIns) {
+  /// Counts a month's check-ins (per day, and photos), and the photos
+  /// imported per day ([imported], `yyyy-MM-dd` → photos).
+  factory MonthMemory.from(
+    Iterable<CheckInRow> checkIns, {
+    Map<String, int> imported = const {},
+  }) {
     final counts = <String, int>{};
     var photos = 0;
     for (final checkIn in checkIns) {
       counts.update(checkIn.checkedDate, (n) => n + 1, ifAbsent: () => 1);
       if (checkIn.photoPath != null) photos++;
     }
-    return MonthMemory(counts: counts, photos: photos);
+    for (final n in imported.values) {
+      photos += n;
+    }
+    return MonthMemory(counts: counts, photos: photos, imported: imported);
   }
 
   /// Check-ins per day (`yyyy-MM-dd`).
   final Map<String, int> counts;
 
-  /// Photos left this month.
+  /// Photos left this month, imported ones included.
   final int photos;
+
+  /// Photos imported from the gallery per day (`yyyy-MM-dd`).
+  final Map<String, int> imported;
 
   /// Days with at least one check-in.
   int get daysLit => counts.length;
 
   /// Grid light level (0–4) of [day], as on Home.
   int levelOf(LocalDate day) => levelForCount(counts[day.iso] ?? 0);
+
+  /// Whether [day] holds imported photos: a memory, not a day lit.
+  bool hasImported(LocalDate day) => imported.containsKey(day.iso);
 }
 
 /// How far back an "On this day" card looks.

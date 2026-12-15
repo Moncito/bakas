@@ -74,6 +74,12 @@ class PhotoStore {
   Future<String?> add(PhotoSource source) async {
     final picked = await picker(source);
     if (picked == null) return null;
+    return keep(picked);
+  }
+
+  /// Keeps a private copy of the already-resized photo at [picked] and
+  /// returns its relative path.
+  Future<String> keep(String picked) async {
     final relative = '$photoFolder/${newId()}.jpg';
     final target = resolve(relative);
     await target.parent.create(recursive: true);

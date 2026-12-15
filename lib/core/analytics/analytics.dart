@@ -17,6 +17,7 @@ abstract final class AnalyticsEvent {
   static const String nightAnswered = 'night_answered';
   static const String reminderTurnedOn = 'reminder_turned_on';
   static const String dataExported = 'data_exported';
+  static const String photosImported = 'photos_imported';
   static const String accountDeleted = 'account_deleted';
 }
 

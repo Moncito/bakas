@@ -1,4 +1,5 @@
 import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/db/daos/imported_photos_dao.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:flutter/foundation.dart';
 
@@ -37,7 +38,9 @@ typedef DayNote = ({String text, String habitName});
 ///
 /// Several habits can be checked in on one day, each with its own photo,
 /// note and mood; the Day screen shows them as one day: every photo in one
-/// carousel, every note on its own card, each distinct mood once.
+/// carousel, every note on its own card, each distinct mood once. Photos
+/// imported from the gallery join the carousel, in the order they were
+/// taken.
 @immutable
 class DayMemory {
   const DayMemory({
@@ -48,8 +51,12 @@ class DayMemory {
     required this.lastTime,
   });
 
-  /// Merges a day's check-ins (oldest first, each with its habit).
-  factory DayMemory.from(List<(CheckInRow, HabitRow)> entries) {
+  /// Merges a day's check-ins (oldest first, each with its habit) and the
+  /// photos imported for it (oldest first).
+  factory DayMemory.from(
+    List<(CheckInRow, HabitRow)> entries, {
+    List<ImportedPhotoRow> imported = const [],
+  }) {
     final moods = <Mood>[];
     for (final (checkIn, _) in entries) {
       if (checkIn.mood case final mood? when !moods.contains(mood)) {
@@ -62,14 +69,20 @@ class DayMemory {
         for (final (checkIn, _) in entries)
           if (checkIn.photoPath case final path?)
             (path: path, time: checkIn.createdAt.toLocal()),
-      ],
+        for (final photo in imported)
+          (path: photo.photoPath, time: parseTakenAt(photo.takenAt)),
+      ]..sort((a, b) => a.time.compareTo(b.time)),
       notes: [
         for (final (checkIn, habit) in entries)
           if (checkIn.note?.trim() case final text? when text.isNotEmpty)
             (text: text, habitName: habit.name),
       ],
       moods: moods,
-      lastTime: entries.isEmpty ? null : entries.last.$1.createdAt.toLocal(),
+      lastTime: entries.isNotEmpty
+          ? entries.last.$1.createdAt.toLocal()
+          : imported.isNotEmpty
+          ? parseTakenAt(imported.last.takenAt)
+          : null,
     );
   }
 
@@ -81,12 +94,13 @@ class DayMemory {
   /// Distinct moods, in check-in order.
   final List<Mood> moods;
 
-  /// When the last check-in was made (local), or null on an empty day.
+  /// When the last check-in was made (local) — on a day with only imported
+  /// photos, when the last was taken — or null on an empty day.
   final DateTime? lastTime;
 
-  /// Nothing was checked in on this day.
-  bool get isEmpty => habits.isEmpty;
+  /// Nothing was checked in on this day and no photo imported for it.
+  bool get isEmpty => habits.isEmpty && photos.isEmpty;
 
-  /// The part of the day of the last check-in, for the title.
+  /// The part of the day of [lastTime], for the title.
   PartOfDay? get partOfDay => lastTime == null ? null : PartOfDay.of(lastTime!);
 }
