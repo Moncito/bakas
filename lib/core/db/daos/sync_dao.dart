@@ -44,6 +44,19 @@ class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
           ))
           .get();
 
+  /// How many of the user's check-ins wait to be pushed — "2 bakas waiting
+  /// to sync" (prototype Offline); follows every change.
+  Stream<int> watchPendingCheckInCount(String userId) {
+    final count = checkIns.id.count();
+    final query = selectOnly(checkIns)
+      ..addColumns([count])
+      ..where(
+        checkIns.userId.equals(userId) &
+            _pending(checkIns.syncedUpdatedAt, checkIns.updatedAt),
+      );
+    return query.map((row) => row.read(count) ?? 0).watchSingle();
+  }
+
   /// Whether anything of the user's waits to be pushed.
   Future<bool> hasPending(String userId) async =>
       (await (select(habits)

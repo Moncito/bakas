@@ -391,4 +391,31 @@ void main() {
       expect(squareLightFromRemote('blue'), SquareLight.blue);
     });
   });
+
+  test('counts the check-ins waiting to sync', () async {
+    final habit = await addHabit(phoneA);
+    final counts = <int>[];
+    final sub = phoneA.syncDao
+        .watchPendingCheckInCount(_user)
+        .listen(counts.add);
+    await phoneA.checkInsDao.checkIn(
+      habitId: habit,
+      userId: _user,
+      date: _day,
+      now: at(1),
+    );
+    await phoneA.checkInsDao.checkIn(
+      habitId: habit,
+      userId: _user,
+      date: _day.addDays(-1),
+      now: at(2),
+    );
+    await pumpEventQueue();
+    expect(counts.last, 2);
+
+    await sync(phoneA);
+    await pumpEventQueue();
+    expect(counts.last, 0);
+    await sub.cancel();
+  });
 }

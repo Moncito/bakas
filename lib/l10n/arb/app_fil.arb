@@ -279,5 +279,9 @@
   "editProfileLightCoral": "Coral",
   "editProfileLightGreen": "Berde",
   "editProfileLightBlue": "Asul",
-  "editProfileLightViolet": "Violet"
+  "editProfileLightViolet": "Violet",
+  "offlineTitle": "Offline ka",
+  "offlineBody": "Tuloy lang. Naka-save ang mga bakas mo sa phone na ito.",
+  "offlinePending": "{count} bakas na hinihintay ma-sync",
+  "homeLoading": "Nilo-load ang araw mo…"
 }

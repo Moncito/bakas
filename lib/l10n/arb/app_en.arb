@@ -1381,5 +1381,26 @@
   "editProfileLightViolet": "Violet",
   "@editProfileLightViolet": {
     "description": "Square light: violet (swatch label)."
+  },
+  "offlineTitle": "You’re offline",
+  "@offlineTitle": {
+    "description": "Home banner when sync found no connection."
+  },
+  "offlineBody": "Keep going. Your bakas are saved on this phone.",
+  "@offlineBody": {
+    "description": "Under offlineTitle."
+  },
+  "offlinePending": "{count} bakas waiting to sync",
+  "@offlinePending": {
+    "description": "Under the offline banner; the number is set in mono.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "homeLoading": "Loading your day…",
+  "@homeLoading": {
+    "description": "Home's loading state (shown uppercased) and its screen-reader label."
   }
 }

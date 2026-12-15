@@ -12,6 +12,8 @@ import 'package:bakas/core/utils/hex_color.dart';
 import 'package:bakas/core/utils/today.dart';
 import 'package:bakas/features/habits/grid/habit_grid.dart';
 import 'package:bakas/features/habits/presentation/home_providers.dart';
+import 'package:bakas/features/habits/presentation/home_skeleton.dart';
+import 'package:bakas/features/habits/presentation/offline_banner.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_button.dart';
 import 'package:bakas/shared/widgets/bakas_card.dart';
@@ -35,9 +37,9 @@ class HomeScreen extends ConsumerWidget {
         bottom: false,
         child: switch (data) {
           AsyncData(:final value) => _HomeBody(data: value),
-          // Drift answers in milliseconds; keep the paper background blank
-          // rather than flashing a spinner.
-          _ => const SizedBox.expand(),
+          // The page's shapes while the first read finishes (prototype
+          // Skeleton) — usually only a frame or two.
+          _ => const HomeSkeleton(),
         },
       ),
     );
@@ -64,6 +66,7 @@ class _HomeBody extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: Spacing.md),
                 child: _GridCard(data: data),
               ),
+              const OfflineBanner(),
               if (!data.isFresh) ...[
                 const SizedBox(height: Spacing.smd),
                 Padding(

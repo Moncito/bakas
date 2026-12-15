@@ -36,7 +36,10 @@ class SyncController {
   AppLifecycleListener? _lifecycle;
 
   /// The outcome of the last finished run, or null before the first.
-  SyncOutcome? lastOutcome;
+  SyncOutcome? get lastOutcome => status.value;
+
+  /// [lastOutcome], listenable: Home shows "You're offline" from it.
+  final ValueNotifier<SyncOutcome?> status = ValueNotifier(null);
 
   void start() {
     final db = _engine.db;
@@ -76,7 +79,7 @@ class SyncController {
       _again = false;
       outcome = await _engine.sync();
     } while (_again && outcome == SyncOutcome.synced);
-    lastOutcome = outcome;
+    status.value = outcome;
     _running = null;
     if (outcome != SyncOutcome.synced) {
       _retryTimer = Timer(retryAfter, () => unawaited(syncNow()));
@@ -109,4 +112,26 @@ final Provider<SyncController?> syncControllerProvider =
       )..start();
       ref.onDispose(controller.dispose);
       return controller;
+    });
+
+/// Whether the last sync found no connection — Home's "You're offline".
+/// False with no sync at all (demo mode, tests) and until a run finishes.
+final Provider<bool> syncOfflineProvider = Provider.autoDispose<bool>((ref) {
+  final controller = ref.watch(syncControllerProvider);
+  if (controller == null) return false;
+  void changed() => ref.invalidateSelf();
+  controller.status.addListener(changed);
+  ref.onDispose(() => controller.status.removeListener(changed));
+  return controller.status.value == SyncOutcome.offline;
+});
+
+/// How many of the signed-in user's check-ins wait to be pushed.
+final StreamProvider<int> pendingCheckInCountProvider =
+    StreamProvider.autoDispose<int>((ref) {
+      final user = ref.watch(signedInUserProvider);
+      if (user == null) return Stream.value(0);
+      return ref
+          .watch(appDatabaseProvider)
+          .syncDao
+          .watchPendingCheckInCount(user.userId);
     });
