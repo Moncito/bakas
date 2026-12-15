@@ -17,6 +17,7 @@ import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
 import 'package:bakas/features/onboarding/presentation/username_screen.dart';
 import 'package:bakas/features/profile/presentation/delete_account_screen.dart';
+import 'package:bakas/features/profile/presentation/edit_profile_screen.dart';
 import 'package:bakas/features/profile/presentation/profile_screen.dart';
 import 'package:bakas/features/profile/presentation/settings_screen.dart';
 import 'package:flutter/material.dart';
@@ -141,6 +142,7 @@ void main() {
             AppRoute.profile => find.byType(ProfileScreen),
             AppRoute.night => find.byType(NightScreen),
             AppRoute.deleteAccount => find.byType(DeleteAccountScreen),
+            AppRoute.editProfile => find.byType(EditProfileScreen),
             _ => stubFor(route),
           },
           findsOneWidget,

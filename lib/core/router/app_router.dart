@@ -23,6 +23,7 @@ import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
 import 'package:bakas/features/onboarding/presentation/username_screen.dart';
 import 'package:bakas/features/profile/presentation/delete_account_screen.dart';
+import 'package:bakas/features/profile/presentation/edit_profile_screen.dart';
 import 'package:bakas/features/profile/presentation/profile_screen.dart';
 import 'package:bakas/features/profile/presentation/settings_screen.dart';
 import 'package:bakas/shared/widgets/bakas_sheet_page.dart';
@@ -276,7 +277,12 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
             name: AppRoute.profile.name,
             builder: (context, state) => const ProfileScreen(),
             routes: [
-              _stub('edit', AppRoute.editProfile, parent: rootKey),
+              GoRoute(
+                path: 'edit',
+                name: AppRoute.editProfile.name,
+                parentNavigatorKey: rootKey,
+                builder: (context, state) => const EditProfileScreen(),
+              ),
               GoRoute(
                 path: 'settings',
                 name: AppRoute.settings.name,
