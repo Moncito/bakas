@@ -76,4 +76,69 @@ void main() {
 
     expect((await profile())!.pendingPush, isTrue);
   });
+
+  group('Friends can see my grid', () {
+    test('is on by default', () async {
+      await db.profilesDao.saveEdit(
+        userId: 'u1',
+        displayName: 'Sainty',
+        bio: null,
+        squareLight: SquareLight.amber,
+      );
+      expect((await profile())!.gridPublic, isTrue);
+    });
+
+    test('turning it off keeps the rest and waits to go up', () async {
+      await db.profilesDao.applyRemote(
+        userId: 'u1',
+        displayName: 'Sainty',
+        bio: 'Running before shifts.',
+        squareLight: SquareLight.green,
+        updatedAt: DateTime.utc(2026, 12, 9),
+      );
+
+      final saved = await db.profilesDao.setGridPublic(
+        userId: 'u1',
+        gridPublic: false,
+      );
+
+      expect(saved, isTrue);
+      final p = (await profile())!;
+      expect(p.gridPublic, isFalse);
+      expect(p.displayName, 'Sainty');
+      expect(p.bio, 'Running before shifts.');
+      expect(p.squareLight, SquareLight.green);
+      expect(p.pendingPush, isTrue);
+    });
+
+    test('an edit of name or light leaves it as it was', () async {
+      await db.profilesDao.applyRemote(
+        userId: 'u1',
+        displayName: 'Sainty',
+        bio: null,
+        squareLight: SquareLight.amber,
+        gridPublic: false,
+        updatedAt: DateTime.utc(2026, 12, 9),
+      );
+
+      await db.profilesDao.saveEdit(
+        userId: 'u1',
+        displayName: 'Glenn',
+        bio: null,
+        squareLight: SquareLight.blue,
+      );
+
+      expect((await profile())!.gridPublic, isFalse);
+    });
+
+    test('needs the profile on this phone: never blanks the server', () async {
+      final saved = await db.profilesDao.setGridPublic(
+        userId: 'u1',
+        gridPublic: false,
+      );
+
+      expect(saved, isFalse);
+      expect(await profile(), isNull);
+    });
+  });
 }

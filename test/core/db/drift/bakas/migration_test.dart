@@ -13,6 +13,7 @@ import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
 import 'generated/schema_v8.dart' as v8;
+import 'generated/schema_v9.dart' as v9;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -387,6 +388,36 @@ void main() {
         final c = (await newDb.select(newDb.checkIns).get()).single;
         expect(c.photoPath, 'photos/a.jpg');
         expect(await newDb.select(newDb.importedPhotos).get(), isEmpty);
+      },
+    );
+  });
+
+  // v8 → v9 adds `profiles.grid_public` ("Friends can see my grid"): an
+  // existing profile starts shared, the default, and keeps its fields.
+  test('migration from v8 to v9 keeps the profile, grid shared', () async {
+    const profile = v8.ProfilesData(
+      userId: 'u1',
+      displayName: 'Sainty',
+      bio: 'Running before shifts.',
+      squareLight: 'green',
+      pendingPush: 0,
+      updatedAt: '2026-12-06T07:00:00.000Z',
+    );
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 8,
+      newVersion: 9,
+      createOld: v8.DatabaseAtV8.new,
+      createNew: v9.DatabaseAtV9.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insertAll(oldDb.profiles, [profile]);
+      },
+      validateItems: (newDb) async {
+        final p = (await newDb.select(newDb.profiles).get()).single;
+        expect(p.displayName, 'Sainty');
+        expect(p.squareLight, 'green');
+        expect(p.gridPublic, 1);
       },
     );
   });

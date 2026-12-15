@@ -40,6 +40,27 @@ class ProfilesDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
+  /// Settings › "Friends can see my grid": saved here, pushed by sync.
+  ///
+  /// Only on a profile already on this phone: a push sends every profile
+  /// field, so a row made here from nothing would blank the server's name
+  /// and bio. Returns whether it was saved.
+  Future<bool> setGridPublic({
+    required String userId,
+    required bool gridPublic,
+    DateTime? now,
+  }) async {
+    final changed =
+        await (update(profiles)..where((p) => p.userId.equals(userId))).write(
+          ProfilesCompanion(
+            gridPublic: Value(gridPublic),
+            pendingPush: const Value(true),
+            updatedAt: Value((now ?? DateTime.now()).toUtc()),
+          ),
+        );
+    return changed > 0;
+  }
+
   /// The edit waiting to go to the server, or null.
   Future<ProfileRow?> pendingProfile(String userId) => (select(
     profiles,
@@ -60,6 +81,7 @@ class ProfilesDao extends DatabaseAccessor<AppDatabase>
     required String? bio,
     required SquareLight squareLight,
     required DateTime updatedAt,
+    bool gridPublic = true,
   }) => transaction(() async {
     final pending = await pendingProfile(userId);
     if (pending != null) return;
@@ -69,6 +91,7 @@ class ProfilesDao extends DatabaseAccessor<AppDatabase>
         displayName: Value(displayName),
         bio: Value(bio),
         squareLight: Value(squareLight),
+        gridPublic: Value(gridPublic),
         pendingPush: const Value(false),
         updatedAt: updatedAt.toUtc(),
       ),

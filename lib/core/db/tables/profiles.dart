@@ -21,6 +21,10 @@ class Profiles extends Table {
   TextColumn get squareLight =>
       textEnum<SquareLight>().withDefault(Constant(SquareLight.amber.name))();
 
+  /// Settings › "Friends can see my grid": whether followers see the
+  /// habits and check-in days (PROJECT_PLAN §5.1). Added in schema v9.
+  BoolColumn get gridPublic => boolean().withDefault(const Constant(true))();
+
   /// Edited on this phone and not yet on the server.
   BoolColumn get pendingPush => boolean().withDefault(const Constant(false))();
 
