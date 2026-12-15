@@ -61,13 +61,15 @@ class SyncEngine {
       await _pushCheckIns();
       await _pull(
         'habits',
-        remote.habitsSince,
+        (since, {required limit}) =>
+            remote.habitsSince(userId, since, limit: limit),
         (rows) =>
             db.syncDao.applyRemoteHabits(rows.map(habitFromRemote).toList()),
       );
       await _pull(
         'check_ins',
-        remote.checkInsSince,
+        (since, {required limit}) =>
+            remote.checkInsSince(userId, since, limit: limit),
         (rows) => db.syncDao.applyRemoteCheckIns(
           rows.map(checkInFromRemote).toList(),
         ),
@@ -98,6 +100,7 @@ class SyncEngine {
       displayName: row['display_name'] as String?,
       bio: row['bio'] as String?,
       squareLight: squareLightFromRemote(row['square_light']),
+      gridPublic: row['grid_public'] as bool? ?? true,
       updatedAt: _utc(row['updated_at']),
     );
   }
@@ -169,6 +172,7 @@ RemoteRow profileToRemote(ProfileRow p) => {
   'display_name': p.displayName,
   'bio': p.bio,
   'square_light': p.squareLight.name,
+  'grid_public': p.gridPublic,
 };
 
 /// A server `square_light`, amber for anything unknown.

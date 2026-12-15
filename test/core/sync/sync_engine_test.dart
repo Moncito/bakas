@@ -340,6 +340,42 @@ void main() {
       expect(await phoneA.syncDao.hasPending(_user), isTrue);
     });
 
+    test("a pull brings only the user's own rows, never a friend's", () async {
+      // Followers may read a friend's habits (RLS); sync must not copy them.
+      server.habits['friend-habit'] = {
+        'id': 'friend-habit',
+        'user_id': 'friend',
+        'name': 'Gym',
+        'icon': 'move',
+        'color': '#1E8A3E',
+        'frequency': 'daily',
+        'custom_days': null,
+        'is_active': true,
+        'created_at': '2026-12-09T07:00:00.000Z',
+        'updated_at': '2026-12-09T07:00:00.000Z',
+        'deleted_at': null,
+        'synced_at': '2026-12-09T07:00:00.000Z',
+      };
+      server.checkIns['friend-check-in'] = {
+        'id': 'friend-check-in',
+        'habit_id': 'friend-habit',
+        'user_id': 'friend',
+        'checked_date': '2026-12-09',
+        'frozen': false,
+        'created_at': '2026-12-09T07:00:00.000Z',
+        'updated_at': '2026-12-09T07:00:00.000Z',
+        'deleted_at': null,
+        'synced_at': '2026-12-09T07:00:00.000Z',
+      };
+      await addHabit(phoneA);
+      await sync(phoneA);
+
+      await sync(phoneB);
+
+      expect((await habitsOf(phoneB)).map((h) => h.name), ['Morning run']);
+      expect(await checkInsOf(phoneB), isEmpty);
+    });
+
     test("only the signed-in user's rows are pushed", () async {
       await addHabit(phoneA);
       await phoneA.habitsDao.createHabit(
@@ -412,6 +448,30 @@ void main() {
       await sync(phoneA);
       expect(server.profiles[_user], containsPair('display_name', 'New'));
       expect((await profileOf(phoneA))!.displayName, 'New');
+    });
+
+    test('"Friends can see my grid" travels with the profile', () async {
+      await phoneA.profilesDao.saveEdit(
+        userId: _user,
+        displayName: 'Sainty',
+        bio: null,
+        squareLight: SquareLight.amber,
+        now: at(0),
+      );
+      await sync(phoneA);
+      expect(server.profiles[_user], containsPair('grid_public', true));
+
+      await phoneA.profilesDao.setGridPublic(
+        userId: _user,
+        gridPublic: false,
+        now: at(1),
+      );
+      await sync(phoneA);
+      expect(server.profiles[_user], containsPair('grid_public', false));
+      expect(server.profiles[_user], containsPair('display_name', 'Sainty'));
+
+      await sync(phoneB);
+      expect((await profileOf(phoneB))!.gridPublic, isFalse);
     });
 
     test('an unknown square light reads as amber', () {

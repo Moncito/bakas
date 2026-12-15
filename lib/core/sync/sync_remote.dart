@@ -20,14 +20,24 @@ abstract interface class SyncRemote {
   /// in the same habit on the same day share one row.
   Future<void> upsertCheckIns(List<RemoteRow> rows);
 
-  /// Habits written after [since] (oldest first), at most [limit].
-  Future<List<RemoteRow>> habitsSince(DateTime? since, {required int limit});
+  /// [userId]'s own habits written after [since] (oldest first), at most
+  /// [limit]. Only their own: followers can read friends' habits too.
+  Future<List<RemoteRow>> habitsSince(
+    String userId,
+    DateTime? since, {
+    required int limit,
+  });
 
-  /// Check-ins written after [since] (oldest first), at most [limit].
-  Future<List<RemoteRow>> checkInsSince(DateTime? since, {required int limit});
+  /// [userId]'s own check-ins written after [since] (oldest first), at most
+  /// [limit].
+  Future<List<RemoteRow>> checkInsSince(
+    String userId,
+    DateTime? since, {
+    required int limit,
+  });
 
   /// The user's own profile row (`display_name`, `bio`, `square_light`,
-  /// `updated_at`), or null if the server has none.
+  /// `grid_public`, `updated_at`), or null if the server has none.
   Future<RemoteRow?> fetchProfile(String userId);
 
   /// Saves the user's editable profile fields; the server stamps
@@ -51,19 +61,23 @@ class SupabaseSyncRemote implements SyncRemote {
       .upsert(rows, onConflict: 'habit_id,checked_date');
 
   @override
-  Future<List<RemoteRow>> habitsSince(DateTime? since, {required int limit}) =>
-      _since('habits', since, limit);
+  Future<List<RemoteRow>> habitsSince(
+    String userId,
+    DateTime? since, {
+    required int limit,
+  }) => _since('habits', userId, since, limit);
 
   @override
   Future<List<RemoteRow>> checkInsSince(
+    String userId,
     DateTime? since, {
     required int limit,
-  }) => _since('check_ins', since, limit);
+  }) => _since('check_ins', userId, since, limit);
 
   @override
   Future<RemoteRow?> fetchProfile(String userId) => _client
       .from('users')
-      .select('display_name, bio, square_light, updated_at')
+      .select('display_name, bio, square_light, grid_public, updated_at')
       .eq('id', userId)
       .maybeSingle();
 
@@ -73,10 +87,11 @@ class SupabaseSyncRemote implements SyncRemote {
 
   Future<List<RemoteRow>> _since(
     String table,
+    String userId,
     DateTime? since,
     int limit,
   ) async {
-    var query = _client.from(table).select();
+    var query = _client.from(table).select().eq('user_id', userId);
     if (since != null) {
       query = query.gt('synced_at', since.toUtc().toIso8601String());
     }
