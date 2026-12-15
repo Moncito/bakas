@@ -266,5 +266,18 @@
   "profileRunLength": "{count, plural, =1{1 araw} other{{count} araw}}",
   "profileLongestRun": "Ang pinakamahaba mong tuloy-tuloy ay {run}, noong {month}.",
   "profileLongestRunOngoing": "Ang pinakamahaba mong tuloy-tuloy ay {run}, at tuloy pa rin.",
-  "profileYearEmpty": "Magsisimula ang taon mo sa una mong check-in."
+  "profileYearEmpty": "Magsisimula ang taon mo sa una mong check-in.",
+  "editProfileTitle": "I-edit ang profile",
+  "editProfileCancel": "Kanselahin",
+  "editProfileSave": "I-save",
+  "editProfileSquareCaption": "Ang square mo — piliin ang ilaw nito",
+  "editProfileDisplayName": "Display name",
+  "editProfileUsername": "Username",
+  "editProfileBio": "Isang linya tungkol sa'yo",
+  "editProfileFootnote": "Makikita ng friends mo ang name, square at grid mo.",
+  "editProfileLightAmber": "Amber",
+  "editProfileLightCoral": "Coral",
+  "editProfileLightGreen": "Berde",
+  "editProfileLightBlue": "Asul",
+  "editProfileLightViolet": "Violet"
 }

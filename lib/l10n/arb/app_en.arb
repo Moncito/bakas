@@ -1329,5 +1329,57 @@
   "profileYearEmpty": "Your year starts with your first check-in.",
   "@profileYearEmpty": {
     "description": "Year sentence before any check-in this year."
+  },
+  "editProfileTitle": "Edit profile",
+  "@editProfileTitle": {
+    "description": "Edit profile screen title."
+  },
+  "editProfileCancel": "Cancel",
+  "@editProfileCancel": {
+    "description": "Edit profile: leaves without saving."
+  },
+  "editProfileSave": "Save",
+  "@editProfileSave": {
+    "description": "Edit profile: saves the name, line and square light."
+  },
+  "editProfileSquareCaption": "Your square — pick its light",
+  "@editProfileSquareCaption": {
+    "description": "Edit profile: under the user's square, above the five lights."
+  },
+  "editProfileDisplayName": "Display name",
+  "@editProfileDisplayName": {
+    "description": "Edit profile: label of the display name field."
+  },
+  "editProfileUsername": "Username",
+  "@editProfileUsername": {
+    "description": "Edit profile: label of the read-only @username."
+  },
+  "editProfileBio": "One line about you",
+  "@editProfileBio": {
+    "description": "Edit profile: label of the short bio field."
+  },
+  "editProfileFootnote": "Friends will see your name, square and grid.",
+  "@editProfileFootnote": {
+    "description": "Edit profile: footnote under the fields."
+  },
+  "editProfileLightAmber": "Amber",
+  "@editProfileLightAmber": {
+    "description": "Square light: amber (swatch label)."
+  },
+  "editProfileLightCoral": "Coral",
+  "@editProfileLightCoral": {
+    "description": "Square light: coral (swatch label)."
+  },
+  "editProfileLightGreen": "Green",
+  "@editProfileLightGreen": {
+    "description": "Square light: green (swatch label)."
+  },
+  "editProfileLightBlue": "Blue",
+  "@editProfileLightBlue": {
+    "description": "Square light: blue (swatch label)."
+  },
+  "editProfileLightViolet": "Violet",
+  "@editProfileLightViolet": {
+    "description": "Square light: violet (swatch label)."
   }
 }
