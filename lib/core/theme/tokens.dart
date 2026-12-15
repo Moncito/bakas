@@ -181,6 +181,16 @@ abstract final class MoodColors {
   static const Color glow = Color(0x99EDB868);
 }
 
+/// The cold-start Splash (prototype): darker than the night background, the
+/// same at any hour. The native launch screens use [background] too
+/// (`LaunchScreen.storyboard`, `launch_background.xml`), so nothing flashes.
+abstract final class SplashColors {
+  static const Color background = Color(0xFF0E0D0A);
+
+  /// Under the app icon tile: black at 60 %.
+  static const Color tileShadow = Color(0x99000000);
+}
+
 abstract final class GridColors {
   static const Color empty = Color(0xFFDDD8D0);
   static const Color glow1 = Color(0xFFF3DDB5);

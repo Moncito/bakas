@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/router/app_shell.dart';
 import 'package:bakas/core/router/auth_redirect.dart';
@@ -10,7 +11,9 @@ import 'package:bakas/features/auth/data/auth_repository.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/auth/presentation/email_code_screen.dart';
 import 'package:bakas/features/auth/presentation/email_entry_screen.dart';
+import 'package:bakas/features/auth/presentation/splash_screen.dart';
 import 'package:bakas/features/auth/presentation/welcome_screen.dart';
+import 'package:bakas/features/habits/presentation/check_in_done_screen.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
 import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
@@ -47,7 +50,8 @@ GoRouter appRouter(Ref ref) {
   final rootKey = GlobalKey<NavigatorState>(debugLabel: 'root');
   final router = GoRouter(
     navigatorKey: rootKey,
-    initialLocation: '/',
+    // Read once: Splash plays only on the first start of a run.
+    initialLocation: ref.read(showSplashProvider) ? '/splash' : '/',
     routes: buildAppRoutes(rootKey),
     refreshListenable: status,
     redirect: (context, state) {
@@ -108,7 +112,11 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
     builder: (context, state) => const NightScreen(),
   ),
   // Get started
-  _stub('/splash', AppRoute.splash),
+  GoRoute(
+    path: '/splash',
+    name: AppRoute.splash.name,
+    builder: (context, state) => const SplashScreen(),
+  ),
   GoRoute(
     path: '/welcome',
     name: AppRoute.welcome.name,
@@ -160,6 +168,28 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
             name: AppRoute.home.name,
             builder: (context, state) => const HomeScreen(),
             routes: [
+              // "Today is lit." after saving a check-in: a sibling of the
+              // sheet (not its child) so back never reopens the sheet.
+              // Needs `?habit=`; `photo`, `note` (true) and `mood` (a Mood
+              // name) say what was added.
+              GoRoute(
+                path: 'check-in/done',
+                name: AppRoute.checkInDone.name,
+                parentNavigatorKey: rootKey,
+                redirect: (context, state) =>
+                    state.uri.queryParameters['habit'] == null
+                    ? state.namedLocation(AppRoute.home.name)
+                    : null,
+                builder: (context, state) {
+                  final query = state.uri.queryParameters;
+                  return CheckInDoneScreen(
+                    habitId: query['habit']!,
+                    photo: query['photo'] == 'true',
+                    note: query['note'] == 'true',
+                    mood: Mood.values.asNameMap()[query['mood']],
+                  );
+                },
+              ),
               // Check-in is a sheet over the current screen and picks its
               // habit itself (CheckIn: "Which habit?"); `?habit=` preselects.
               GoRoute(
@@ -176,7 +206,6 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
                 routes: [
                   _stub('camera', AppRoute.camera, parent: rootKey),
                   _stub('voice', AppRoute.voiceRecord, parent: rootKey),
-                  _stub('done', AppRoute.checkInDone, parent: rootKey),
                 ],
               ),
               GoRoute(

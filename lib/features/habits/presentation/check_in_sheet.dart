@@ -5,6 +5,7 @@ import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/links/links.dart';
 import 'package:bakas/core/media/photo_store.dart';
+import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
 import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/tokens.dart';
@@ -20,7 +21,6 @@ import 'package:bakas/shared/widgets/bakas_sheet.dart';
 import 'package:bakas/shared/widgets/emphasized_text.dart';
 import 'package:bakas/shared/widgets/local_photo.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -184,8 +184,17 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
       'has_note': note.isNotEmpty,
       'has_mood': _mood != null,
     });
-    unawaited(HapticFeedback.mediumImpact());
-    if (mounted) context.pop();
+    if (!mounted) return;
+    // "Today is lit." (CheckInDone) replaces the sheet; it gives the haptic.
+    context.goNamed(
+      AppRoute.checkInDone.name,
+      queryParameters: {
+        'habit': habitId,
+        if (_photo != null) 'photo': 'true',
+        if (note.isNotEmpty) 'note': 'true',
+        if (_mood case final mood?) 'mood': mood.name,
+      },
+    );
   }
 
   @override
