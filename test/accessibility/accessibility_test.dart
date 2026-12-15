@@ -1,14 +1,17 @@
 import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/db/tables/profiles.dart';
 import 'package:bakas/core/demo/demo_seed.dart';
 import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/auth/presentation/splash_screen.dart';
+import 'package:bakas/features/community/domain/friend.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../core/db/test_database.dart';
 import '../helpers/fake_auth_repository.dart';
+import '../helpers/fake_friends_repository.dart';
 import '../helpers/pump_app.dart';
 
 /// The accessibility pass (PROJECT_PLAN M4): every built screen, by day and
@@ -73,7 +76,41 @@ final List<_Screen> _screens = [
   ),
   (name: 'EditProfile', location: '/profile/edit', status: signedInStatus),
   (name: 'Night', location: '/night', status: signedInStatus),
+  (
+    name: 'FriendProfile',
+    location: '/feed/u/beasantos',
+    status: signedInStatus,
+  ),
 ];
+
+/// A followed friend with a shared grid, for FriendProfile.
+FakeFriendsRepository _friends() {
+  const bea = PublicProfile(
+    userId: 'bea',
+    username: 'beasantos',
+    displayName: 'Bea Santos',
+    squareLight: SquareLight.green,
+  );
+  final today = LocalDate.parse('2026-12-06');
+  return FakeFriendsRepository(
+    people: const [bea],
+    following: {bea.userId},
+    grids: {
+      bea.userId: SharedGrid(
+        habits: const [
+          SharedHabit(id: 'gym', name: 'Gym', color: '#1E8A3E'),
+          SharedHabit(id: 'jp', name: 'Study Japanese', color: '#FBC433'),
+        ],
+        checkIns: [
+          for (var i = 0; i < 40; i++)
+            (habitId: 'gym', date: today.addDays(-i), frozen: false),
+          for (var i = 0; i < 9; i++)
+            (habitId: 'jp', date: today.addDays(-i), frozen: false),
+        ],
+      ),
+    },
+  );
+}
 
 /// Splash moves on by itself at 1.2 s (at once with Reduce Motion), so it
 /// is cold-started with motion and checked here: everything is in, the app
@@ -114,6 +151,7 @@ void main() {
             tester,
             status: screen.status,
             database: db,
+            friends: _friends(),
             clock: () => DateTime(2026, 12, 6, variant.hour),
             splash: splash,
             reduceMotion: !splash,

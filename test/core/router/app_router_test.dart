@@ -5,6 +5,7 @@ import 'package:bakas/core/router/stub_screen.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/auth/presentation/email_entry_screen.dart';
 import 'package:bakas/features/auth/presentation/welcome_screen.dart';
+import 'package:bakas/features/community/presentation/friend_profile_screen.dart';
 import 'package:bakas/features/habits/presentation/check_in_done_screen.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
@@ -153,6 +154,7 @@ void main() {
             AppRoute.editProfile => find.byType(EditProfileScreen),
             AppRoute.streakBroken => find.byType(StreakBrokenScreen),
             AppRoute.permissions => find.byType(PermissionsScreen),
+            AppRoute.friendProfile => find.byType(FriendProfileScreen),
             _ => stubFor(route),
           },
           findsOneWidget,
