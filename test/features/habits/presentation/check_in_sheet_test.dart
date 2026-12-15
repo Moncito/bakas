@@ -6,6 +6,7 @@ import 'package:bakas/core/links/links.dart';
 import 'package:bakas/core/media/photo_store.dart';
 import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/utils/local_date.dart';
+import 'package:bakas/features/habits/presentation/check_in_done_screen.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:bakas/shared/widgets/local_photo.dart';
@@ -147,8 +148,10 @@ void main() {
     expect(selected('Journal one line'), findsOneWidget);
   });
 
-  testWidgets('saves habit, note and mood, then closes', (tester) async {
-    await openSheet(tester);
+  testWidgets('saves habit, note and mood, then shows Today is lit', (
+    tester,
+  ) async {
+    final router = await openSheet(tester);
 
     await tester.tap(find.text('Journal one line'));
     await tester.enterText(
@@ -160,13 +163,21 @@ void main() {
     await tester.tap(find.text('Light up today'));
     await tester.pumpAndSettle();
 
+    // The sheet makes way for CheckInDone, told what was added.
     expect(find.byType(CheckInSheet), findsNothing);
+    expect(find.byType(CheckInDoneScreen), findsOneWidget);
+    expect(
+      router.routerDelegate.currentConfiguration.uri.queryParameters,
+      {'habit': journal, 'note': 'true', 'mood': 'good'},
+    );
     final saved = (await todays(
       tester,
     )).singleWhere((c) => c.habitId == journal);
     expect(saved.note, 'Long shift pero masaya.');
     expect(saved.mood, Mood.good);
-    // Home behind it updated: run + journal done.
+    // Back on Home: run + journal done.
+    await tester.tap(find.text('Back to today'));
+    await tester.pumpAndSettle();
     expect(find.text('2/3'), findsOneWidget);
   });
 

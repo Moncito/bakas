@@ -117,6 +117,8 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     required this.heroWordmark,
     required this.dayTitle,
     required this.memoryNote,
+    required this.doneTitle,
+    required this.splashWordmark,
   });
 
   factory BakasTextStyles.forInk(Color ink) => BakasTextStyles(
@@ -205,6 +207,20 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       height: 25 / 20,
       color: ink,
     ),
+    doneTitle: TextStyle(
+      fontFamily: FontFamilies.serif,
+      fontSize: 50,
+      height: 52 / 50,
+      letterSpacing: -0.5,
+      color: ink,
+    ),
+    splashWordmark: TextStyle(
+      fontFamily: FontFamilies.serif,
+      fontStyle: FontStyle.italic,
+      fontSize: 44,
+      height: 52 / 44,
+      color: ink,
+    ),
   );
 
   /// The "bakas" wordmark (Groove `typography.wordmark`).
@@ -249,6 +265,12 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
   /// Serif 20 / 25 for a note read back on its day (prototype Day).
   final TextStyle memoryNote;
 
+  /// Serif 50 / 52 — "Today is *lit.*" (prototype CheckInDone).
+  final TextStyle doneTitle;
+
+  /// Italic serif 44 "bakas" under the icon on Splash (prototype).
+  final TextStyle splashWordmark;
+
   @override
   BakasTextStyles copyWith({
     TextStyle? wordmark,
@@ -264,6 +286,8 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     TextStyle? heroWordmark,
     TextStyle? dayTitle,
     TextStyle? memoryNote,
+    TextStyle? doneTitle,
+    TextStyle? splashWordmark,
   }) => BakasTextStyles(
     wordmark: wordmark ?? this.wordmark,
     screenTitle: screenTitle ?? this.screenTitle,
@@ -278,6 +302,8 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     heroWordmark: heroWordmark ?? this.heroWordmark,
     dayTitle: dayTitle ?? this.dayTitle,
     memoryNote: memoryNote ?? this.memoryNote,
+    doneTitle: doneTitle ?? this.doneTitle,
+    splashWordmark: splashWordmark ?? this.splashWordmark,
   );
 
   @override
@@ -301,6 +327,8 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       heroWordmark: TextStyle.lerp(heroWordmark, other.heroWordmark, t)!,
       dayTitle: TextStyle.lerp(dayTitle, other.dayTitle, t)!,
       memoryNote: TextStyle.lerp(memoryNote, other.memoryNote, t)!,
+      doneTitle: TextStyle.lerp(doneTitle, other.doneTitle, t)!,
+      splashWordmark: TextStyle.lerp(splashWordmark, other.splashWordmark, t)!,
     );
   }
 }

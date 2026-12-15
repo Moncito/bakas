@@ -283,5 +283,15 @@
   "offlineTitle": "Offline ka",
   "offlineBody": "Tuloy lang. Naka-save ang mga bakas mo sa phone na ito.",
   "offlinePending": "{count} bakas na hinihintay ma-sync",
-  "homeLoading": "Nilo-load ang araw mo…"
+  "homeLoading": "Nilo-load ang araw mo…",
+  "checkInDoneStreak": "Day {count} · tuloy ang streak",
+  "checkInDoneNewStart": "Day 1 · bagong simula",
+  "checkInDoneTitle": "Lit na ang araw mo.",
+  "checkInDoneTitleEmphasis": "Lit",
+  "checkInDoneBody": "Matutuwa ang future you na balikan ’to.",
+  "checkInDonePhoto": "+1 photo",
+  "checkInDoneNote": "+1 note",
+  "checkInDoneBack": "Balik sa Ngayon",
+  "checkInDoneGridSemantics": "Huling apat na linggo ng habit na ito. Maliwanag na ang parisukat ngayon.",
+  "splashSemantics": "Bakas. I-tap para tumuloy."
 }

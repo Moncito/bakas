@@ -1402,5 +1402,50 @@
   "homeLoading": "Loading your day…",
   "@homeLoading": {
     "description": "Home's loading state (shown uppercased) and its screen-reader label."
+  },
+  "checkInDoneStreak": "Day {count} · streak kept",
+  "@checkInDoneStreak": {
+    "description": "CheckInDone: over the title, the habit's current streak after today's check-in, e.g. \"Day 3 · streak kept\" (shown in capitals).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "checkInDoneNewStart": "Day 1 · a new start",
+  "@checkInDoneNewStart": {
+    "description": "CheckInDone: over the title when today is the first day of a streak (shown in capitals)."
+  },
+  "checkInDoneTitle": "Today is lit.",
+  "@checkInDoneTitle": {
+    "description": "CheckInDone: big title after saving a check-in; the part in checkInDoneTitleEmphasis is italic."
+  },
+  "checkInDoneTitleEmphasis": "lit.",
+  "@checkInDoneTitleEmphasis": {
+    "description": "The italic part of checkInDoneTitle; must appear in it exactly."
+  },
+  "checkInDoneBody": "Future you will love stepping back into this one.",
+  "@checkInDoneBody": {
+    "description": "CheckInDone: line under the title."
+  },
+  "checkInDonePhoto": "+1 photo",
+  "@checkInDonePhoto": {
+    "description": "CheckInDone: chip when the check-in has a photo (shown in capitals)."
+  },
+  "checkInDoneNote": "+1 note",
+  "@checkInDoneNote": {
+    "description": "CheckInDone: chip when the check-in has a note (shown in capitals)."
+  },
+  "checkInDoneBack": "Back to today",
+  "@checkInDoneBack": {
+    "description": "CheckInDone: button back to the Today tab."
+  },
+  "checkInDoneGridSemantics": "This habit’s last four weeks. Today’s square is lit.",
+  "@checkInDoneGridSemantics": {
+    "description": "Screen-reader label of the CheckInDone grid."
+  },
+  "splashSemantics": "Bakas. Tap to continue.",
+  "@splashSemantics": {
+    "description": "Screen-reader label of the Splash screen; tapping anywhere skips it."
   }
 }

@@ -24,12 +24,14 @@ class EmphasizedText extends StatelessWidget {
     this.text, {
     required this.emphasis,
     this.style,
+    this.textAlign,
     super.key,
   });
 
   final String text;
   final String emphasis;
   final TextStyle? style;
+  final TextAlign? textAlign;
 
   @override
   Widget build(BuildContext context) {
@@ -49,6 +51,7 @@ class EmphasizedText extends StatelessWidget {
               ],
       ),
       style: style,
+      textAlign: textAlign,
       textScaler: size >= headlineMinSize ? headlineTextScaler(context) : null,
     );
   }

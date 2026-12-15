@@ -3,7 +3,6 @@ import 'package:bakas/features/auth/domain/auth_status.dart';
 
 /// Screens reachable without a session.
 const Set<AppRoute> signedOutRoutes = {
-  AppRoute.splash,
   AppRoute.welcome,
   AppRoute.emailEntry,
   AppRoute.emailCode,
@@ -17,8 +16,11 @@ const Set<AppRoute> signedOutRoutes = {
 ///
 /// Claiming a username (signed in, still on Username) moves on to
 /// onboarding step 2, FirstHabit.
+///
+/// Splash plays for everyone and moves on by itself (to Home, which this
+/// then redirects as needed).
 AppRoute? authRedirect({required AuthStatus status, required AppRoute? route}) {
-  if (route == null) return null;
+  if (route == null || route == AppRoute.splash) return null;
   return switch (status) {
     SignedOut() => signedOutRoutes.contains(route) ? null : AppRoute.welcome,
     NeedsUsername() => route == AppRoute.username ? null : AppRoute.username,
