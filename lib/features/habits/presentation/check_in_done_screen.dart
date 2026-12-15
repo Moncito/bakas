@@ -13,6 +13,7 @@ import 'package:bakas/core/utils/today.dart';
 import 'package:bakas/features/habits/data/freeze_providers.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_providers.dart';
+import 'package:bakas/features/memories/data/gallery_import.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_button.dart';
 import 'package:bakas/shared/widgets/emphasized_text.dart';
@@ -112,6 +113,8 @@ class _CheckInDoneScreenState extends ConsumerState<CheckInDoneScreen> {
       today: today,
       isDue: habit == null ? dueOn(null) : dueFor(habit),
     );
+    // The first time, past photos are offered before Today (§6.1).
+    final offerImport = ref.watch(offerImportProvider).value ?? false;
     final chips = [
       if (widget.photo) l10n.checkInDonePhoto,
       if (widget.note) l10n.checkInDoneNote,
@@ -194,7 +197,9 @@ class _CheckInDoneScreenState extends ConsumerState<CheckInDoneScreen> {
           ),
           child: BakasButton(
             label: l10n.checkInDoneBack,
-            onPressed: () => context.goNamed(AppRoute.home.name),
+            onPressed: () => context.goNamed(
+              offerImport ? AppRoute.permissions.name : AppRoute.home.name,
+            ),
           ),
         ),
       ],

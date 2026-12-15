@@ -41,6 +41,11 @@ final List<_Screen> _screens = [
     location: '/onboarding/first-square',
     status: signedInStatus,
   ),
+  (
+    name: 'Permissions',
+    location: '/onboarding/permissions',
+    status: signedInStatus,
+  ),
   (name: 'Home', location: '/', status: signedInStatus),
   (name: 'CheckIn', location: '/check-in', status: signedInStatus),
   (

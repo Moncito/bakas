@@ -25,6 +25,7 @@ import 'package:bakas/features/memories/presentation/time_dial_screen.dart';
 import 'package:bakas/features/nightly/presentation/night_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
+import 'package:bakas/features/onboarding/presentation/permissions_screen.dart';
 import 'package:bakas/features/onboarding/presentation/username_screen.dart';
 import 'package:bakas/features/profile/presentation/delete_account_screen.dart';
 import 'package:bakas/features/profile/presentation/edit_profile_screen.dart';
@@ -156,7 +157,13 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
     name: AppRoute.firstSquare.name,
     builder: (context, state) => const FirstSquareScreen(),
   ),
-  _stub('/onboarding/permissions', AppRoute.permissions),
+  // Gallery import: offered after the first check-in (CheckInDone), and
+  // pushed from Settings and an empty Memories.
+  GoRoute(
+    path: '/onboarding/permissions',
+    name: AppRoute.permissions.name,
+    builder: (context, state) => const PermissionsScreen(),
+  ),
 
   StatefulShellRoute.indexedStack(
     builder: (context, state, shell) => AppShell(navigationShell: shell),
