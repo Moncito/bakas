@@ -165,6 +165,20 @@ abstract final class SquareLightColors {
   static const Color violetGlow = Color(0x808B5CF6);
 }
 
+/// Streak freezes (prototype StreakBroken): ice blue. Data colors, like
+/// `MoodColors`: a frozen day looks the same at any hour.
+abstract final class FreezeColors {
+  /// Fill of a frozen day, and of the freeze option's icon tile.
+  static const Color ice = Color(0xFFDCEBF7);
+
+  /// Outline of a frozen day, and the snowflake.
+  static const Color iceInk = Color(0xFF1D4ED8);
+
+  /// "Start fresh": the restart option's icon tile and icon.
+  static const Color fresh = Color(0xFFFBEFD9);
+  static const Color freshInk = Color(0xFF9A4A16);
+}
+
 /// The five moods' dots on the night "How was today?" (prototype Night),
 /// dim to bright. Data colors, like `HabitColor`: the same at any hour.
 abstract final class MoodColors {

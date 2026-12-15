@@ -10,6 +10,7 @@ import 'package:bakas/core/utils/grid.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/core/utils/streak.dart';
 import 'package:bakas/core/utils/today.dart';
+import 'package:bakas/features/habits/data/freeze_providers.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_providers.dart';
 import 'package:bakas/l10n/l10n.dart';
@@ -103,7 +104,14 @@ class _CheckInDoneScreenState extends ConsumerState<CheckInDoneScreen> {
     final p = context.palette;
     final textTheme = Theme.of(context).textTheme;
     final today = ref.watch(todayProvider);
-    final streak = currentStreak(days, today: today);
+    final habit = ref.watch(habitProvider(widget.habitId)).value;
+    final frozen =
+        ref.watch(frozenDaysProvider).value?[widget.habitId] ?? const [];
+    final streak = currentStreak(
+      [...days, ...frozen],
+      today: today,
+      isDue: habit == null ? dueOn(null) : dueFor(habit),
+    );
     final chips = [
       if (widget.photo) l10n.checkInDonePhoto,
       if (widget.note) l10n.checkInDoneNote,

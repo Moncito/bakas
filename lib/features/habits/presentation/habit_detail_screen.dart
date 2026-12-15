@@ -9,6 +9,7 @@ import 'package:bakas/core/utils/hex_color.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/core/utils/streak.dart';
 import 'package:bakas/core/utils/today.dart';
+import 'package:bakas/features/habits/data/freeze_providers.dart';
 import 'package:bakas/features/habits/grid/habit_grid.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_providers.dart';
@@ -68,7 +69,13 @@ class _DetailBody extends ConsumerWidget {
     final today = ref.watch(todayProvider);
     final color = colorFromHex(habit.color, fallback: p.accent);
     final days = [for (final c in checkIns) LocalDate.parse(c.checkedDate)];
-    final stats = streakStats(days, today: today);
+    final frozen = ref.watch(frozenDaysProvider).value?[habit.id] ?? const [];
+    final stats = streakStats(
+      days,
+      today: today,
+      frozen: frozen,
+      isDue: dueFor(habit),
+    );
     final rate = thisMonthRate(
       days,
       today: today,
@@ -117,6 +124,7 @@ class _DetailBody extends ConsumerWidget {
                 weeks: buildGrid(
                   today: today,
                   counts: countByDay(days),
+                  frozen: frozen.toSet(),
                   weeks: habitDetailWeeks,
                 ),
                 habitColor: color,

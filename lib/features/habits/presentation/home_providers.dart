@@ -5,6 +5,7 @@ import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/core/utils/streak.dart';
 import 'package:bakas/core/utils/today.dart';
 import 'package:bakas/features/auth/data/auth_providers.dart';
+import 'package:bakas/features/habits/data/freeze_providers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -97,6 +98,9 @@ final Provider<AsyncValue<HomeData>> homeDataProvider =
       }
       final (habitRows, checkInRows) = (habits.value, checkIns.value);
       if (habitRows == null || checkInRows == null) return const AsyncLoading();
+      // Streak freezes keep streaks going (not lit); empty until loaded.
+      final frozen = ref.watch(frozenDaysProvider).value ?? const {};
+      final allFrozen = allFrozenDays(frozen);
 
       final days = [
         for (final c in checkInRows) LocalDate.parse(c.checkedDate),
@@ -109,8 +113,12 @@ final Provider<AsyncValue<HomeData>> homeDataProvider =
       return AsyncData(
         HomeData(
           username: user.username,
-          weeks: buildGrid(today: today, counts: countByDay(days)),
-          streak: currentStreak(days, today: today),
+          weeks: buildGrid(
+            today: today,
+            counts: countByDay(days),
+            frozen: allFrozen.toSet(),
+          ),
+          streak: currentStreak([...days, ...allFrozen], today: today),
           daysLit: totalDays(days, today: today),
           habits: [
             for (final habit in habitRows)
@@ -118,8 +126,9 @@ final Provider<AsyncValue<HomeData>> homeDataProvider =
                 habit: habit,
                 doneToday: daysByHabit[habit.id]?.contains(today) ?? false,
                 streak: currentStreak(
-                  daysByHabit[habit.id] ?? const [],
+                  [...?daysByHabit[habit.id], ...?frozen[habit.id]],
                   today: today,
+                  isDue: dueFor(habit),
                 ),
               ),
           ],

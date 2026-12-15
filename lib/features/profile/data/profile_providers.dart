@@ -4,6 +4,7 @@ import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/core/utils/streak.dart';
 import 'package:bakas/core/utils/today.dart';
 import 'package:bakas/features/auth/data/auth_providers.dart';
+import 'package:bakas/features/habits/data/freeze_providers.dart';
 import 'package:bakas/features/profile/domain/year_stats.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -42,6 +43,9 @@ final StreamProvider<ProfileYear> profileYearProvider =
       final from = gridStart.iso.compareTo(yearStart.iso) < 0
           ? gridStart
           : yearStart;
+      final frozen = allFrozenDays(
+        ref.watch(frozenDaysProvider).value ?? const {},
+      );
       if (user == null) {
         return Stream.value((
           weeks: buildGrid(today: today, weeks: profileGridWeeks),
@@ -57,14 +61,19 @@ final StreamProvider<ProfileYear> profileYearProvider =
             final days = [
               for (final c in checkIns) LocalDate.parse(c.checkedDate),
             ];
+
             return (
               weeks: buildGrid(
                 today: today,
                 counts: countByDay(days),
+                frozen: frozen.toSet(),
                 weeks: profileGridWeeks,
               ),
               stats: YearStats.of(days, today: today),
-              currentStreak: currentStreak(days, today: today),
+              currentStreak: currentStreak(
+                [...days, ...frozen],
+                today: today,
+              ),
             );
           });
     });

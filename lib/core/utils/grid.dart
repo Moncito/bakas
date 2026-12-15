@@ -23,6 +23,7 @@ class GridDay {
     required this.count,
     required this.isToday,
     required this.isFuture,
+    this.frozen = false,
   });
 
   final LocalDate date;
@@ -34,6 +35,9 @@ class GridDay {
 
   /// After today: drawn empty, not tappable.
   final bool isFuture;
+
+  /// Covered by a streak freeze: not lit, drawn as an ice-blue outline.
+  final bool frozen;
 
   /// 0 = empty, 1–4 = glow1–glow4 (`BakasPalette.gridLevel`).
   int get level => isFuture ? 0 : levelForCount(count);
@@ -54,9 +58,11 @@ class GridWeek {
 /// Builds [weeks] Sunday-aligned columns ending with the week of [today].
 ///
 /// [counts] maps a day to its number of check-ins; days not in it are empty.
+/// [frozen] days (streak freezes) are flagged.
 List<GridWeek> buildGrid({
   required LocalDate today,
   Map<LocalDate, int> counts = const {},
+  Set<LocalDate> frozen = const {},
   int weeks = GridMetrics.weeks,
 }) {
   assert(weeks > 0, 'A grid needs at least one week');
@@ -70,6 +76,7 @@ List<GridWeek> buildGrid({
         count: counts[date] ?? 0,
         isToday: date == today,
         isFuture: date.isAfter(today),
+        frozen: frozen.contains(date),
       );
     });
     final firstOfMonth = days.where((day) => day.date.day == 1).firstOrNull;
