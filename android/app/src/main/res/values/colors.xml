@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Splash background (SplashColors.background in lib/core/theme/tokens.dart):
+         the launch screen matches Flutter's Splash, so nothing flashes white. -->
+    <color name="launch_background">#0E0D0A</color>
+</resources>
