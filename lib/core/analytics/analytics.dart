@@ -19,6 +19,9 @@ abstract final class AnalyticsEvent {
   static const String dataExported = 'data_exported';
   static const String photosImported = 'photos_imported';
   static const String accountDeleted = 'account_deleted';
+
+  /// Followed (`following: true`) or unfollowed (`false`) someone.
+  static const String followed = 'followed';
 }
 
 /// Usage analytics. [NoAnalytics] when PostHog isn't configured (and in

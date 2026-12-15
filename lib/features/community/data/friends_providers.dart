@@ -1,4 +1,5 @@
 import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/core/utils/today.dart';
 import 'package:bakas/features/auth/data/auth_providers.dart';
 import 'package:bakas/features/community/data/friends_repository.dart';
@@ -12,18 +13,45 @@ const int friendGridWeeks = 26;
 
 /// What the signed-in user may see of `@username` (keyed by the username,
 /// without `@`), or null if nobody has it. Online: errors from a lost
-/// connection come through as they are (see `isOfflineError`).
+/// connection come through as they are (see `isOfflineError`), and it
+/// doesn't retry by itself.
 final FutureProviderFamily<FriendView?, String> friendViewProvider =
-    FutureProvider.autoDispose.family<FriendView?, String>((ref, username) {
+    FutureProvider.autoDispose.family<FriendView?, String>(
+      (ref, username) {
+        final user = ref.watch(signedInUserProvider);
+        if (user == null) return null;
+        final today = ref.watch(todayProvider);
+        return ref
+            .watch(friendsRepositoryProvider)
+            .view(
+              username,
+              viewerId: user.userId,
+              from: today.startOfWeek.addDays(-7 * (friendGridWeeks - 1)),
+            );
+      },
+      // No automatic retries: FriendProfile shows the error with Try again.
+      retry: (_, _) => null,
+    );
+
+/// The signed-in user's own check-in days (not freezes) over a friend's
+/// grid, for "Side by side" on FriendProfile. From this phone, offline.
+final StreamProvider<Set<LocalDate>> myFriendGridDaysProvider =
+    StreamProvider.autoDispose<Set<LocalDate>>((ref) {
       final user = ref.watch(signedInUserProvider);
-      if (user == null) return null;
+      if (user == null) return Stream.value(const {});
       final today = ref.watch(todayProvider);
       return ref
-          .watch(friendsRepositoryProvider)
-          .view(
-            username,
-            viewerId: user.userId,
+          .watch(appDatabaseProvider)
+          .checkInsDao
+          .watchUserCheckIns(
+            user.userId,
             from: today.startOfWeek.addDays(-7 * (friendGridWeeks - 1)),
+            to: today,
+          )
+          .map(
+            (checkIns) => {
+              for (final c in checkIns) LocalDate.parse(c.checkedDate),
+            },
           );
     });
 
