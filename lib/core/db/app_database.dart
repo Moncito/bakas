@@ -3,11 +3,13 @@ import 'package:bakas/core/db/daos/account_dao.dart';
 import 'package:bakas/core/db/daos/check_ins_dao.dart';
 import 'package:bakas/core/db/daos/day_entries_dao.dart';
 import 'package:bakas/core/db/daos/habits_dao.dart';
+import 'package:bakas/core/db/daos/profiles_dao.dart';
 import 'package:bakas/core/db/daos/settings_dao.dart';
 import 'package:bakas/core/db/daos/sync_dao.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/db/tables/day_entries.dart';
 import 'package:bakas/core/db/tables/habits.dart';
+import 'package:bakas/core/db/tables/profiles.dart';
 import 'package:bakas/core/db/tables/settings.dart';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
@@ -18,7 +20,7 @@ part 'app_database.g.dart';
 /// The on-device database. The UI always reads from here (offline-first);
 /// Supabase sync pushes and pulls in the background (PROJECT_PLAN.md §5.2).
 @DriftDatabase(
-  tables: [Habits, CheckIns, Settings, DayEntries],
+  tables: [Habits, CheckIns, Settings, DayEntries, Profiles],
   daos: [
     HabitsDao,
     CheckInsDao,
@@ -26,6 +28,7 @@ part 'app_database.g.dart';
     SyncDao,
     AccountDao,
     DayEntriesDao,
+    ProfilesDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -37,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump when a table changes, then run
   /// `dart run drift_dev make-migrations` and write the migration step.
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -59,6 +62,10 @@ class AppDatabase extends _$AppDatabase {
       // v5: the nightly "How was today?" (device-only).
       from4To5: (m, schema) async {
         await m.createTable(schema.dayEntries);
+      },
+      // v6: the user's own profile, for the You tab offline.
+      from5To6: (m, schema) async {
+        await m.createTable(schema.profiles);
       },
     ),
     beforeOpen: (details) async {
