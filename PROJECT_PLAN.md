@@ -167,7 +167,7 @@ Full spec: **Motion spec** board on the design canvas (§2A) — follow it for t
 | Grid rendering | `CustomPainter` |
 | Effects | Fragment shaders (GLSL) for glow / light / wear-in |
 | Animation | Built-in animation APIs + `flutter_animate` |
-| Media | `image_picker`, `cached_network_image` |
+| Media | `image_picker`, `cached_network_image`; `exif` (capture dates of picked photos, gallery import) — approved Dec 2026 |
 | Data export | `archive` (zip), `share_plus` (share sheet) — approved Dec 2026 for M4 export |
 | Links | `url_launcher` (Privacy / Terms pages, the app's Settings page) — approved Dec 2026 |
 | Audio | `record` (voice notes), `just_audio` (playback) |
@@ -281,7 +281,10 @@ A brand-new grid is the least magical moment of the app. Design against it:
   moment (photo or one line), so square #1 lights up with an animation + haptic.
 - **Optional gallery import:** with permission, offer to pull past photos by date so the grid has
   history on day one. Imported days use a distinct "memory" style (not counted as habit check-ins,
-  so streaks stay honest). **[DECIDE]**
+  so streaks stay honest). ✅ Decided Dec 2026: yes. Only photos the user picks (system picker, no
+  gallery permission), placed by their EXIF capture date; private, never synced. They show on the
+  Memories calendar (amber outline when the day has no check-in) and the Day screen, never on habit
+  grids or streaks. Offered once after a check-in, and from Settings and an empty Memories.
 - Empty states everywhere must show what the screen *will* look like, not just "Nothing here".
 
 ### 6.2 Trust, safety & compliance (required for store approval)
@@ -377,7 +380,7 @@ Each task needs acceptance criteria written as Given / When / Then before coding
 - [ ] Permission explainer screens, privacy policy + terms links
 - ~~Low-data mode setting + Wi-Fi-only media sync (§6.3)~~ → moved to M5 (Dec 2026): nothing
   large uploads until sharing; photos are already always saved small (1600 px, 70 %).
-- [ ] Optional gallery import (§6.1) **[DECIDE]**
+- [ ] Optional gallery import (§6.1) — decided Dec 2026, see §6.1
 - [ ] Daily reminder + nightly "How was today?" (local notifications)
 - [ ] Analytics events + retention funnel (§6.4), Sentry
 - [ ] Performance pass on budget Android; accessibility pass (text scale, screen reader labels, reduce motion)
@@ -467,7 +470,7 @@ shader look, performance on a real budget Android phone.
 6. ✅ **Supabase confirmed** as the backend, no ORM. Still open: reuse the Groove Supabase project or start fresh `bakas-dev` / `bakas-prod` (recommended: fresh).
 7. Team roles and who reviews PRs.
 8. MVP scope cut (§6) — confirm v1 vs v1.1.
-9. Gallery import on day one (§6.1) — yes / no, and how imported days look.
+9. ~~Gallery import on day one (§6.1)~~ ✅ Yes (Dec 2026) — how it works is in §6.1.
 10. Business model and Pro price point (§6.5) — after validation.
 11. Streak rules: prototype assumes 1 streak freeze per month — confirm.
 12. App icon: concept 01 "The lit square" recommended — confirm, then commission/produce final vector artwork.
