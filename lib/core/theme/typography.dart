@@ -118,6 +118,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     required this.dayTitle,
     required this.memoryNote,
     required this.doneTitle,
+    required this.rescueTitle,
     required this.splashWordmark,
   });
 
@@ -214,6 +215,13 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       letterSpacing: -0.5,
       color: ink,
     ),
+    rescueTitle: TextStyle(
+      fontFamily: FontFamilies.serif,
+      fontSize: 40,
+      height: 44 / 40,
+      letterSpacing: -0.5,
+      color: ink,
+    ),
     splashWordmark: TextStyle(
       fontFamily: FontFamilies.serif,
       fontStyle: FontStyle.italic,
@@ -268,6 +276,9 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
   /// Serif 50 / 52 — "Today is *lit.*" (prototype CheckInDone).
   final TextStyle doneTitle;
 
+  /// StreakBroken's headline ("Okay lang. Life happens.").
+  final TextStyle rescueTitle;
+
   /// Italic serif 44 "bakas" under the icon on Splash (prototype).
   final TextStyle splashWordmark;
 
@@ -287,6 +298,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     TextStyle? dayTitle,
     TextStyle? memoryNote,
     TextStyle? doneTitle,
+    TextStyle? rescueTitle,
     TextStyle? splashWordmark,
   }) => BakasTextStyles(
     wordmark: wordmark ?? this.wordmark,
@@ -303,6 +315,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     dayTitle: dayTitle ?? this.dayTitle,
     memoryNote: memoryNote ?? this.memoryNote,
     doneTitle: doneTitle ?? this.doneTitle,
+    rescueTitle: rescueTitle ?? this.rescueTitle,
     splashWordmark: splashWordmark ?? this.splashWordmark,
   );
 
@@ -328,6 +341,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       dayTitle: TextStyle.lerp(dayTitle, other.dayTitle, t)!,
       memoryNote: TextStyle.lerp(memoryNote, other.memoryNote, t)!,
       doneTitle: TextStyle.lerp(doneTitle, other.doneTitle, t)!,
+      rescueTitle: TextStyle.lerp(rescueTitle, other.rescueTitle, t)!,
       splashWordmark: TextStyle.lerp(splashWordmark, other.splashWordmark, t)!,
     );
   }

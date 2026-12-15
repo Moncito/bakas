@@ -18,6 +18,7 @@ import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
 import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
+import 'package:bakas/features/habits/presentation/streak_broken_screen.dart';
 import 'package:bakas/features/memories/presentation/day_screen.dart';
 import 'package:bakas/features/memories/presentation/memories_screen.dart';
 import 'package:bakas/features/memories/presentation/time_dial_screen.dart';
@@ -230,10 +231,13 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
                       habitId: state.pathParameters[RouteParams.habitId],
                     ),
                   ),
-                  _stub(
-                    'streak-broken',
-                    AppRoute.streakBroken,
-                    parent: rootKey,
+                  GoRoute(
+                    path: 'streak-broken',
+                    name: AppRoute.streakBroken.name,
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) => StreakBrokenScreen(
+                      habitId: state.pathParameters[RouteParams.habitId]!,
+                    ),
                   ),
                 ],
               ),
