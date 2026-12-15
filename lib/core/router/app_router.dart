@@ -300,6 +300,8 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
             '/feed',
             AppRoute.feed,
             routes: [
+              // Find by username (EmptyFeed); no artboard of its own.
+              _stub('find', AppRoute.findFriends, parent: rootKey),
               _stub(
                 'u/:${RouteParams.username}',
                 AppRoute.friendProfile,

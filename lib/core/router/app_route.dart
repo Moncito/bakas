@@ -45,6 +45,7 @@ enum AppRoute {
 
   // Friends (v1.1)
   feed,
+  findFriends,
   friendProfile,
 }
 

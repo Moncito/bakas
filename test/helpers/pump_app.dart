@@ -7,6 +7,7 @@ import 'package:bakas/core/theme/ambient_mode.dart';
 import 'package:bakas/features/auth/data/auth_repository.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/auth/presentation/splash_screen.dart';
+import 'package:bakas/features/community/data/friends_repository.dart';
 import 'package:bakas/features/habits/data/freeze_providers.dart';
 import 'package:bakas/features/memories/data/gallery_import.dart';
 import 'package:bakas/features/nightly/data/nightly_providers.dart';
@@ -18,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../core/db/test_database.dart';
 import 'fake_analytics.dart';
 import 'fake_auth_repository.dart';
+import 'fake_friends_repository.dart';
 import 'fake_notifications.dart';
 
 /// Pumps [BakasApp] with a [FakeAuthRepository] instead of Supabase, an
@@ -42,6 +44,7 @@ Future<ProviderContainer> pumpBakasApp(
   bool nightPrompt = false,
   bool streakPrompt = false,
   bool importPrompt = false,
+  FakeFriendsRepository? friends,
   bool splash = false,
   bool settle = true,
   List<Override> overrides = const [],
@@ -74,6 +77,10 @@ Future<ProviderContainer> pumpBakasApp(
           offerImportProvider.overrideWith((ref) => Stream.value(false)),
         // Splash only for the tests about it.
         if (!splash) showSplashProvider.overrideWithBuild((ref, _) => false),
+        // Never Supabase for other people in tests.
+        friendsRepositoryProvider.overrideWithValue(
+          friends ?? FakeFriendsRepository(),
+        ),
         // Never PostHog in tests.
         analyticsProvider.overrideWithValue(analytics ?? FakeAnalytics()),
         // Never the phone's notifications in tests.

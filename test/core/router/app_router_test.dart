@@ -59,6 +59,7 @@ const Map<AppRoute, String> _locations = {
   AppRoute.settings: '/profile/settings',
   AppRoute.deleteAccount: '/profile/settings/delete-account',
   AppRoute.feed: '/feed',
+  AppRoute.findFriends: '/feed/find',
   AppRoute.friendProfile: '/feed/u/sainty',
 };
 
