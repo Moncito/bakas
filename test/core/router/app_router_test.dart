@@ -7,6 +7,7 @@ import 'package:bakas/features/auth/presentation/email_entry_screen.dart';
 import 'package:bakas/features/auth/presentation/welcome_screen.dart';
 import 'package:bakas/features/community/presentation/feed_screen.dart';
 import 'package:bakas/features/community/presentation/find_friends_screen.dart';
+import 'package:bakas/features/community/presentation/friend_profile_screen.dart';
 import 'package:bakas/features/habits/presentation/check_in_done_screen.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
@@ -157,6 +158,7 @@ void main() {
             AppRoute.permissions => find.byType(PermissionsScreen),
             AppRoute.feed => find.byType(FeedScreen),
             AppRoute.findFriends => find.byType(FindFriendsScreen),
+            AppRoute.friendProfile => find.byType(FriendProfileScreen),
             _ => stubFor(route),
           },
           findsOneWidget,
