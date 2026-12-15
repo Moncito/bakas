@@ -195,6 +195,13 @@ abstract final class MoodColors {
   static const Color glow = Color(0x99EDB868);
 }
 
+/// The two little friends' grids on EmptyFeed (prototype): one soft coral,
+/// one soft green. Data colors, like `HabitColor`: the same at any hour.
+abstract final class FriendsPreviewColors {
+  static const Color coral = Color(0xFFF2A08E);
+  static const Color green = Color(0xFFA8D5B5);
+}
+
 /// The cold-start Splash (prototype): darker than the night background, the
 /// same at any hour. The native launch screens use [background] too
 /// (`LaunchScreen.storyboard`, `launch_background.xml`), so nothing flashes.
