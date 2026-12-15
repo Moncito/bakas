@@ -8,6 +8,7 @@ import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/theme/typography.dart';
 import 'package:bakas/features/auth/data/auth_repository.dart';
 import 'package:bakas/features/auth/presentation/auth_messages.dart';
+import 'package:bakas/features/community/data/friends_providers.dart';
 import 'package:bakas/features/profile/presentation/export_data.dart';
 import 'package:bakas/features/reminders/data/reminders.dart';
 import 'package:bakas/features/reminders/domain/reminder_schedule.dart';
@@ -20,9 +21,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Settings (v1 prototype): importing past photos, the daily reminder,
-/// sharing anonymous usage and the ACCOUNT section. The prototype's other
-/// rows (low-data mode, night mode, language, friends' privacy) arrive with
-/// their features.
+/// "Friends can see my grid", sharing anonymous usage and the ACCOUNT
+/// section. The prototype's other rows (low-data mode, night mode, language,
+/// blocked accounts) arrive with their features.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -80,7 +81,7 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: 14),
             SettingsGroup(
               title: l10n.settingsPrivacy,
-              rows: const [ShareUsageRow()],
+              rows: const [FriendsSeeGridRow(), ShareUsageRow()],
             ),
             const SizedBox(height: 14),
             SettingsGroup(
@@ -336,6 +337,70 @@ class _DailyReminderRowState extends ConsumerState<DailyReminderRow> {
             child: AuthErrorText(l10n.settingsReminderOffDenied),
           ),
       ],
+    );
+  }
+}
+
+/// "Friends can see my grid": whether followers see the user's grid (on by
+/// default). Notes and mood never leave the phone either way. Disabled
+/// until the profile is on this phone (after the first sync or edit).
+class FriendsSeeGridRow extends ConsumerWidget {
+  const FriendsSeeGridRow({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final textTheme = Theme.of(context).textTheme;
+    final shared = ref.watch(myGridPublicProvider);
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.settingsFriendsSeeGrid,
+                    style: textTheme.bodyMedium!.copyWith(
+                      fontWeight: FontWeight.w500,
+                      fontVariations: const [FontVariation.weight(500)],
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    l10n.settingsFriendsSeeGridDetail,
+                    style: textTheme.labelMedium!.copyWith(
+                      color: p.inkBody,
+                      letterSpacing: 0,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: Spacing.sm),
+            Switch(
+              value: shared ?? true,
+              onChanged: shared == null
+                  ? null
+                  : (on) {
+                      unawaited(HapticFeedback.selectionClick());
+                      unawaited(setGridPublic(ref, shared: on));
+                    },
+              activeTrackColor: p.success,
+              activeThumbColor: p.switchThumb,
+              inactiveTrackColor: p.handle,
+              inactiveThumbColor: p.switchThumb,
+              trackOutlineColor: const WidgetStatePropertyAll(
+                Colors.transparent,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

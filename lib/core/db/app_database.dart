@@ -43,7 +43,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump when a table changes, then run
   /// `dart run drift_dev make-migrations` and write the migration step.
   @override
-  int get schemaVersion => 8;
+  int get schemaVersion => 9;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -77,6 +77,10 @@ class AppDatabase extends _$AppDatabase {
       // v8: past photos imported from the gallery (device-only).
       from7To8: (m, schema) async {
         await m.createTable(schema.importedPhotos);
+      },
+      // v9: Settings › "Friends can see my grid" (synced profile field).
+      from8To9: (m, schema) async {
+        await m.addColumn(schema.profiles, schema.profiles.gridPublic);
       },
     ),
     beforeOpen: (details) async {

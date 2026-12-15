@@ -13,6 +13,9 @@ import 'package:bakas/features/auth/presentation/email_code_screen.dart';
 import 'package:bakas/features/auth/presentation/email_entry_screen.dart';
 import 'package:bakas/features/auth/presentation/splash_screen.dart';
 import 'package:bakas/features/auth/presentation/welcome_screen.dart';
+import 'package:bakas/features/community/presentation/feed_screen.dart';
+import 'package:bakas/features/community/presentation/find_friends_screen.dart';
+import 'package:bakas/features/community/presentation/friend_profile_screen.dart';
 import 'package:bakas/features/habits/presentation/check_in_done_screen.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
@@ -296,14 +299,25 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
       // Friends
       StatefulShellBranch(
         routes: [
-          _stub(
-            '/feed',
-            AppRoute.feed,
+          GoRoute(
+            path: '/feed',
+            name: AppRoute.feed.name,
+            builder: (context, state) => const FeedScreen(),
             routes: [
-              _stub(
-                'u/:${RouteParams.username}',
-                AppRoute.friendProfile,
-                parent: rootKey,
+              // Find by username (EmptyFeed); no artboard of its own.
+              GoRoute(
+                path: 'find',
+                name: AppRoute.findFriends.name,
+                parentNavigatorKey: rootKey,
+                builder: (context, state) => const FindFriendsScreen(),
+              ),
+              GoRoute(
+                path: 'u/:${RouteParams.username}',
+                name: AppRoute.friendProfile.name,
+                parentNavigatorKey: rootKey,
+                builder: (context, state) => FriendProfileScreen(
+                  username: state.pathParameters[RouteParams.username]!,
+                ),
               ),
             ],
           ),

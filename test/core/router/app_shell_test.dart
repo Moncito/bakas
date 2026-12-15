@@ -1,6 +1,5 @@
-import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/router/app_router.dart';
-import 'package:bakas/core/router/stub_screen.dart';
+import 'package:bakas/features/community/presentation/feed_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:bakas/features/memories/presentation/day_screen.dart';
 import 'package:bakas/features/memories/presentation/memories_screen.dart';
@@ -19,10 +18,6 @@ void main() {
     final container = await pumpBakasApp(tester, locale: locale);
     router = container.read(appRouterProvider);
   }
-
-  Finder stubFor(AppRoute route) => find.byWidgetPredicate(
-    (widget) => widget is StubScreen && widget.route == route,
-  );
 
   Future<void> go(WidgetTester tester, String location) async {
     router.go(location);
@@ -50,7 +45,7 @@ void main() {
 
       await tester.tap(find.text('Friends'));
       await tester.pumpAndSettle();
-      expect(stubFor(AppRoute.feed), findsOneWidget);
+      expect(find.byType(FeedScreen), findsOneWidget);
 
       await tester.tap(find.text('You'));
       await tester.pumpAndSettle();

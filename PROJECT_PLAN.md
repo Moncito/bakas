@@ -187,16 +187,21 @@ Full spec: **Motion spec** board on the design canvas (§2A) — follow it for t
 
 ## 5. Architecture
 
-### 5.1 Data ownership — private vs shared **[DECIDE: confirm]**
+### 5.1 Data ownership — private vs shared ✅ decided Dec 2026
 
 | Data | Where | Visible to |
 |---|---|---|
-| Habits, check-in dates, streaks, grid | Drift + Supabase | User; friends (if profile public) |
+| Habits, check-in dates, streaks, grid | Drift + Supabase | User; followers, while "Friends can see my grid" is on (default on) |
+| Profile (username, name, square light) | Supabase | Every signed-in user (so people can be found) |
 | Photos the user chooses to post | Supabase Storage | Friends / community |
 | Personal notes, voice memos, mood | **Drift only (on device)** | Only the user |
 | Optional encrypted backup of private data | Later | Only the user |
 
 Privacy promise: *"Your memories stay on your phone unless you choose to share them."*
+
+Following (decided Dec 2026): one-way, no approval. Followers see a user's habit names, check-in
+days and grid (RLS: `private.can_see_grid`); turning "Friends can see my grid" off hides it from
+everyone. Sync only ever pulls the user's own rows.
 
 ### 5.2 Offline-first sync
 
@@ -466,7 +471,7 @@ shader look, performance on a real budget Android phone.
 2. Bundle id / org (e.g. under Black Saint Directory?).
 3. Serif font for memories: Instrument Serif vs Fraunces vs none.
 4. Grid palette: new "light" scale vs Groove green vs per-habit colors only.
-5. Private vs shared split (§5.1) — confirm.
+5. ~~Private vs shared split (§5.1)~~ ✅ Confirmed Dec 2026, with one-way follows — see §5.1.
 6. ✅ **Supabase confirmed** as the backend, no ORM. Still open: reuse the Groove Supabase project or start fresh `bakas-dev` / `bakas-prod` (recommended: fresh).
 7. Team roles and who reviews PRs.
 8. MVP scope cut (§6) — confirm v1 vs v1.1.

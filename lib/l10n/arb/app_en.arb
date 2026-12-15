@@ -1287,6 +1287,187 @@
   "@profileEdit": {
     "description": "Screen-reader label: the name opens Edit profile."
   },
+  "friendBack": "Back",
+  "@friendBack": {
+    "description": "FriendProfile: screen-reader label of the back button."
+  },
+  "friendFollow": "Follow",
+  "@friendFollow": {
+    "description": "FriendProfile: button to follow someone you don’t follow yet."
+  },
+  "friendFollowing": "Following",
+  "@friendFollowing": {
+    "description": "FriendProfile: the follow button when you already follow them; tap to unfollow."
+  },
+  "friendFollowOffline": "You’re offline. Connect and try again.",
+  "@friendFollowOffline": {
+    "description": "FriendProfile: under the follow button when following or unfollowing failed for lack of a connection."
+  },
+  "friendFollowFailed": "Couldn’t save that. Try again.",
+  "@friendFollowFailed": {
+    "description": "FriendProfile: under the follow button when following or unfollowing failed."
+  },
+  "friendHandleStreak": "@{username} · {days}-day streak",
+  "@friendHandleStreak": {
+    "description": "FriendProfile: under the name, their handle and current streak.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "friendHandle": "@{username}",
+  "@friendHandle": {
+    "description": "FriendProfile: under the name, their handle (no streak shown).",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "friendTheirGrid": "{name}’s grid",
+  "@friendTheirGrid": {
+    "description": "FriendProfile: toggle segment showing only the friend’s grid. {name} is their first name or @username (no gendered pronoun: Bakas stores no gender).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendSideBySide": "Side by side",
+  "@friendSideBySide": {
+    "description": "FriendProfile: toggle segment comparing the friend’s days with yours."
+  },
+  "friendGridSemantics": "{name}’s last 26 weeks: {count, plural, =1{1 day lit} other{{count} days lit}}",
+  "@friendGridSemantics": {
+    "description": "FriendProfile: screen-reader summary of the friend’s grid.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "friendCompareSemantics": "You and {name}, side by side: {count, plural, =1{1 sabay day} other{{count} sabay days}}",
+  "@friendCompareSemantics": {
+    "description": "FriendProfile: screen-reader summary of the side-by-side grid.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "friendLegendSabay": "Sabay days",
+  "@friendLegendSabay": {
+    "description": "FriendProfile side by side: legend for days you both showed up."
+  },
+  "friendLegendYou": "You",
+  "@friendLegendYou": {
+    "description": "FriendProfile side by side: legend for days only you showed up."
+  },
+  "friendStreakSentence": "{count, plural, =0{{name} is starting a new streak.} =1{{name} has shown up 1 day in a row.} other{{name} has shown up {count} days in a row.}}",
+  "@friendStreakSentence": {
+    "description": "FriendProfile: serif sentence under the grid with the friend’s current streak.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "friendSabaySentence": "{count, plural, =0{You and {name} haven’t shown up on the same day yet.} =1{You and {name} showed up on the same day once. That’s your first sabay day.} other{You and {name} showed up on the same day {count} times. Those are your sabay days.}}",
+  "@friendSabaySentence": {
+    "description": "FriendProfile side by side: serif sentence counting days you both showed up (“sabay” = together).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "friendHabitDays": "{count, plural, =1{1 DAY} other{{count} DAYS}}",
+  "@friendHabitDays": {
+    "description": "FriendProfile: a shared habit’s current streak, in mono capitals.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "friendFooter": "You only see what {name} shares. Notes, moods and voice memos stay private.",
+  "@friendFooter": {
+    "description": "FriendProfile: footer about privacy.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendFollowToSee": "Follow {name} to see their grid.",
+  "@friendFollowToSee": {
+    "description": "FriendProfile: where the grid would be, when you don’t follow them.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendPrivate": "{name} keeps their grid private.",
+  "@friendPrivate": {
+    "description": "FriendProfile: where the grid would be, when they don’t share it.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendOffline": "You’re offline. {name}’s grid needs a connection.",
+  "@friendOffline": {
+    "description": "FriendProfile: the profile couldn’t load without a connection. {name} is @username.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendLoadFailed": "Couldn’t load {name}’s profile.",
+  "@friendLoadFailed": {
+    "description": "FriendProfile: the profile failed to load. {name} is @username.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendTryAgain": "Try again",
+  "@friendTryAgain": {
+    "description": "FriendProfile: button to load the profile again."
+  },
+  "friendNotFoundTitle": "No one is @{username}.",
+  "@friendNotFoundTitle": {
+    "description": "FriendProfile: nobody has this username.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "friendNotFoundMessage": "Check the spelling, or ask them for their username.",
+  "@friendNotFoundMessage": {
+    "description": "FriendProfile: under “No one is @username.”"
+  },
   "profileShowedUp": "You showed up {count, plural, =1{{count} day} other{{count} days}} this year.",
   "@profileShowedUp": {
     "description": "Year sentence; the number is set in mono.",
@@ -1629,5 +1810,73 @@
         "type": "String"
       }
     }
+  },
+  "feedTitle": "Friends",
+  "@feedTitle": {
+    "description": "Friends tab (Feed / EmptyFeed) title."
+  },
+  "feedEmptyTitle": "Habits are easier",
+  "@feedEmptyTitle": {
+    "description": "EmptyFeed heading; feedEmptyTitleEmphasis follows it in italics."
+  },
+  "feedEmptyTitleEmphasis": "sabay.",
+  "@feedEmptyTitleEmphasis": {
+    "description": "Italic end of the EmptyFeed heading (Filipino for 'together')."
+  },
+  "feedEmptyBody": "Add your barkada to see each other’s grids grow. They only see what you choose to share.",
+  "@feedEmptyBody": {
+    "description": "EmptyFeed body under the heading."
+  },
+  "feedEmptyGridsSemantics": "Two grids side by side with a shared glowing day",
+  "@feedEmptyGridsSemantics": {
+    "description": "Screen-reader label of the EmptyFeed illustration."
+  },
+  "feedFindByUsername": "Find by username",
+  "@feedFindByUsername": {
+    "description": "EmptyFeed main button: opens FindFriends."
+  },
+  "findFriendsTitle": "Find friends",
+  "@findFriendsTitle": {
+    "description": "FindFriends screen title."
+  },
+  "findFriendsBack": "Back",
+  "@findFriendsBack": {
+    "description": "Screen-reader label of FindFriends' back button."
+  },
+  "findFriendsHint": "username",
+  "@findFriendsHint": {
+    "description": "Placeholder of the FindFriends search field."
+  },
+  "findFriendsFieldLabel": "Search by username",
+  "@findFriendsFieldLabel": {
+    "description": "Screen-reader label of the FindFriends search field."
+  },
+  "findFriendsPrompt": "Search by username to find your barkada.",
+  "@findFriendsPrompt": {
+    "description": "FindFriends line while the search field is empty."
+  },
+  "findFriendsSearching": "Searching",
+  "@findFriendsSearching": {
+    "description": "Screen-reader label of the FindFriends spinner."
+  },
+  "findFriendsNoResults": "No one with that username yet.",
+  "@findFriendsNoResults": {
+    "description": "FindFriends when nobody's username starts with what was typed."
+  },
+  "findFriendsOffline": "You’re offline. Searching needs a connection.",
+  "@findFriendsOffline": {
+    "description": "FindFriends when there is no connection."
+  },
+  "findFriendsFailed": "Couldn’t search. Try again.",
+  "@findFriendsFailed": {
+    "description": "FindFriends when the search failed for another reason."
+  },
+  "settingsFriendsSeeGrid": "Friends can see my grid",
+  "@settingsFriendsSeeGrid": {
+    "description": "Settings PRIVACY switch: whether followers see the user's grid."
+  },
+  "settingsFriendsSeeGridDetail": "Notes and mood are always private.",
+  "@settingsFriendsSeeGridDetail": {
+    "description": "Sub line under 'Friends can see my grid'."
   }
 }

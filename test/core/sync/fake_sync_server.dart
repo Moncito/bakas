@@ -96,6 +96,7 @@ class FakeSyncServer implements SyncRemote {
 
   List<RemoteRow> _since(
     Map<String, RemoteRow> table,
+    String userId,
     DateTime? since,
     int limit,
   ) {
@@ -103,8 +104,9 @@ class FakeSyncServer implements SyncRemote {
         table.values
             .where(
               (r) =>
-                  since == null ||
-                  DateTime.parse(r['synced_at'] as String).isAfter(since),
+                  r['user_id'] == userId &&
+                  (since == null ||
+                      DateTime.parse(r['synced_at'] as String).isAfter(since)),
             )
             .toList()
           ..sort(
@@ -117,19 +119,21 @@ class FakeSyncServer implements SyncRemote {
 
   @override
   Future<List<RemoteRow>> habitsSince(
+    String userId,
     DateTime? since, {
     required int limit,
   }) async {
     _check();
-    return _since(habits, since, limit);
+    return _since(habits, userId, since, limit);
   }
 
   @override
   Future<List<RemoteRow>> checkInsSince(
+    String userId,
     DateTime? since, {
     required int limit,
   }) async {
     _check();
-    return _since(checkIns, since, limit);
+    return _since(checkIns, userId, since, limit);
   }
 }
