@@ -2,6 +2,7 @@ import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/db/tables/day_entries.dart';
 import 'package:bakas/core/db/tables/habits.dart';
+import 'package:bakas/core/db/tables/imported_photos.dart';
 import 'package:bakas/core/db/tables/profiles.dart';
 import 'package:bakas/core/db/tables/settings.dart';
 import 'package:drift/drift.dart';
@@ -9,18 +10,22 @@ import 'package:drift/drift.dart';
 part 'account_dao.g.dart';
 
 /// Whole-account operations on this phone's data.
-@DriftAccessor(tables: [Habits, CheckIns, Settings, DayEntries, Profiles])
+@DriftAccessor(
+  tables: [Habits, CheckIns, Settings, DayEntries, Profiles, ImportedPhotos],
+)
 class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
   AccountDao(super.attachedDatabase);
 
   /// Everything [userId] has on this phone, for their data export: habits
   /// (oldest first), check-ins and "How was today?" entries (by day),
-  /// without deleted ones.
+  /// without deleted ones, and photos imported from the gallery (by when
+  /// they were taken).
   Future<
     ({
       List<HabitRow> habits,
       List<CheckInRow> checkIns,
       List<DayEntryRow> days,
+      List<ImportedPhotoRow> imported,
     })
   >
   exportUser(String userId) => transaction(() async {
@@ -42,11 +47,22 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
               ..where((d) => d.userId.equals(userId))
               ..orderBy([(d) => OrderingTerm.asc(d.date)]))
             .get();
-    return (habits: habitRows, checkIns: checkInRows, days: dayRows);
+    final importedRows =
+        await (select(importedPhotos)
+              ..where((p) => p.userId.equals(userId))
+              ..orderBy([(p) => OrderingTerm.asc(p.takenAt)]))
+            .get();
+    return (
+      habits: habitRows,
+      checkIns: checkInRows,
+      days: dayRows,
+      imported: importedRows,
+    );
   });
 
   /// Erases everything stored for [userId] — habits, check-ins (with their
-  /// private notes and moods), "How was today?" entries and per-user
+  /// private notes and moods), "How was today?" entries, imported
+  /// photos and per-user
   /// settings (sync bookkeeping, the night prompt) — and returns the
   /// relative paths of the user's photos so the caller can delete the
   /// files.
@@ -61,6 +77,15 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
     final photos = await photoQuery
         .map((row) => row.read(checkIns.photoPath)!)
         .get();
+    final importedQuery = selectOnly(importedPhotos)
+      ..addColumns([importedPhotos.photoPath])
+      ..where(importedPhotos.userId.equals(userId));
+    photos.addAll(
+      await importedQuery
+          .map((row) => row.read(importedPhotos.photoPath)!)
+          .get(),
+    );
+    await (delete(importedPhotos)..where((p) => p.userId.equals(userId))).go();
     await (delete(checkIns)..where((c) => c.userId.equals(userId))).go();
     await (delete(habits)..where((h) => h.userId.equals(userId))).go();
     await (delete(dayEntries)..where((d) => d.userId.equals(userId))).go();

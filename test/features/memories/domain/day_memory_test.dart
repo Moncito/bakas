@@ -58,6 +58,33 @@ void main() {
       await db.checkInsDao.watchDayWithHabits('u1', day).first,
     );
 
+    test(
+      'a day with only imported photos is a memory, in taken order',
+      () async {
+        await db.importedPhotosDao.addAll('u1', [
+          (photoPath: 'photos/late.jpg', takenAt: DateTime(2026, 12, 5, 19, 5)),
+          (photoPath: 'photos/early.jpg', takenAt: DateTime(2026, 12, 5, 9)),
+        ], newId: () => '${DateTime.now().microsecondsSinceEpoch}');
+
+        final m = DayMemory.from(
+          const [],
+          imported: await db.importedPhotosDao.watchDay('u1', day).first,
+        );
+
+        expect(m.isEmpty, isFalse);
+        expect(m.habits, isEmpty);
+        expect(
+          [for (final p in m.photos) p.path],
+          [
+            'photos/early.jpg',
+            'photos/late.jpg',
+          ],
+        );
+        expect(m.photos.first.time, DateTime(2026, 12, 5, 9));
+        expect(m.partOfDay, PartOfDay.evening);
+      },
+    );
+
     test('an empty day has nothing and no part of day', () async {
       final m = await memory();
 

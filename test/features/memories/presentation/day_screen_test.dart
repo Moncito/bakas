@@ -124,6 +124,30 @@ void main() {
       expect(find.textContaining('2 OF 2'), findsOneWidget);
     });
 
+    testWidgets('photos imported from the gallery join the day', (
+      tester,
+    ) async {
+      await db.importedPhotosDao.addAll(
+        'u1',
+        [
+          (photoPath: 'photos/old-a.jpg', takenAt: DateTime(2026, 12, 4, 9)),
+          (photoPath: 'photos/old-b.jpg', takenAt: DateTime(2026, 12, 4, 14)),
+        ],
+        newId: () => '${DateTime.now().microsecondsSinceEpoch}',
+      );
+      await open(tester, '/memories/2026-12-04');
+
+      // Named after the last one taken (2 PM); no habit was checked in.
+      expect(
+        find.text('A Friday afternoon', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.text('Nothing left here this day.'), findsNothing);
+      expect(find.byType(PageView), findsOneWidget);
+      expect(find.textContaining('1 OF 2'), findsOneWidget);
+      expect(find.text('Morning run'), findsNothing);
+    });
+
     testWidgets('a day with nothing left is quiet', (tester) async {
       await open(tester, '/memories/2026-12-04');
 

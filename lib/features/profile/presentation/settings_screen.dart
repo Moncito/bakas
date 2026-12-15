@@ -19,9 +19,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Settings (v1 prototype): the daily reminder, sharing anonymous usage
-/// and the ACCOUNT section. The prototype's other rows (low-data mode,
-/// night mode, language, friends' privacy) arrive with their features.
+/// Settings (v1 prototype): importing past photos, the daily reminder,
+/// sharing anonymous usage and the ACCOUNT section. The prototype's other
+/// rows (low-data mode, night mode, language, friends' privacy) arrive with
+/// their features.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -62,6 +63,16 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: Spacing.md),
+            SettingsGroup(
+              title: l10n.settingsData,
+              rows: [
+                SettingsRow(
+                  label: l10n.settingsImportPhotos,
+                  onTap: () => context.pushNamed(AppRoute.permissions.name),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
             SettingsGroup(
               title: l10n.settingsReminders,
               rows: const [DailyReminderRow()],

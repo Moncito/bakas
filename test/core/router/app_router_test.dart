@@ -17,6 +17,7 @@ import 'package:bakas/features/memories/presentation/time_dial_screen.dart';
 import 'package:bakas/features/nightly/presentation/night_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
+import 'package:bakas/features/onboarding/presentation/permissions_screen.dart';
 import 'package:bakas/features/onboarding/presentation/username_screen.dart';
 import 'package:bakas/features/profile/presentation/delete_account_screen.dart';
 import 'package:bakas/features/profile/presentation/edit_profile_screen.dart';
@@ -150,6 +151,7 @@ void main() {
             AppRoute.deleteAccount => find.byType(DeleteAccountScreen),
             AppRoute.editProfile => find.byType(EditProfileScreen),
             AppRoute.streakBroken => find.byType(StreakBrokenScreen),
+            AppRoute.permissions => find.byType(PermissionsScreen),
             _ => stubFor(route),
           },
           findsOneWidget,

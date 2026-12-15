@@ -1552,5 +1552,82 @@
         "type": "int"
       }
     }
+  },
+  "importBack": "Back",
+  "@importBack": {
+    "description": "Permissions (gallery import): back button label."
+  },
+  "importTitle": "Fill your grid with past days?",
+  "@importTitle": {
+    "description": "Permissions title; importTitleEmphasis is shown in italic."
+  },
+  "importTitleEmphasis": "past days?",
+  "@importTitleEmphasis": {
+    "description": "Italic part of importTitle; must appear in it exactly."
+  },
+  "importBody": "Bakas can look at your photos’ dates and place them on your grid. Here’s exactly what that means.",
+  "@importBody": {
+    "description": "Permissions: line under the title."
+  },
+  "importPromisePickTitle": "Only the photos you pick",
+  "@importPromisePickTitle": {
+    "description": "Permissions promise 1 title."
+  },
+  "importPromisePickBody": "You choose which photos. We never scan your whole gallery.",
+  "@importPromisePickBody": {
+    "description": "Permissions promise 1 detail."
+  },
+  "importPromisePrivateTitle": "Stays on your phone",
+  "@importPromisePrivateTitle": {
+    "description": "Permissions promise 2 title."
+  },
+  "importPromisePrivateBody": "Imported photos are private memories. Nothing is uploaded unless you share it.",
+  "@importPromisePrivateBody": {
+    "description": "Permissions promise 2 detail."
+  },
+  "importPromiseHonestTitle": "Your streak stays honest",
+  "@importPromiseHonestTitle": {
+    "description": "Permissions promise 3 title."
+  },
+  "importPromiseHonestBody": "Imported days show as memories, not habit check-ins.",
+  "@importPromiseHonestBody": {
+    "description": "Permissions promise 3 detail."
+  },
+  "importChoose": "Choose photos",
+  "@importChoose": {
+    "description": "Permissions: opens the phone's photo picker."
+  },
+  "importLater": "Maybe later",
+  "@importLater": {
+    "description": "Permissions: leave without importing."
+  },
+  "importNoneDated": "None of those photos had a date we could read, or they’re already in your memories.",
+  "@importNoneDated": {
+    "description": "Permissions: no picked photo could be placed on a day."
+  },
+  "importFailed": "Couldn’t bring those photos in. Try again.",
+  "@importFailed": {
+    "description": "Permissions: the import failed."
+  },
+  "memoriesImportInstead": "Import past photos instead",
+  "@memoriesImportInstead": {
+    "description": "EmptyMemories: text button under the check-in button, opens gallery import."
+  },
+  "settingsData": "DATA",
+  "@settingsData": {
+    "description": "Settings section label above importing past photos."
+  },
+  "settingsImportPhotos": "Import past photos",
+  "@settingsImportPhotos": {
+    "description": "Settings row: opens gallery import."
+  },
+  "memoriesOpenImportedDate": "Open {date}, imported photos",
+  "@memoriesOpenImportedDate": {
+    "description": "Screen-reader label of a Memories calendar day holding only photos imported from the gallery.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   }
 }

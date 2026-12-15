@@ -1,4 +1,5 @@
 import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/utils/combine_latest.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/core/utils/today.dart';
 import 'package:bakas/features/auth/data/auth_providers.dart';
@@ -20,22 +21,38 @@ final StreamProvider<LocalDate?> firstCheckInDateProvider =
           .watchFirstCheckInDate(user.userId);
     });
 
-/// One month of check-ins (keyed by the month's first day, `yyyy-MM-01`),
-/// counted for the Memories calendar, live.
+/// The first day with a memory — a check-in or an imported photo — or
+/// null before any: the Memories calendar goes back no further.
+final StreamProvider<LocalDate?> firstMemoryDateProvider =
+    StreamProvider.autoDispose<LocalDate?>((ref) {
+      final user = ref.watch(signedInUserProvider);
+      if (user == null) return Stream.value(null);
+      final db = ref.watch(appDatabaseProvider);
+      return combineLatest2(
+        db.checkInsDao.watchFirstCheckInDate(user.userId),
+        db.importedPhotosDao.watchFirstDate(user.userId),
+        (checkIn, imported) => switch ((checkIn, imported)) {
+          (final a?, final b?) => a.iso.compareTo(b.iso) <= 0 ? a : b,
+          (final a?, null) => a,
+          (null, final b) => b,
+        },
+      );
+    });
+
+/// One month of check-ins and imported photos (keyed by the month's first
+/// day, `yyyy-MM-01`), counted for the Memories calendar, live.
 final StreamProviderFamily<MonthMemory, String> monthMemoryProvider =
     StreamProvider.autoDispose.family<MonthMemory, String>((ref, iso) {
       final user = ref.watch(signedInUserProvider);
       if (user == null) return Stream.value(MonthMemory.from(const []));
       final month = LocalDate.parse(iso);
-      return ref
-          .watch(appDatabaseProvider)
-          .checkInsDao
-          .watchUserCheckIns(
-            user.userId,
-            from: month,
-            to: addMonths(month, 1).addDays(-1),
-          )
-          .map(MonthMemory.from);
+      final last = addMonths(month, 1).addDays(-1);
+      final db = ref.watch(appDatabaseProvider);
+      return combineLatest2(
+        db.checkInsDao.watchUserCheckIns(user.userId, from: month, to: last),
+        db.importedPhotosDao.watchDays(user.userId, from: month, to: last),
+        (checkIns, imported) => MonthMemory.from(checkIns, imported: imported),
+      );
     });
 
 /// The "On this day" card: a year, a month or a week ago, whichever comes

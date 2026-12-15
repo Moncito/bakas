@@ -27,6 +27,9 @@ const double onThisDayHeight = 128;
 
 const double _cellGap = 6;
 const double _cellRadius = 10;
+
+/// Outline of a day holding only imported photos.
+const double _importedOutline = 1.5;
 const double _thumbSize = 64;
 
 /// The Memories tab: "On this day", a month calendar to step into any day,
@@ -37,7 +40,7 @@ class MemoriesScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final first = ref.watch(firstCheckInDateProvider);
+    final first = ref.watch(firstMemoryDateProvider);
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -103,7 +106,7 @@ class _Header extends StatelessWidget {
 class _Memories extends ConsumerStatefulWidget {
   const _Memories({required this.first});
 
-  /// The first check-in: the calendar goes back no further than its month.
+  /// The first memory: the calendar goes back no further than its month.
   final LocalDate first;
 
   @override
@@ -400,6 +403,7 @@ class _Calendar extends StatelessWidget {
                       final day? => _DayCell(
                         day: day,
                         level: memory?.levelOf(day) ?? 0,
+                        imported: memory?.hasImported(day) ?? false,
                         isFuture: day.iso.compareTo(today.iso) > 0,
                       ),
                       null => const SizedBox(height: memoriesCellHeight),
@@ -452,17 +456,23 @@ class _MonthArrow extends StatelessWidget {
   }
 }
 
-/// One calendar day, lit like the grid; past days open their Day.
+/// One calendar day, lit like the grid; past days open their Day. A day
+/// with only imported photos is a memory, not a day lit: amber outline,
+/// no fill.
 class _DayCell extends StatelessWidget {
   const _DayCell({
     required this.day,
     required this.level,
     required this.isFuture,
+    this.imported = false,
   });
 
   final LocalDate day;
   final int level;
   final bool isFuture;
+
+  /// Holds photos imported from the gallery.
+  final bool imported;
 
   @override
   Widget build(BuildContext context) {
@@ -485,16 +495,23 @@ class _DayCell extends StatelessWidget {
         child: Align(alignment: Alignment.topLeft, child: number),
       );
     }
+    final date = DateFormat.yMMMd(l10n.localeName).format(day.toDateTime());
+    final memoryOnly = imported && level == 0;
     return Semantics(
       container: true,
       button: true,
-      label: l10n.memoriesOpenDate(
-        DateFormat.yMMMd(l10n.localeName).format(day.toDateTime()),
-      ),
+      label: memoryOnly
+          ? l10n.memoriesOpenImportedDate(date)
+          : l10n.memoriesOpenDate(date),
       excludeSemantics: true,
       child: Material(
         color: level == 0 ? p.surface : p.gridLevel(level),
-        borderRadius: BorderRadius.circular(_cellRadius),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(_cellRadius),
+          side: memoryOnly
+              ? BorderSide(color: p.glow3, width: _importedOutline)
+              : BorderSide.none,
+        ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () => _openDay(context, day),
@@ -543,8 +560,8 @@ class _Count extends StatelessWidget {
   }
 }
 
-/// Before the first check-in (prototype EmptyMemories). "Import past photos
-/// instead" stays hidden until gallery import is decided.
+/// Before the first memory (prototype EmptyMemories), with "Import past
+/// photos instead" under the check-in button.
 class _EmptyMemories extends StatelessWidget {
   const _EmptyMemories();
 
@@ -580,9 +597,19 @@ class _EmptyMemories extends StatelessWidget {
             Spacing.md,
             Spacing.smd,
           ),
-          child: BakasButton(
-            label: l10n.homeCheckInCta,
-            onPressed: () => context.goNamed(AppRoute.checkIn.name),
+          child: Column(
+            children: [
+              BakasButton(
+                label: l10n.homeCheckInCta,
+                onPressed: () => context.goNamed(AppRoute.checkIn.name),
+              ),
+              const SizedBox(height: Spacing.xs),
+              BakasButton(
+                label: l10n.memoriesImportInstead,
+                variant: BakasButtonVariant.text,
+                onPressed: () => context.pushNamed(AppRoute.permissions.name),
+              ),
+            ],
           ),
         ),
       ],

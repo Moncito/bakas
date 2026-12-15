@@ -59,7 +59,7 @@ Day one: first check-in within 60 seconds of sign-up so square #1 lights up duri
 Ask-your-past AI, Bakas Wrapped, barkada challenges, Pro tier, printed yearbook — see
 PROJECT_PLAN.md §13.
 
-**[DECIDE]** Confirm v1 vs v1.1 cut (§11.8). Gallery import on day one (§11.9).
+**[DECIDE]** Confirm v1 vs v1.1 cut (§11.8). Gallery import: decided yes (Dec 2026, PROJECT_PLAN §6.1).
 
 ## 6. Requirements by area
 

@@ -10,6 +10,7 @@ import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/memories/presentation/day_screen.dart';
 import 'package:bakas/features/memories/presentation/memories_screen.dart';
 import 'package:bakas/features/memories/presentation/time_dial_screen.dart';
+import 'package:bakas/features/onboarding/presentation/permissions_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -89,12 +90,23 @@ void main() {
       expect(find.text('DAY 1'), findsOneWidget);
       expect(find.text('Your first week glows as one'), findsOneWidget);
       expect(find.text('DAY 30'), findsOneWidget);
-      // Gallery import isn't decided yet.
-      expect(find.textContaining('Import'), findsNothing);
+      expect(find.text('Import past photos instead'), findsOneWidget);
 
       await tester.tap(find.text('Leave today’s bakas'));
       await tester.pumpAndSettle();
       expect(find.byType(CheckInSheet), findsOneWidget);
+    });
+
+    testWidgets('or to importing past photos, and back', (tester) async {
+      await open(tester);
+
+      await tester.tap(find.text('Import past photos instead'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PermissionsScreen), findsOneWidget);
+
+      await tester.tap(find.text('Maybe later'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MemoriesScreen), findsOneWidget);
     });
   });
 
@@ -135,6 +147,39 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Previous month'));
       await tester.pumpAndSettle();
       expect(find.text('NOVEMBER 2026'), findsOneWidget);
+    });
+
+    testWidgets('imported photos fill the calendar as memories, not days lit', (
+      tester,
+    ) async {
+      await db.importedPhotosDao.addAll(
+        'u1',
+        [
+          (photoPath: 'photos/old-a.jpg', takenAt: DateTime(2026, 12, 3, 9)),
+          (photoPath: 'photos/old-b.jpg', takenAt: DateTime(2026, 12, 3, 10)),
+        ],
+        newId: () => '${DateTime.now().microsecondsSinceEpoch}',
+      );
+      // No check-in yet: the imports alone make Memories worth opening.
+      await open(tester);
+
+      expect(find.text('DECEMBER 2026'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel('Open Dec 3, 2026, imported photos'),
+        findsOneWidget,
+      );
+      expect(find.text('0 days lit', findRichText: true), findsOneWidget);
+      expect(find.text('2 photos', findRichText: true), findsOneWidget);
+      final cell = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.bySemanticsLabel('Open Dec 3, 2026, imported photos'),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      final shape = cell.shape! as RoundedRectangleBorder;
+      expect(shape.side, isNot(BorderSide.none));
     });
 
     testWidgets('a day opens its Day; future days do not', (tester) async {

@@ -104,6 +104,33 @@ void main() {
     ]);
   });
 
+  test('includes photos imported from the gallery', () async {
+    File('${photos.path}/photos/old.jpg')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([4, 5]);
+    await db.importedPhotosDao.addAll(
+      'u1',
+      [(photoPath: 'photos/old.jpg', takenAt: DateTime(2024, 3, 5, 18, 42))],
+      newId: () => 'i1',
+    );
+
+    final zip = await export.build(userId: 'u1', username: 'sainty');
+
+    final archive = ZipDecoder().decodeBytes(zip.readAsBytesSync());
+    expect(archive.findFile('photos/old.jpg')!.content, [4, 5]);
+    final json =
+        jsonDecode(utf8.decode(archive.findFile('bakas.json')!.content))
+            as Map<String, dynamic>;
+    expect(json['importedPhotos'], [
+      {
+        'date': '2024-03-05',
+        'takenAt': '2024-03-05T18:42:00',
+        'photo': 'photos/old.jpg',
+      },
+    ]);
+    expect(json['checkIns'], isEmpty);
+  });
+
   test('an account with nothing yet still exports', () async {
     final zip = await export.build(userId: 'u1', username: 'sainty');
 

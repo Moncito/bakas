@@ -68,6 +68,21 @@ void main() {
     });
   });
 
+  group('MonthMemory imported photos', () {
+    test('count as photos and memories, never as days lit', () {
+      final month = MonthMemory.from(
+        const [],
+        imported: const {'2026-12-03': 2, '2026-12-04': 1},
+      );
+
+      expect(month.daysLit, 0);
+      expect(month.photos, 3);
+      expect(month.levelOf(_d('2026-12-03')), 0);
+      expect(month.hasImported(_d('2026-12-03')), isTrue);
+      expect(month.hasImported(_d('2026-12-05')), isFalse);
+    });
+  });
+
   group('OnThisDay.candidates', () {
     test('a year, a month, then a week ago', () {
       expect(

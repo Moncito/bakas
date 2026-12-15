@@ -14,8 +14,8 @@ const int exportFormatVersion = 1;
 
 /// The user's data as a .zip (PROJECT_PLAN §6.2, RA 10173 data
 /// portability): `bakas.json` with their habits and check-ins — private
-/// notes and moods and "How was today?" included, it's their copy — and
-/// their photos under
+/// notes and moods and "How was today?" included, it's their copy — the
+/// photos they imported from the gallery, and their photos under
 /// `photos/`, at the paths `bakas.json` names.
 ///
 /// Built from this phone's database, so it works offline.
@@ -48,12 +48,15 @@ class DataExport {
       habits: data.habits,
       checkIns: data.checkIns,
       days: data.days,
+      imported: data.imported,
     );
     final root = await photosRoot();
     final photos = <String>[
       for (final c in data.checkIns)
         if (c.photoPath case final path?)
           if (resolvePhoto(root, path).existsSync()) path,
+      for (final i in data.imported)
+        if (resolvePhoto(root, i.photoPath).existsSync()) i.photoPath,
     ];
     final out = await outputDir();
     final zipPath = '${out.path}/${exportFileName(now)}';
@@ -78,6 +81,7 @@ String exportJson({
   required List<HabitRow> habits,
   required List<CheckInRow> checkIns,
   List<DayEntryRow> days = const [],
+  List<ImportedPhotoRow> imported = const [],
 }) {
   final habitNames = {for (final h in habits) h.id: h.name};
   final doc = {
@@ -117,6 +121,11 @@ String exportJson({
     'days': [
       for (final d in days)
         {'date': d.date, 'mood': d.mood.name, 'line': d.line},
+    ],
+    // Past photos imported from the gallery: memories, not check-ins.
+    'importedPhotos': [
+      for (final i in imported)
+        {'date': i.date, 'takenAt': i.takenAt, 'photo': i.photoPath},
     ],
   };
   return const JsonEncoder.withIndent('  ').convert(doc);
