@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
+import 'package:bakas/core/db/tables/profiles.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:drift/drift.dart' show Value;
 
@@ -90,4 +91,13 @@ Future<void> seedDemoData(
       }
     }
   });
+
+  // The prototype's profile: "Sainty", a line about them, the amber square.
+  await db.profilesDao.applyRemote(
+    userId: userId,
+    displayName: 'Sainty',
+    bio: 'Running before shifts. Building things.',
+    squareLight: SquareLight.amber,
+    updatedAt: createdAt,
+  );
 }

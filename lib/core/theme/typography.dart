@@ -108,6 +108,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     required this.screenTitle,
     required this.pageTitle,
     required this.nightTitle,
+    required this.yearSentence,
     required this.statNumber,
     required this.sheetTitle,
     required this.noteInput,
@@ -143,6 +144,12 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       fontSize: 52,
       height: 54 / 52,
       letterSpacing: -0.5,
+      color: ink,
+    ),
+    yearSentence: TextStyle(
+      fontFamily: FontFamilies.serif,
+      fontSize: 23,
+      height: 29 / 23,
       color: ink,
     ),
     statNumber: TextStyle(
@@ -213,6 +220,9 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
   /// Serif 52 / 54 — "How was *today?*" (prototype Night).
   final TextStyle nightTitle;
 
+  /// Serif 23 / 29 — the You tab's year in sentences (prototype Profile).
+  final TextStyle yearSentence;
+
   /// Mono 24 bold numbers in stat tiles (Home: "34 day streak").
   final TextStyle statNumber;
 
@@ -245,6 +255,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     TextStyle? screenTitle,
     TextStyle? pageTitle,
     TextStyle? nightTitle,
+    TextStyle? yearSentence,
     TextStyle? statNumber,
     TextStyle? sheetTitle,
     TextStyle? noteInput,
@@ -258,6 +269,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     screenTitle: screenTitle ?? this.screenTitle,
     pageTitle: pageTitle ?? this.pageTitle,
     nightTitle: nightTitle ?? this.nightTitle,
+    yearSentence: yearSentence ?? this.yearSentence,
     statNumber: statNumber ?? this.statNumber,
     sheetTitle: sheetTitle ?? this.sheetTitle,
     noteInput: noteInput ?? this.noteInput,
@@ -276,6 +288,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       screenTitle: TextStyle.lerp(screenTitle, other.screenTitle, t)!,
       pageTitle: TextStyle.lerp(pageTitle, other.pageTitle, t)!,
       nightTitle: TextStyle.lerp(nightTitle, other.nightTitle, t)!,
+      yearSentence: TextStyle.lerp(yearSentence, other.yearSentence, t)!,
       statNumber: TextStyle.lerp(statNumber, other.statNumber, t)!,
       sheetTitle: TextStyle.lerp(sheetTitle, other.sheetTitle, t)!,
       noteInput: TextStyle.lerp(noteInput, other.noteInput, t)!,

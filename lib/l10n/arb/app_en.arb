@@ -1242,5 +1242,92 @@
   "settingsShareUsageDetail": "Helps make Bakas better. Never your notes, photos or moods.",
   "@settingsShareUsageDetail": {
     "description": "Under the Share anonymous usage switch."
+  },
+  "profileYearLabel": "{year} · YOUR YEAR",
+  "@profileYearLabel": {
+    "description": "You tab header label; year is like 2026.",
+    "placeholders": {
+      "year": {
+        "type": "String",
+        "example": "2026"
+      }
+    }
+  },
+  "profileGridSemantics": "Your last 30 weeks: {count, plural, =1{1 day lit} other{{count} days lit}}",
+  "@profileGridSemantics": {
+    "description": "Screen-reader label of the You tab's grid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileHandleStreak": "@{username} · {days}-day streak",
+  "@profileHandleStreak": {
+    "description": "Under the name: handle and current streak.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      },
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "profileHandle": "@{username}",
+  "@profileHandle": {
+    "description": "Under the name, when there's no streak.",
+    "placeholders": {
+      "username": {
+        "type": "String"
+      }
+    }
+  },
+  "profileEdit": "Edit profile",
+  "@profileEdit": {
+    "description": "Screen-reader label: the name opens Edit profile."
+  },
+  "profileShowedUp": "You showed up {count, plural, =1{{count} day} other{{count} days}} this year.",
+  "@profileShowedUp": {
+    "description": "Year sentence; the number is set in mono.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileRunLength": "{count, plural, =1{1 day} other{{count} days}}",
+  "@profileRunLength": {
+    "description": "A run's length, set in italics inside the next sentences.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "profileLongestRun": "Your longest run was {run}, back in {month}.",
+  "@profileLongestRun": {
+    "description": "Year sentence; run is profileRunLength, month like October.",
+    "placeholders": {
+      "run": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "profileLongestRunOngoing": "Your longest run is {run}, and it’s still going.",
+  "@profileLongestRunOngoing": {
+    "description": "Year sentence when the longest run reaches today.",
+    "placeholders": {
+      "run": {
+        "type": "String"
+      }
+    }
+  },
+  "profileYearEmpty": "Your year starts with your first check-in.",
+  "@profileYearEmpty": {
+    "description": "Year sentence before any check-in this year."
   }
 }

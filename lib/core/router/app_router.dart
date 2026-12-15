@@ -4,7 +4,6 @@ import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/router/app_shell.dart';
 import 'package:bakas/core/router/auth_redirect.dart';
 import 'package:bakas/core/router/stub_screen.dart';
-import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/core/utils/today.dart';
 import 'package:bakas/features/auth/data/auth_repository.dart';
@@ -24,7 +23,7 @@ import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
 import 'package:bakas/features/onboarding/presentation/username_screen.dart';
 import 'package:bakas/features/profile/presentation/delete_account_screen.dart';
-import 'package:bakas/features/profile/presentation/profile_settings_button.dart';
+import 'package:bakas/features/profile/presentation/profile_screen.dart';
 import 'package:bakas/features/profile/presentation/settings_screen.dart';
 import 'package:bakas/shared/widgets/bakas_sheet_page.dart';
 import 'package:flutter/widgets.dart';
@@ -275,15 +274,7 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
           GoRoute(
             path: '/profile',
             name: AppRoute.profile.name,
-            // The Profile design comes later in M4; until then the tab is a
-            // stub with the way to Settings, top right as in the prototype.
-            builder: (context, state) => const StubScreen(
-              route: AppRoute.profile,
-              actions: [
-                ProfileSettingsButton(),
-                SizedBox(width: Spacing.md),
-              ],
-            ),
+            builder: (context, state) => const ProfileScreen(),
             routes: [
               _stub('edit', AppRoute.editProfile, parent: rootKey),
               GoRoute(
