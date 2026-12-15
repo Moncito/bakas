@@ -108,4 +108,23 @@ void main() {
     expect(data.checkIns.first.photoPath, 'photos/a.jpg');
     expect(data.days, isEmpty);
   });
+
+  test('erases imported photos and returns their files too', () async {
+    await db.importedPhotosDao.addAll(
+      'u1',
+      [(photoPath: 'photos/old.jpg', takenAt: DateTime(2024, 3, 5, 18))],
+      newId: () => 'i1',
+    );
+    await db.importedPhotosDao.addAll(
+      'u2',
+      [(photoPath: 'photos/theirs.jpg', takenAt: DateTime(2024, 3, 5, 18))],
+      newId: () => 'i2',
+    );
+
+    final photos = await db.accountDao.eraseUser('u1');
+
+    expect(photos, contains('photos/old.jpg'));
+    final left = await db.select(db.importedPhotos).get();
+    expect([for (final p in left) p.userId], ['u2']);
+  });
 }

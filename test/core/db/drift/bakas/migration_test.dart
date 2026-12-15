@@ -12,6 +12,7 @@ import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
 import 'generated/schema_v6.dart' as v6;
 import 'generated/schema_v7.dart' as v7;
+import 'generated/schema_v8.dart' as v8;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -341,6 +342,51 @@ void main() {
         expect(c.note, 'Ulan pero tuloy.');
         expect(c.frozen, 0);
         expect(c.syncedUpdatedAt, c.updatedAt);
+      },
+    );
+  });
+
+  // v7 → v8 adds `imported_photos` (gallery import, device-only): check-ins
+  // stay as they were, and there's nothing imported yet.
+  test('migration from v7 to v8 keeps check-ins, imports none', () async {
+    const at = '2026-12-06T07:00:00.000Z';
+    const habit = v7.HabitsData(
+      id: 'h1',
+      createdAt: at,
+      updatedAt: at,
+      userId: 'u1',
+      name: 'Morning run',
+      icon: 'run',
+      color: '#E8472A',
+      frequency: 'daily',
+      isActive: 1,
+    );
+    const checkIn = v7.CheckInsData(
+      id: 'c1',
+      createdAt: at,
+      updatedAt: at,
+      habitId: 'h1',
+      userId: 'u1',
+      checkedDate: '2026-12-06',
+      photoPath: 'photos/a.jpg',
+      frozen: 0,
+    );
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 7,
+      newVersion: 8,
+      createOld: v7.DatabaseAtV7.new,
+      createNew: v8.DatabaseAtV8.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch
+          ..insertAll(oldDb.habits, [habit])
+          ..insertAll(oldDb.checkIns, [checkIn]);
+      },
+      validateItems: (newDb) async {
+        final c = (await newDb.select(newDb.checkIns).get()).single;
+        expect(c.photoPath, 'photos/a.jpg');
+        expect(await newDb.select(newDb.importedPhotos).get(), isEmpty);
       },
     );
   });
