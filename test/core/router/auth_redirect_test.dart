@@ -9,10 +9,19 @@ void main() {
   const signedIn = AuthStatus.signedIn(userId: 'u1', username: 'sainty');
 
   final appRoutes = AppRoute.values.where(
-    (r) => !signedOutRoutes.contains(r) && r != AppRoute.username,
+    (r) =>
+        !signedOutRoutes.contains(r) &&
+        r != AppRoute.username &&
+        r != AppRoute.splash,
   );
 
   group('authRedirect', () {
+    test('lets Splash play whatever the status', () {
+      for (final status in [signedOut, needsUsername, signedIn]) {
+        expect(authRedirect(status: status, route: AppRoute.splash), isNull);
+      }
+    });
+
     test('leaves unknown routes to the router fallback', () {
       for (final status in [signedOut, needsUsername, signedIn]) {
         expect(authRedirect(status: status, route: null), isNull);

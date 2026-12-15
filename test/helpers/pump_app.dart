@@ -6,6 +6,7 @@ import 'package:bakas/core/sync/sync_remote.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
 import 'package:bakas/features/auth/data/auth_repository.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
+import 'package:bakas/features/auth/presentation/splash_screen.dart';
 import 'package:bakas/features/nightly/data/nightly_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,7 +20,9 @@ import 'fake_notifications.dart';
 
 /// Pumps [BakasApp] with a [FakeAuthRepository] instead of Supabase, an
 /// in-memory database (empty unless [database] is given) and a fixed clock.
-/// The nightly "How was today?" stays away unless [nightPrompt] is true.
+/// The nightly "How was today?" stays away unless [nightPrompt] is true, and
+/// the app starts on Home without the cold-start Splash unless [splash] is
+/// true. With [settle] false the first frame is pumped but nothing more.
 ///
 /// Returns the container so tests can read providers (e.g. the router).
 Future<ProviderContainer> pumpBakasApp(
@@ -33,6 +36,8 @@ Future<ProviderContainer> pumpBakasApp(
   FakeNotifications? notifications,
   FakeAnalytics? analytics,
   bool nightPrompt = false,
+  bool splash = false,
+  bool settle = true,
   List<Override> overrides = const [],
 }) async {
   // Reduce Motion by default: endless animations (today's pulse on a fresh
@@ -57,6 +62,8 @@ Future<ProviderContainer> pumpBakasApp(
         // want that.
         if (!nightPrompt)
           askTonightProvider.overrideWith((ref) => Stream.value(false)),
+        // Splash only for the tests about it.
+        if (!splash) showSplashProvider.overrideWithBuild((ref, _) => false),
         // Never PostHog in tests.
         analyticsProvider.overrideWithValue(analytics ?? FakeAnalytics()),
         // Never the phone's notifications in tests.
@@ -72,6 +79,6 @@ Future<ProviderContainer> pumpBakasApp(
       child: BakasApp(locale: locale),
     ),
   );
-  await tester.pumpAndSettle();
+  if (settle) await tester.pumpAndSettle();
   return ProviderScope.containerOf(tester.element(find.byType(BakasApp)));
 }

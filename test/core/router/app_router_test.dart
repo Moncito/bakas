@@ -5,6 +5,7 @@ import 'package:bakas/core/router/stub_screen.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/auth/presentation/email_entry_screen.dart';
 import 'package:bakas/features/auth/presentation/welcome_screen.dart';
+import 'package:bakas/features/habits/presentation/check_in_done_screen.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
 import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
@@ -77,7 +78,7 @@ void main() {
     router = container.read(appRouterProvider);
   }
 
-  /// The status that is allowed to open [route].
+  /// The status that is allowed to open [route] (Splash: any).
   AuthStatus statusFor(AppRoute route) => signedOutRoutes.contains(route)
       ? const AuthStatus.signedOut()
       : route == AppRoute.username
@@ -124,6 +125,10 @@ void main() {
         expect(
           switch (route) {
             AppRoute.home => find.byType(HomeScreen),
+            // Under Reduce Motion (tests) Splash moves on at once.
+            AppRoute.splash => find.byType(HomeScreen),
+            // Without `?habit=` there's nothing to celebrate: Home.
+            AppRoute.checkInDone => find.byType(HomeScreen),
             AppRoute.checkIn => find.byType(CheckInSheet),
             AppRoute.createHabit ||
             AppRoute.editHabit => find.byType(HabitFormScreen),
@@ -198,6 +203,22 @@ void main() {
       await tester.tap(find.bySemanticsLabel('Back'));
       await tester.pumpAndSettle();
       expect(find.byType(ProfileScreen), findsOneWidget);
+    });
+
+    testWidgets('CheckInDone reads what was added from the query', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      router.go('/check-in/done?habit=h1&photo=true');
+      await tester.pumpAndSettle();
+      final done = tester.widget<CheckInDoneScreen>(
+        find.byType(CheckInDoneScreen),
+      );
+      expect(done.habitId, 'h1');
+      expect(done.photo, isTrue);
+      expect(done.note, isFalse);
+      expect(done.mood, isNull);
     });
 
     testWidgets('unknown locations go home', (tester) async {

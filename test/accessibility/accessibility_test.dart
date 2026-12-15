@@ -3,6 +3,7 @@ import 'package:bakas/core/demo/demo_seed.dart';
 import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
+import 'package:bakas/features/auth/presentation/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -21,6 +22,8 @@ typedef _Screen = ({String name, String location, AuthStatus status});
 const _signedOut = AuthStatus.signedOut();
 
 final List<_Screen> _screens = [
+  // Checked at its last frame, before it moves on (see [_splashAtRest]).
+  (name: 'Splash', location: '/splash', status: _signedOut),
   (name: 'Welcome', location: '/welcome', status: _signedOut),
   (name: 'EmailEntry', location: '/auth/email', status: _signedOut),
   (
@@ -40,6 +43,11 @@ final List<_Screen> _screens = [
   ),
   (name: 'Home', location: '/', status: signedInStatus),
   (name: 'CheckIn', location: '/check-in', status: signedInStatus),
+  (
+    name: 'CheckInDone',
+    location: '/check-in/done?habit={habit}&photo=true&note=true&mood=good',
+    status: signedInStatus,
+  ),
   (name: 'CreateHabit', location: '/habits/new', status: signedInStatus),
   (name: 'HabitDetail', location: '/habits/{habit}', status: signedInStatus),
   (name: 'EditHabit', location: '/habits/{habit}/edit', status: signedInStatus),
@@ -56,6 +64,11 @@ final List<_Screen> _screens = [
   (name: 'EditProfile', location: '/profile/edit', status: signedInStatus),
   (name: 'Night', location: '/night', status: signedInStatus),
 ];
+
+/// Splash moves on by itself at 1.2 s (at once with Reduce Motion), so it
+/// is cold-started with motion and checked here: everything is in, the app
+/// hasn't continued yet.
+const Duration _splashAtRest = Duration(milliseconds: 1150);
 
 /// Day and night, normal and large text (2×, well into the phones'
 /// accessibility sizes).
@@ -86,22 +99,33 @@ void main() {
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         final semantics = tester.ensureSemantics();
         try {
+          final splash = screen.name == 'Splash';
           final container = await pumpBakasApp(
             tester,
             status: screen.status,
             database: db,
             clock: () => DateTime(2026, 12, 6, variant.hour),
+            splash: splash,
+            reduceMotion: !splash,
+            settle: !splash,
           );
-          container
-              .read(appRouterProvider)
-              .go(screen.location.replaceAll('{habit}', habit));
-          await tester.pump(const Duration(milliseconds: 50));
-          await tester.pumpAndSettle();
+          if (splash) {
+            await tester.pump(_splashAtRest);
+          } else {
+            container
+                .read(appRouterProvider)
+                .go(screen.location.replaceAll('{habit}', habit));
+            await tester.pump(const Duration(milliseconds: 50));
+            await tester.pumpAndSettle();
 
-          // Measure the screen at rest: a focused empty field's blinking
-          // cursor would be read as low-contrast text.
-          FocusManager.instance.primaryFocus?.unfocus();
-          await tester.pumpAndSettle();
+            // Measure the screen at rest: a focused empty field's blinking
+            // cursor would be read as low-contrast text.
+            FocusManager.instance.primaryFocus?.unfocus();
+            await tester.pumpAndSettle();
+          }
+          if (splash) {
+            expect(find.byType(SplashScreen), findsOneWidget);
+          }
 
           // Nothing overflows (large text included).
           expect(tester.takeException(), isNull);
