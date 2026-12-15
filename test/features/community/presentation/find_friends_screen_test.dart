@@ -134,7 +134,7 @@ void main() {
     await search(tester, 'bea');
 
     expect(
-      find.text("You're offline. Searching needs a connection."),
+      find.text('You’re offline. Searching needs a connection.'),
       findsOneWidget,
     );
     expect(find.text('Bea Santos'), findsNothing);
@@ -146,7 +146,7 @@ void main() {
 
     await search(tester, 'bea');
 
-    expect(find.text("Couldn't search. Try again."), findsOneWidget);
+    expect(find.text('Couldn’t search. Try again.'), findsOneWidget);
   });
 
   testWidgets('back returns to the Friends tab', (tester) async {

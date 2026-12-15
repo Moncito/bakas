@@ -1823,7 +1823,7 @@
   "@feedEmptyTitleEmphasis": {
     "description": "Italic end of the EmptyFeed heading (Filipino for 'together')."
   },
-  "feedEmptyBody": "Add your barkada to see each other's grids grow. They only see what you choose to share.",
+  "feedEmptyBody": "Add your barkada to see each other’s grids grow. They only see what you choose to share.",
   "@feedEmptyBody": {
     "description": "EmptyFeed body under the heading."
   },
@@ -1863,11 +1863,11 @@
   "@findFriendsNoResults": {
     "description": "FindFriends when nobody's username starts with what was typed."
   },
-  "findFriendsOffline": "You're offline. Searching needs a connection.",
+  "findFriendsOffline": "You’re offline. Searching needs a connection.",
   "@findFriendsOffline": {
     "description": "FindFriends when there is no connection."
   },
-  "findFriendsFailed": "Couldn't search. Try again.",
+  "findFriendsFailed": "Couldn’t search. Try again.",
   "@findFriendsFailed": {
     "description": "FindFriends when the search failed for another reason."
   },

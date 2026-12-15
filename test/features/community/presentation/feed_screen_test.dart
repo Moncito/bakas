@@ -33,7 +33,7 @@ void main() {
     expect(find.text('Habits are easier sabay.'), findsOneWidget);
     expect(
       find.text(
-        "Add your barkada to see each other's grids grow. They only see "
+        'Add your barkada to see each other’s grids grow. They only see '
         'what you choose to share.',
       ),
       findsOneWidget,
