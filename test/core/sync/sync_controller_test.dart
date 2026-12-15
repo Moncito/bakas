@@ -72,6 +72,8 @@ void main() {
     controller.start();
     await settle(30);
     expect(controller.lastOutcome, SyncOutcome.offline);
+    // Home's banner listens to this.
+    expect(controller.status.value, SyncOutcome.offline);
 
     server.failWith = null;
     await settle();
