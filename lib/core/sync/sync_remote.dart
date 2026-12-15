@@ -6,7 +6,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// A row as Supabase stores it: column name → JSON value.
 typedef RemoteRow = Map<String, dynamic>;
 
-/// The server side of sync: Supabase's `habits` and `check_ins` tables.
+/// The server side of sync: Supabase's `habits` and `check_ins` tables, and
+/// the user's own row in `users` (profile).
 ///
 /// Rules live on the server (migration `…_create_habits_and_check_ins`):
 /// last write wins on `updated_at`, ids never change, and `synced_at` is the
@@ -24,6 +25,14 @@ abstract interface class SyncRemote {
 
   /// Check-ins written after [since] (oldest first), at most [limit].
   Future<List<RemoteRow>> checkInsSince(DateTime? since, {required int limit});
+
+  /// The user's own profile row (`display_name`, `bio`, `square_light`,
+  /// `updated_at`), or null if the server has none.
+  Future<RemoteRow?> fetchProfile(String userId);
+
+  /// Saves the user's editable profile fields; the server stamps
+  /// `updated_at`.
+  Future<void> updateProfile(String userId, RemoteRow fields);
 }
 
 /// [SyncRemote] over Supabase (PostgREST + RLS: users only see their own).
@@ -50,6 +59,17 @@ class SupabaseSyncRemote implements SyncRemote {
     DateTime? since, {
     required int limit,
   }) => _since('check_ins', since, limit);
+
+  @override
+  Future<RemoteRow?> fetchProfile(String userId) => _client
+      .from('users')
+      .select('display_name, bio, square_light, updated_at')
+      .eq('id', userId)
+      .maybeSingle();
+
+  @override
+  Future<void> updateProfile(String userId, RemoteRow fields) =>
+      _client.from('users').update(fields).eq('id', userId);
 
   Future<List<RemoteRow>> _since(
     String table,

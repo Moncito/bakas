@@ -8,6 +8,9 @@ class FakeSyncServer implements SyncRemote {
   final Map<String, RemoteRow> habits = {};
   final Map<String, RemoteRow> checkIns = {};
 
+  /// `users` rows by id (only the profile columns).
+  final Map<String, RemoteRow> profiles = {};
+
   /// When set, every call throws it (e.g. a `SocketException`).
   Exception? failWith;
 
@@ -22,6 +25,22 @@ class FakeSyncServer implements SyncRemote {
 
   void _check() {
     if (failWith case final error?) throw error;
+  }
+
+  @override
+  Future<RemoteRow?> fetchProfile(String userId) async {
+    _check();
+    return profiles[userId];
+  }
+
+  @override
+  Future<void> updateProfile(String userId, RemoteRow fields) async {
+    _check();
+    profiles[userId] = {
+      ...?profiles[userId],
+      ...fields,
+      'updated_at': _tick(),
+    };
   }
 
   @override

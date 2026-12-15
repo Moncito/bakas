@@ -10,6 +10,7 @@ import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
 import 'generated/schema_v5.dart' as v5;
+import 'generated/schema_v6.dart' as v6;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -267,4 +268,33 @@ void main() {
       );
     },
   );
+
+  // v5 → v6 adds `profiles` (the user's own profile, offline): everything
+  // else stays, and the new table starts empty.
+  test('migration from v5 to v6 keeps data, adds an empty profiles', () async {
+    const entry = v5.DayEntriesData(
+      userId: 'u1',
+      date: '2026-12-06',
+      mood: 3,
+      line: 'Long shift.',
+      createdAt: '2026-12-06T14:00:00.000Z',
+      updatedAt: '2026-12-06T14:00:00.000Z',
+    );
+
+    await verifier.testWithDataIntegrity(
+      oldVersion: 5,
+      newVersion: 6,
+      createOld: v5.DatabaseAtV5.new,
+      createNew: v6.DatabaseAtV6.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) => batch.insertAll(oldDb.dayEntries, [entry]),
+      validateItems: (newDb) async {
+        expect(
+          (await newDb.select(newDb.dayEntries).get()).single.line,
+          'Long shift.',
+        );
+        expect(await newDb.select(newDb.profiles).get(), isEmpty);
+      },
+    );
+  });
 }

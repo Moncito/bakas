@@ -2,13 +2,14 @@ import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/db/tables/day_entries.dart';
 import 'package:bakas/core/db/tables/habits.dart';
+import 'package:bakas/core/db/tables/profiles.dart';
 import 'package:bakas/core/db/tables/settings.dart';
 import 'package:drift/drift.dart';
 
 part 'account_dao.g.dart';
 
 /// Whole-account operations on this phone's data.
-@DriftAccessor(tables: [Habits, CheckIns, Settings, DayEntries])
+@DriftAccessor(tables: [Habits, CheckIns, Settings, DayEntries, Profiles])
 class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
   AccountDao(super.attachedDatabase);
 
@@ -63,6 +64,7 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
     await (delete(checkIns)..where((c) => c.userId.equals(userId))).go();
     await (delete(habits)..where((h) => h.userId.equals(userId))).go();
     await (delete(dayEntries)..where((d) => d.userId.equals(userId))).go();
+    await (delete(profiles)..where((p) => p.userId.equals(userId))).go();
     // Per-user settings end in `.<userId>` (`sync.cursor.<table>.<userId>`,
     // `night.asked.<userId>`).
     await (delete(settings)..where((s) => s.key.like('%.$userId'))).go();

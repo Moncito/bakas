@@ -1,6 +1,7 @@
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/daos/settings_dao.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
+import 'package:bakas/core/db/tables/profiles.dart';
 import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -45,11 +46,18 @@ void main() {
       line: 'private',
     );
     await db.settingsDao.setValue('night.asked.u1', '2026-12-01');
+    await db.profilesDao.saveEdit(
+      userId: 'u1',
+      displayName: 'Sainty',
+      bio: null,
+      squareLight: SquareLight.green,
+    );
 
     final photos = await db.accountDao.eraseUser('u1');
 
     expect(photos, unorderedEquals(['photos/a.jpg', 'photos/b.jpg']));
     expect(await db.select(db.dayEntries).get(), isEmpty);
+    expect(await db.select(db.profiles).get(), isEmpty);
     expect(await db.settingsDao.watchValue('night.asked.u1').first, isNull);
     expect(await db.select(db.habits).get(), isEmpty);
     expect(await db.select(db.checkIns).get(), isEmpty);

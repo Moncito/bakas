@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/db/tables/habits.dart';
+import 'package:bakas/core/db/tables/profiles.dart';
 import 'package:bakas/core/sync/sync_engine.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:drift/drift.dart' show Value;
@@ -322,6 +323,72 @@ void main() {
       await sync(phoneA);
 
       expect(server.habits.values.map((h) => h['name']), ['Morning run']);
+    });
+  });
+
+  group('profile', () {
+    Future<ProfileRow?> profileOf(AppDatabase db) =>
+        db.profilesDao.watchProfile(_user).first;
+
+    test(
+      'an edit on one phone reaches the server and the other phone',
+      () async {
+        await phoneA.profilesDao.saveEdit(
+          userId: _user,
+          displayName: 'Sainty',
+          bio: 'Running before shifts.',
+          squareLight: SquareLight.violet,
+          now: at(0),
+        );
+
+        await sync(phoneA);
+        expect(server.profiles[_user], containsPair('display_name', 'Sainty'));
+        expect(server.profiles[_user], containsPair('square_light', 'violet'));
+        expect((await profileOf(phoneA))!.pendingPush, isFalse);
+
+        await sync(phoneB);
+        final b = (await profileOf(phoneB))!;
+        expect(b.displayName, 'Sainty');
+        expect(b.bio, 'Running before shifts.');
+        expect(b.squareLight, SquareLight.violet);
+      },
+    );
+
+    test("a pull never overwrites an edit that hasn't gone up", () async {
+      server.profiles[_user] = {
+        'display_name': 'Old',
+        'bio': null,
+        'square_light': 'amber',
+        'updated_at': '2026-12-09T07:00:00.000Z',
+      };
+      await phoneA.profilesDao.saveEdit(
+        userId: _user,
+        displayName: 'New',
+        bio: null,
+        squareLight: SquareLight.coral,
+        now: at(5),
+      );
+      server.failWith = null;
+
+      // Offline push: the pull (also offline) can't run either; then online.
+      await phoneA.profilesDao.applyRemote(
+        userId: _user,
+        displayName: 'Old',
+        bio: null,
+        squareLight: SquareLight.amber,
+        updatedAt: at(0),
+      );
+      expect((await profileOf(phoneA))!.displayName, 'New');
+
+      await sync(phoneA);
+      expect(server.profiles[_user], containsPair('display_name', 'New'));
+      expect((await profileOf(phoneA))!.displayName, 'New');
+    });
+
+    test('an unknown square light reads as amber', () {
+      expect(squareLightFromRemote('plaid'), SquareLight.amber);
+      expect(squareLightFromRemote(null), SquareLight.amber);
+      expect(squareLightFromRemote('blue'), SquareLight.blue);
     });
   });
 }

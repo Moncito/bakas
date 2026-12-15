@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/habits.dart';
+import 'package:bakas/core/db/tables/profiles.dart';
 import 'package:bakas/core/sync/sync_remote.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
@@ -54,6 +55,7 @@ class SyncEngine {
 
   Future<SyncOutcome> sync() async {
     try {
+      await _pushProfile();
       // Habits first: check-ins point at them on both sides.
       await _pushHabits();
       await _pushCheckIns();
@@ -70,12 +72,34 @@ class SyncEngine {
           rows.map(checkInFromRemote).toList(),
         ),
       );
+      await _pullProfile();
       return SyncOutcome.synced;
     } on Object catch (error) {
       if (isOfflineError(error)) return SyncOutcome.offline;
       debugPrint('Sync failed: $error');
       return SyncOutcome.failed;
     }
+  }
+
+  /// A profile edit made on this phone goes up first, so the pull below
+  /// can't undo it.
+  Future<void> _pushProfile() async {
+    final pending = await db.profilesDao.pendingProfile(userId);
+    if (pending == null) return;
+    await remote.updateProfile(userId, profileToRemote(pending));
+    await db.profilesDao.markPushed(userId, pending.updatedAt);
+  }
+
+  Future<void> _pullProfile() async {
+    final row = await remote.fetchProfile(userId);
+    if (row == null) return;
+    await db.profilesDao.applyRemote(
+      userId: userId,
+      displayName: row['display_name'] as String?,
+      bio: row['bio'] as String?,
+      squareLight: squareLightFromRemote(row['square_light']),
+      updatedAt: _utc(row['updated_at']),
+    );
   }
 
   Future<void> _pushHabits() async {
@@ -139,6 +163,18 @@ DateTime _utc(Object? value) => DateTime.parse(value! as String).toUtc();
 DateTime? _utcOrNull(Object? value) => value == null ? null : _utc(value);
 
 String? _iso(DateTime? value) => value?.toUtc().toIso8601String();
+
+/// The editable profile fields as the server stores them.
+RemoteRow profileToRemote(ProfileRow p) => {
+  'display_name': p.displayName,
+  'bio': p.bio,
+  'square_light': p.squareLight.name,
+};
+
+/// A server `square_light`, amber for anything unknown.
+SquareLight squareLightFromRemote(Object? value) =>
+    SquareLight.values.where((l) => l.name == value).firstOrNull ??
+    SquareLight.amber;
 
 /// What of a habit goes to the server.
 RemoteRow habitToRemote(HabitRow h) => {
