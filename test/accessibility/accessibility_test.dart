@@ -46,6 +46,7 @@ final List<_Screen> _screens = [
   (name: 'Memories', location: '/memories', status: signedInStatus),
   (name: 'Day', location: '/memories/2026-12-05', status: signedInStatus),
   (name: 'TimeDial', location: '/memories/time-dial', status: signedInStatus),
+  (name: 'Profile', location: '/profile', status: signedInStatus),
   (name: 'Settings', location: '/profile/settings', status: signedInStatus),
   (
     name: 'DeleteAccount',

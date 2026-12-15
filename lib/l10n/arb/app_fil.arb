@@ -256,5 +256,15 @@
   "dayNightLine": "Bago matulog",
   "settingsPrivacy": "PRIVACY",
   "settingsShareUsage": "Ibahagi ang anonymous na paggamit",
-  "settingsShareUsageDetail": "Nakakatulong para gumanda ang Bakas. Hindi kasama ang notes, photos o moods mo."
+  "settingsShareUsageDetail": "Nakakatulong para gumanda ang Bakas. Hindi kasama ang notes, photos o moods mo.",
+  "profileYearLabel": "{year} · ANG TAON MO",
+  "profileGridSemantics": "Ang huling 30 linggo mo: {count, plural, =1{1 araw na lit} other{{count} araw na lit}}",
+  "profileHandleStreak": "@{username} · {days}-araw na streak",
+  "profileHandle": "@{username}",
+  "profileEdit": "I-edit ang profile",
+  "profileShowedUp": "Nagpakita ka nang {count, plural, =1{{count} araw} other{{count} araw}} ngayong taon.",
+  "profileRunLength": "{count, plural, =1{1 araw} other{{count} araw}}",
+  "profileLongestRun": "Ang pinakamahaba mong tuloy-tuloy ay {run}, noong {month}.",
+  "profileLongestRunOngoing": "Ang pinakamahaba mong tuloy-tuloy ay {run}, at tuloy pa rin.",
+  "profileYearEmpty": "Magsisimula ang taon mo sa una mong check-in."
 }

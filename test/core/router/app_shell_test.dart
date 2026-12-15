@@ -4,6 +4,7 @@ import 'package:bakas/core/router/stub_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:bakas/features/memories/presentation/day_screen.dart';
 import 'package:bakas/features/memories/presentation/memories_screen.dart';
+import 'package:bakas/features/profile/presentation/profile_screen.dart';
 import 'package:bakas/shared/widgets/bakas_tab_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -53,7 +54,7 @@ void main() {
 
       await tester.tap(find.text('You'));
       await tester.pumpAndSettle();
-      expect(stubFor(AppRoute.profile), findsOneWidget);
+      expect(find.byType(ProfileScreen), findsOneWidget);
 
       await tester.tap(find.text('Today'));
       await tester.pumpAndSettle();

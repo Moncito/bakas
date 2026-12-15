@@ -17,6 +17,7 @@ import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
 import 'package:bakas/features/onboarding/presentation/username_screen.dart';
 import 'package:bakas/features/profile/presentation/delete_account_screen.dart';
+import 'package:bakas/features/profile/presentation/profile_screen.dart';
 import 'package:bakas/features/profile/presentation/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -137,6 +138,7 @@ void main() {
             AppRoute.memories => find.byType(MemoriesScreen),
             AppRoute.timeDial => find.byType(TimeDialScreen),
             AppRoute.settings => find.byType(SettingsScreen),
+            AppRoute.profile => find.byType(ProfileScreen),
             AppRoute.night => find.byType(NightScreen),
             AppRoute.deleteAccount => find.byType(DeleteAccountScreen),
             _ => stubFor(route),
@@ -193,7 +195,7 @@ void main() {
       expect(find.byType(SettingsScreen), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Back'));
       await tester.pumpAndSettle();
-      expect(stubFor(AppRoute.profile), findsOneWidget);
+      expect(find.byType(ProfileScreen), findsOneWidget);
     });
 
     testWidgets('unknown locations go home', (tester) async {
