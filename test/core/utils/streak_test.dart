@@ -138,4 +138,58 @@ void main() {
       (current: 1, best: 3, total: 4),
     );
   });
+
+  group('schedules (isDue)', () {
+    // Mon/Wed/Fri (0 = Sunday); 7 Dec 2026 is a Monday.
+    final monWedFri = dueOn(const [1, 3, 5]);
+
+    test('days a habit is not due are skipped, not breaks', () {
+      expect(
+        currentStreak(
+          days(['2026-11-30', '2026-12-02', '2026-12-04', '2026-12-07']),
+          today: today,
+          isDue: monWedFri,
+        ),
+        4,
+      );
+    });
+
+    test('a missed due day breaks the streak', () {
+      expect(
+        currentStreak(
+          days(['2026-11-30', '2026-12-04', '2026-12-07']),
+          today: today,
+          isDue: monWedFri,
+        ),
+        2,
+      );
+    });
+
+    test('bestStreak skips days not due', () {
+      expect(
+        bestStreak(
+          days(['2026-11-30', '2026-12-02', '2026-12-04']),
+          today: today,
+          isDue: monWedFri,
+        ),
+        3,
+      );
+    });
+
+    test('dueOn(null) is every day', () {
+      expect(dueOn(null)(today), isTrue);
+      expect(monWedFri(today.addDays(1)), isFalse);
+    });
+  });
+
+  test('streakStats: frozen days keep streaks, not the total', () {
+    expect(
+      streakStats(
+        days(['2026-12-04', '2026-12-05', '2026-12-07']),
+        today: today,
+        frozen: days(['2026-12-06']),
+      ),
+      (current: 4, best: 4, total: 3),
+    );
+  });
 }

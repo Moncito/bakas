@@ -272,4 +272,74 @@ void main() {
       expect((await first().first)?.iso, '2026-12-06');
     });
   });
+
+  group('streak freezes', () {
+    Future<void> freeze(LocalDate date) => db.checkInsDao.freeze(
+      habitId: habitId,
+      userId: 'u1',
+      date: date,
+      now: t1,
+    );
+
+    test('a frozen day is stored and watched, not lit', () async {
+      await freeze(day1);
+
+      final frozen = await db.checkInsDao
+          .watchFrozen('u1', from: day1, to: day2)
+          .first;
+      expect(frozen.single.checkedDate, day1.iso);
+      expect(frozen.single.frozen, isTrue);
+      expect(
+        await db.checkInsDao.watchCheckIns(habitId, from: day1, to: day2).first,
+        isEmpty,
+      );
+      expect(
+        await db.checkInsDao
+            .watchUserCheckIns('u1', from: day1, to: day2)
+            .first,
+        isEmpty,
+      );
+      expect(await db.checkInsDao.watchDay('u1', day1).first, isEmpty);
+      expect(await db.checkInsDao.watchFirstCheckInDate('u1').first, isNull);
+    });
+
+    test('freezing a checked-in day leaves the check-in alone', () async {
+      await checkIn(day1, note: 'Ran');
+      await freeze(day1);
+
+      final row = (await allRows()).single;
+      expect(row.frozen, isFalse);
+      expect(row.note, 'Ran');
+      expect(row.updatedAt, t0);
+    });
+
+    test('checking in a frozen day makes it a real check-in', () async {
+      await freeze(day1);
+      await checkIn(day1, now: t2);
+
+      final row = (await allRows()).single;
+      expect(row.frozen, isFalse);
+      expect(
+        await db.checkInsDao.watchFrozen('u1', from: day1, to: day1).first,
+        isEmpty,
+      );
+    });
+
+    test('undo does not remove a freeze', () async {
+      await freeze(day1);
+      await db.checkInsDao.undoCheckIn(habitId: habitId, date: day1, now: t2);
+
+      expect((await allRows()).single.deletedAt, isNull);
+    });
+
+    test('freezing an undone day revives it as frozen', () async {
+      await checkIn(day1);
+      await db.checkInsDao.undoCheckIn(habitId: habitId, date: day1, now: t1);
+      await freeze(day1);
+
+      final row = (await allRows()).single;
+      expect(row.frozen, isTrue);
+      expect(row.deletedAt, isNull);
+    });
+  });
 }

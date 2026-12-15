@@ -1447,5 +1447,110 @@
   "splashSemantics": "Bakas. Tap to continue.",
   "@splashSemantics": {
     "description": "Screen-reader label of the Splash screen; tapping anywhere skips it."
+  },
+  "streakBrokenClose": "Close",
+  "@streakBrokenClose": {
+    "description": "StreakBroken: screen-reader label of the close button."
+  },
+  "streakBrokenMissed": "You missed yesterday · {habit}",
+  "@streakBrokenMissed": {
+    "description": "StreakBroken: label over the title with the habit's name (shown in capitals).",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "streakBrokenStripMissed": "Your last two weeks. Yesterday was missed; today is still open.",
+  "@streakBrokenStripMissed": {
+    "description": "StreakBroken: screen-reader label of the two-week strip before choosing."
+  },
+  "streakBrokenStripFrozen": "Your last two weeks. Yesterday is covered by a freeze; today is still open.",
+  "@streakBrokenStripFrozen": {
+    "description": "StreakBroken: screen-reader label of the two-week strip after using a freeze."
+  },
+  "streakBrokenTitle": "Okay lang. Life happens.",
+  "@streakBrokenTitle": {
+    "description": "StreakBroken: title while choosing how to continue."
+  },
+  "streakBrokenTitleEmphasis": "Life happens.",
+  "@streakBrokenTitleEmphasis": {
+    "description": "StreakBroken: the part of streakBrokenTitle shown in italics (must appear in it)."
+  },
+  "streakBrokenBody": "{count} days is still {count} days. Missing one doesn’t erase them. Pick how you want to continue:",
+  "@streakBrokenBody": {
+    "description": "StreakBroken: body while choosing; count is the streak that broke (3 or more).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakBrokenFrozenTitle": "Streak saved.",
+  "@streakBrokenFrozenTitle": {
+    "description": "StreakBroken: title after using a streak freeze."
+  },
+  "streakBrokenFrozenTitleEmphasis": "saved.",
+  "@streakBrokenFrozenTitleEmphasis": {
+    "description": "StreakBroken: the part of streakBrokenFrozenTitle shown in italics (must appear in it)."
+  },
+  "streakBrokenFrozenBody": "Yesterday is covered by a freeze. Your {count}-day streak continues — today keeps it going.",
+  "@streakBrokenFrozenBody": {
+    "description": "StreakBroken: body after using a freeze.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakBrokenFreshTitle": "Day 1, again.",
+  "@streakBrokenFreshTitle": {
+    "description": "StreakBroken: title after choosing to start fresh."
+  },
+  "streakBrokenFreshTitleEmphasis": "again.",
+  "@streakBrokenFreshTitleEmphasis": {
+    "description": "StreakBroken: the part of streakBrokenFreshTitle shown in italics (must appear in it)."
+  },
+  "streakBrokenFreshBody": "Your past {count} days stay lit on your grid. Today starts a new run.",
+  "@streakBrokenFreshBody": {
+    "description": "StreakBroken: body after choosing to start fresh.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "streakBrokenFreeze": "Use a streak freeze",
+  "@streakBrokenFreeze": {
+    "description": "StreakBroken: option that covers yesterday with a freeze."
+  },
+  "streakBrokenFreezeDetail": "Keeps your {count} days. {left} left this month.",
+  "@streakBrokenFreezeDetail": {
+    "description": "StreakBroken: under the freeze option; left is how many freezes are left this month.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "left": {
+        "type": "int"
+      }
+    }
+  },
+  "streakBrokenNoFreezes": "No freezes left this month",
+  "@streakBrokenNoFreezes": {
+    "description": "StreakBroken: under the freeze option when this month's freeze is used."
+  },
+  "streakBrokenFresh": "Start fresh today",
+  "@streakBrokenFresh": {
+    "description": "StreakBroken: option that lets the streak go."
+  },
+  "streakBrokenFreshDetail": "Your {count} days stay on your grid forever.",
+  "@streakBrokenFreshDetail": {
+    "description": "StreakBroken: under the start-fresh option.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

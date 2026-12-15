@@ -51,6 +51,11 @@ final List<_Screen> _screens = [
   (name: 'CreateHabit', location: '/habits/new', status: signedInStatus),
   (name: 'HabitDetail', location: '/habits/{habit}', status: signedInStatus),
   (name: 'EditHabit', location: '/habits/{habit}/edit', status: signedInStatus),
+  (
+    name: 'StreakBroken',
+    location: '/habits/{habit}/streak-broken',
+    status: signedInStatus,
+  ),
   (name: 'Memories', location: '/memories', status: signedInStatus),
   (name: 'Day', location: '/memories/2026-12-05', status: signedInStatus),
   (name: 'TimeDial', location: '/memories/time-dial', status: signedInStatus),

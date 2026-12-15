@@ -10,6 +10,7 @@ import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
 import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
+import 'package:bakas/features/habits/presentation/streak_broken_screen.dart';
 import 'package:bakas/features/memories/presentation/day_screen.dart';
 import 'package:bakas/features/memories/presentation/memories_screen.dart';
 import 'package:bakas/features/memories/presentation/time_dial_screen.dart';
@@ -148,6 +149,7 @@ void main() {
             AppRoute.night => find.byType(NightScreen),
             AppRoute.deleteAccount => find.byType(DeleteAccountScreen),
             AppRoute.editProfile => find.byType(EditProfileScreen),
+            AppRoute.streakBroken => find.byType(StreakBrokenScreen),
             _ => stubFor(route),
           },
           findsOneWidget,

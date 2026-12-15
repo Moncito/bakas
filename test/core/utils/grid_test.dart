@@ -101,4 +101,20 @@ void main() {
       {d('2026-12-07'): 2, d('2026-12-06'): 1},
     );
   });
+
+  test('frozen days are marked, and stay unlit', () {
+    final grid = buildGrid(
+      today: d('2026-12-07'),
+      weeks: 2,
+      counts: {d('2026-12-06'): 1},
+      frozen: {d('2026-12-05')},
+    );
+    final days = {
+      for (final week in grid)
+        for (final day in week.days) day.date: day,
+    };
+    expect(days[d('2026-12-05')]!.frozen, isTrue);
+    expect(days[d('2026-12-05')]!.count, 0);
+    expect(days[d('2026-12-06')]!.frozen, isFalse);
+  });
 }

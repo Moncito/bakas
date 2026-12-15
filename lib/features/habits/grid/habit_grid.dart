@@ -271,6 +271,11 @@ class HabitGridPainter extends CustomPainter {
           continue;
         }
 
+        if (day.frozen && day.count == 0) {
+          _paintFrozen(canvas, square);
+          continue;
+        }
+
         if (habitColor != null) {
           fill.color = day.count > 0 ? habitColor! : palette.gridEmpty;
         } else {
@@ -280,6 +285,19 @@ class HabitGridPainter extends CustomPainter {
         canvas.drawRRect(square, fill);
       }
     }
+  }
+
+  /// A day kept by a streak freeze: ice blue with a blue outline.
+  void _paintFrozen(Canvas canvas, RRect square) {
+    canvas
+      ..drawRRect(square, Paint()..color = FreezeColors.ice)
+      ..drawRRect(
+        square.deflate(0.75),
+        Paint()
+          ..color = FreezeColors.iceInk
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
+      );
   }
 
   /// White square, 2 px accent border, and a ring that swells 0 → 4 px and

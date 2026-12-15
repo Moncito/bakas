@@ -25,6 +25,7 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
         (c) =>
             c.habitId.equals(habitId) &
             c.deletedAt.isNull() &
+            c.frozen.equals(false) &
             c.checkedDate.isBetweenValues(from.iso, to.iso),
       )
       ..orderBy([(c) => OrderingTerm.asc(c.checkedDate)]);
@@ -43,6 +44,7 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
         (c) =>
             c.userId.equals(userId) &
             c.deletedAt.isNull() &
+            c.frozen.equals(false) &
             c.checkedDate.isBetweenValues(from.iso, to.iso),
       );
     return query.watch();
@@ -55,7 +57,8 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
         (c) =>
             c.userId.equals(userId) &
             c.checkedDate.equals(date.iso) &
-            c.deletedAt.isNull(),
+            c.deletedAt.isNull() &
+            c.frozen.equals(false),
       );
     return query.watch();
   }
@@ -66,7 +69,11 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
     final first = checkIns.checkedDate.min();
     final query = selectOnly(checkIns)
       ..addColumns([first])
-      ..where(checkIns.userId.equals(userId) & checkIns.deletedAt.isNull());
+      ..where(
+        checkIns.userId.equals(userId) &
+            checkIns.deletedAt.isNull() &
+            checkIns.frozen.equals(false),
+      );
     return query.watchSingle().map((row) {
       final iso = row.read(first);
       return iso == null ? null : LocalDate.parse(iso);
@@ -88,6 +95,7 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
             checkIns.userId.equals(userId) &
                 checkIns.checkedDate.equals(date.iso) &
                 checkIns.deletedAt.isNull() &
+                checkIns.frozen.equals(false) &
                 habits.deletedAt.isNull(),
           )
           ..orderBy([OrderingTerm.asc(checkIns.createdAt)]);
@@ -130,6 +138,8 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
             photoPath: Value.absentIfNull(photoPath),
             mood: Value.absentIfNull(mood),
             deletedAt: const Value(null),
+            // A real check-in on a frozen day replaces the freeze.
+            frozen: const Value(false),
             updatedAt: Value(timestamp),
           ),
         );
@@ -154,6 +164,65 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
+  /// The user's live streak freezes between [from] and [to] (inclusive) —
+  /// days that keep a streak going without being lit.
+  Stream<List<CheckInRow>> watchFrozen(
+    String userId, {
+    required LocalDate from,
+    required LocalDate to,
+  }) {
+    final query = select(checkIns)
+      ..where(
+        (c) =>
+            c.userId.equals(userId) &
+            c.deletedAt.isNull() &
+            c.frozen.equals(true) &
+            c.checkedDate.isBetweenValues(from.iso, to.iso),
+      );
+    return query.watch();
+  }
+
+  /// Covers [date] for [habitId] with a streak freeze. A day already
+  /// checked in stays a real check-in.
+  Future<void> freeze({
+    required String habitId,
+    required String userId,
+    required LocalDate date,
+    DateTime? now,
+  }) {
+    final timestamp = (now ?? DateTime.now()).toUtc();
+    return transaction(() async {
+      final existing =
+          await (select(checkIns)..where(
+                (c) =>
+                    c.habitId.equals(habitId) & c.checkedDate.equals(date.iso),
+              ))
+              .getSingleOrNull();
+      if (existing != null) {
+        if (existing.deletedAt == null && !existing.frozen) return;
+        await (update(checkIns)..where((c) => c.id.equals(existing.id))).write(
+          CheckInsCompanion(
+            frozen: const Value(true),
+            deletedAt: const Value(null),
+            updatedAt: Value(timestamp),
+          ),
+        );
+        return;
+      }
+      await into(checkIns).insert(
+        CheckInsCompanion.insert(
+          id: newId(),
+          habitId: habitId,
+          userId: userId,
+          checkedDate: date.iso,
+          frozen: const Value(true),
+          createdAt: timestamp,
+          updatedAt: timestamp,
+        ),
+      );
+    });
+  }
+
   /// Undoes the check-in for [habitId] on [date], if there is one.
   Future<void> undoCheckIn({
     required String habitId,
@@ -165,7 +234,8 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
           (c) =>
               c.habitId.equals(habitId) &
               c.checkedDate.equals(date.iso) &
-              c.deletedAt.isNull(),
+              c.deletedAt.isNull() &
+              c.frozen.equals(false),
         ))
         .write(
           CheckInsCompanion(

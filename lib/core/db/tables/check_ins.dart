@@ -30,6 +30,10 @@ class CheckIns extends Table with SyncColumns {
   /// How the day felt. Private, never synced. Added in schema v2.
   IntColumn get mood => intEnum<Mood>().nullable()();
 
+  /// A streak freeze: keeps the habit's streak going but isn't a day lit
+  /// (decided Dec 2026: one a month across all habits). Synced.
+  BoolColumn get frozen => boolean().withDefault(const Constant(false))();
+
   @override
   List<Set<Column<Object>>> get uniqueKeys => [
     {habitId, checkedDate},

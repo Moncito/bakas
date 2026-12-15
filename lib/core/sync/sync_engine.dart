@@ -208,12 +208,14 @@ HabitsCompanion habitFromRemote(RemoteRow r) => HabitsCompanion(
   deletedAt: Value(_utcOrNull(r['deleted_at'])),
 );
 
-/// What of a check-in goes to the server: never the note, photo or mood.
+/// What of a check-in goes to the server: whether it's a streak freeze, but
+/// never the note, photo or mood.
 RemoteRow checkInToRemote(CheckInRow c) => {
   'id': c.id,
   'habit_id': c.habitId,
   'user_id': c.userId,
   'checked_date': c.checkedDate,
+  'frozen': c.frozen,
   'created_at': _iso(c.createdAt),
   'updated_at': _iso(c.updatedAt),
   'deleted_at': _iso(c.deletedAt),
@@ -225,6 +227,7 @@ CheckInsCompanion checkInFromRemote(RemoteRow r) => CheckInsCompanion(
   habitId: Value(r['habit_id'] as String),
   userId: Value(r['user_id'] as String),
   checkedDate: Value(r['checked_date'] as String),
+  frozen: Value(r['frozen'] as bool? ?? false),
   createdAt: Value(_utc(r['created_at'])),
   updatedAt: Value(_utc(r['updated_at'])),
   deletedAt: Value(_utcOrNull(r['deleted_at'])),
