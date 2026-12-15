@@ -170,6 +170,7 @@ class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
 
           // Only what syncs; private columns stay as they are.
           final public = CheckInsCompanion(
+            frozen: r.frozen,
             deletedAt: r.deletedAt,
             updatedAt: r.updatedAt,
             syncedUpdatedAt: Value(updatedAt),

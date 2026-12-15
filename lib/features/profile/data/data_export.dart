@@ -108,6 +108,8 @@ String exportJson({
           'note': c.note,
           'mood': c.mood?.name,
           'photo': c.photoPath,
+          // A streak freeze: kept the streak, wasn't a check-in.
+          'frozen': c.frozen,
           'createdAt': c.createdAt.toUtc().toIso8601String(),
         },
     ],

@@ -187,6 +187,35 @@ void main() {
       expect((await checkInsOf(phoneB)).single.deletedAt, isNotNull);
     });
 
+    test('a streak freeze reaches the other phone as frozen', () async {
+      final id = await addHabit(phoneA);
+      await sync(phoneA);
+      await sync(phoneB);
+
+      await phoneA.checkInsDao.freeze(
+        habitId: id,
+        userId: _user,
+        date: _day,
+        now: at(1),
+      );
+      await sync(phoneA);
+      expect(server.checkIns.values.single['frozen'], isTrue);
+      await sync(phoneB);
+
+      expect((await checkInsOf(phoneB)).single.frozen, isTrue);
+
+      // Checking in that day later makes it a real check-in everywhere.
+      await phoneB.checkInsDao.checkIn(
+        habitId: id,
+        userId: _user,
+        date: _day,
+        now: at(2),
+      );
+      await sync(phoneB);
+      await sync(phoneA);
+      expect((await checkInsOf(phoneA)).single.frozen, isFalse);
+    });
+
     test('reads every page and remembers where it stopped', () async {
       for (var i = 0; i < 5; i++) {
         await addHabit(phoneA, name: 'Habit $i', minute: i);

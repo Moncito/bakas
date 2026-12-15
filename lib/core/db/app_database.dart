@@ -40,7 +40,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump when a table changes, then run
   /// `dart run drift_dev make-migrations` and write the migration step.
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -66,6 +66,10 @@ class AppDatabase extends _$AppDatabase {
       // v6: the user's own profile, for the You tab offline.
       from5To6: (m, schema) async {
         await m.createTable(schema.profiles);
+      },
+      // v7: streak freezes (a check-in marked frozen).
+      from6To7: (m, schema) async {
+        await m.addColumn(schema.checkIns, schema.checkIns.frozen);
       },
     ),
     beforeOpen: (details) async {
