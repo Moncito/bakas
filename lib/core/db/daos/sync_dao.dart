@@ -192,6 +192,18 @@ class SyncDao extends DatabaseAccessor<AppDatabase> with _$SyncDaoMixin {
         }
       });
 
+  /// The check-in for [habitId] on [date] (`yyyy-MM-dd`), tombstoned or
+  /// not, or null if there is none.
+  Future<CheckInRow?> checkInOn(String habitId, String date) =>
+      (select(checkIns)..where(
+            (c) => c.habitId.equals(habitId) & c.checkedDate.equals(date),
+          ))
+          .getSingleOrNull();
+
+  /// Whether [checkIn]'s current version is on the server.
+  bool isPushed(CheckInRow checkIn) =>
+      checkIn.syncedUpdatedAt == checkIn.updatedAt;
+
   /// The pull cursor stored under [key] (server time), or null.
   Future<DateTime?> cursor(String key) async {
     final row = await (select(

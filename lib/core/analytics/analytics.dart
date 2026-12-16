@@ -12,6 +12,9 @@ abstract final class AnalyticsEvent {
   static const String signedUp = 'signed_up';
   static const String habitCreated = 'habit_created';
   static const String checkedIn = 'checked_in';
+
+  /// A check-in photo shared with friends (the check-in sheet's switch).
+  static const String checkInShared = 'check_in_shared';
   static const String dayOpened = 'day_opened';
   static const String timeDialUsed = 'time_dial_used';
   static const String nightAnswered = 'night_answered';
@@ -22,6 +25,9 @@ abstract final class AnalyticsEvent {
 
   /// Followed (`following: true`) or unfollowed (`false`) someone.
   static const String followed = 'followed';
+
+  /// Grooved a friend's post (not sent when taking a groove back).
+  static const String grooved = 'grooved';
 }
 
 /// Usage analytics. [NoAnalytics] when PostHog isn't configured (and in

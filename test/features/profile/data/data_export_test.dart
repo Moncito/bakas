@@ -131,6 +131,56 @@ void main() {
     expect(json['checkIns'], isEmpty);
   });
 
+  test('lists the photos shared with friends, metadata only', () async {
+    final habit = await db.habitsDao.createHabit(
+      userId: 'u1',
+      name: 'Morning run',
+      icon: 'move',
+      color: HabitColor.coral.hex,
+    );
+    File('${photos.path}/photos/a.jpg')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([1, 2, 3]);
+    await db.checkInsDao.checkIn(
+      habitId: habit,
+      userId: 'u1',
+      date: LocalDate.parse('2026-12-01'),
+      photoPath: 'photos/a.jpg',
+    );
+    await db.sharedPhotosDao.share(
+      userId: 'u1',
+      habitId: habit,
+      date: LocalDate.parse('2026-12-01'),
+      photoPath: 'photos/a.jpg',
+      id: () => 's1',
+      now: DateTime.utc(2026, 12, 1, 8),
+    );
+    await db.sharedPhotosDao.markUploaded('s1', DateTime.utc(2026, 12, 1, 9));
+
+    final zip = await export.build(userId: 'u1', username: 'sainty');
+
+    final archive = ZipDecoder().decodeBytes(zip.readAsBytesSync());
+    // The photo is zipped once, with its check-in.
+    expect(
+      archive.files.map((f) => f.name),
+      unorderedEquals(['bakas.json', 'photos/a.jpg']),
+    );
+    final json =
+        jsonDecode(utf8.decode(archive.findFile('bakas.json')!.content))
+            as Map<String, dynamic>;
+    expect(json['sharedPhotos'], [
+      {
+        'id': 's1',
+        'habitId': habit,
+        'habit': 'Morning run',
+        'date': '2026-12-01',
+        'photo': 'photos/a.jpg',
+        'sharedAt': '2026-12-01T08:00:00.000Z',
+        'uploadedAt': '2026-12-01T09:00:00.000Z',
+      },
+    ]);
+  });
+
   test('an account with nothing yet still exports', () async {
     final zip = await export.build(userId: 'u1', username: 'sainty');
 
@@ -140,5 +190,6 @@ void main() {
             as Map<String, dynamic>;
     expect(json['habits'], isEmpty);
     expect(json['checkIns'], isEmpty);
+    expect(json['sharedPhotos'], isEmpty);
   });
 }

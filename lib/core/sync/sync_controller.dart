@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/media/photo_store.dart';
 import 'package:bakas/core/sync/sync_engine.dart';
 import 'package:bakas/core/sync/sync_remote.dart';
 import 'package:bakas/features/auth/data/auth_providers.dart';
@@ -108,6 +109,11 @@ final Provider<SyncController?> syncControllerProvider =
           db: ref.watch(appDatabaseProvider),
           remote: remote,
           userId: user.userId,
+          readPhoto: (path) async {
+            final root = await ref.read(documentsDirectoryProvider.future);
+            final file = resolvePhoto(root, path);
+            return file.existsSync() ? file.readAsBytes() : null;
+          },
         ),
       )..start();
       ref.onDispose(controller.dispose);

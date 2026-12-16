@@ -49,6 +49,7 @@ class DataExport {
       checkIns: data.checkIns,
       days: data.days,
       imported: data.imported,
+      shared: data.shared,
     );
     final root = await photosRoot();
     final photos = <String>[
@@ -82,6 +83,7 @@ String exportJson({
   required List<CheckInRow> checkIns,
   List<DayEntryRow> days = const [],
   List<ImportedPhotoRow> imported = const [],
+  List<SharedPhotoRow> shared = const [],
 }) {
   final habitNames = {for (final h in habits) h.id: h.name};
   final doc = {
@@ -126,6 +128,20 @@ String exportJson({
     'importedPhotos': [
       for (final i in imported)
         {'date': i.date, 'takenAt': i.takenAt, 'photo': i.photoPath},
+    ],
+    // Check-in photos shared with followers (the photos themselves are
+    // under `photos/` with their check-ins).
+    'sharedPhotos': [
+      for (final s in shared)
+        {
+          'id': s.id,
+          'habitId': s.habitId,
+          'habit': habitNames[s.habitId],
+          'date': s.date,
+          'photo': s.photoPath,
+          'sharedAt': s.createdAt.toUtc().toIso8601String(),
+          'uploadedAt': s.uploadedAt?.toUtc().toIso8601String(),
+        },
     ],
   };
   return const JsonEncoder.withIndent('  ').convert(doc);

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:bakas/core/demo/demo_mode.dart';
 import 'package:bakas/core/supabase/supabase_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,8 +8,9 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 /// A row as Supabase stores it: column name → JSON value.
 typedef RemoteRow = Map<String, dynamic>;
 
-/// The server side of sync: Supabase's `habits` and `check_ins` tables, and
-/// the user's own row in `users` (profile).
+/// The server side of sync: Supabase's `habits` and `check_ins` tables, the
+/// user's own row in `users` (profile), and the photos they chose to share
+/// (`posts` and the `shared-photos` bucket).
 ///
 /// Rules live on the server (migration `…_create_habits_and_check_ins`):
 /// last write wins on `updated_at`, ids never change, and `synced_at` is the
@@ -43,7 +46,21 @@ abstract interface class SyncRemote {
   /// Saves the user's editable profile fields; the server stamps
   /// `updated_at`.
   Future<void> updateProfile(String userId, RemoteRow fields);
+
+  /// Uploads a shared photo (JPEG) to the `shared-photos` bucket at
+  /// [objectPath] (`<user_id>/<habit_id>_<day>.jpg`), replacing what's
+  /// there.
+  Future<void> uploadSharedPhoto(String objectPath, Uint8List bytes);
+
+  /// Inserts a `posts` row (`id`, `habit_id`, `checked_date`,
+  /// `photo_path`). A post already there (same id or habit and day) counts
+  /// as done.
+  Future<void> insertPost(RemoteRow row);
 }
+
+/// The `shared-photos` Storage bucket (migration
+/// `…_create_posts_and_grooves`).
+const String sharedPhotosBucket = 'shared-photos';
 
 /// [SyncRemote] over Supabase (PostgREST + RLS: users only see their own).
 class SupabaseSyncRemote implements SyncRemote {
@@ -84,6 +101,26 @@ class SupabaseSyncRemote implements SyncRemote {
   @override
   Future<void> updateProfile(String userId, RemoteRow fields) =>
       _client.from('users').update(fields).eq('id', userId);
+
+  @override
+  Future<void> uploadSharedPhoto(String objectPath, Uint8List bytes) => _client
+      .storage
+      .from(sharedPhotosBucket)
+      .uploadBinary(
+        objectPath,
+        bytes,
+        fileOptions: const FileOptions(upsert: true, contentType: 'image/jpeg'),
+      );
+
+  @override
+  Future<void> insertPost(RemoteRow row) async {
+    try {
+      await _client.from('posts').insert(row);
+    } on PostgrestException catch (e) {
+      // unique_violation: posted on an earlier run (or another phone).
+      if (e.code != '23505') rethrow;
+    }
+  }
 
   Future<List<RemoteRow>> _since(
     String table,

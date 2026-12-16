@@ -3,6 +3,7 @@ import 'package:bakas/core/db/tables/profiles.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/community/data/demo_friends_repository.dart';
 import 'package:bakas/features/community/data/friends_repository.dart';
+import 'package:bakas/features/community/domain/feed.dart';
 import 'package:bakas/features/community/domain/friend.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -58,6 +59,156 @@ void main() {
     expect(habit.customDays, [1, 3, 5]);
     expect(grid.checkIns, hasLength(2));
     expect(grid.frozenDays, {LocalDate.parse('2026-12-05')});
+  });
+
+  group('feedFromRemote', () {
+    Map<String, dynamic> post(
+      String id, {
+      String user = 'bea',
+      String habit = 'gym',
+      String day = '2026-12-06',
+      String at = '2026-12-06T02:00:00+00:00',
+    }) => {
+      'id': id,
+      'user_id': user,
+      'habit_id': habit,
+      'checked_date': day,
+      'photo_path': '$user/${habit}_$day.jpg',
+      'created_at': at,
+    };
+
+    final users = [
+      {
+        'id': 'bea',
+        'username': 'beasantos',
+        'display_name': 'Bea Santos',
+        'square_light': 'green',
+        'grid_public': true,
+      },
+      {
+        'id': 'migo',
+        'username': 'migoreyes',
+        'display_name': null,
+        'square_light': 'blue',
+        'grid_public': true,
+      },
+    ];
+    final habits = [
+      {
+        'id': 'gym',
+        'name': 'Gym',
+        'color': '#1E8A3E',
+        'frequency': 'daily',
+        'custom_days': null,
+      },
+      {
+        'id': 'read',
+        'name': 'Read',
+        'color': '#2AA8E8',
+        'frequency': 'daily',
+        'custom_days': null,
+      },
+    ];
+    // Gym: 1–6 Dec, then 7 Dec (after the post); a freeze on 30 Nov.
+    final checkIns = [
+      for (var d = 1; d <= 7; d++)
+        {
+          'habit_id': 'gym',
+          'checked_date': '2026-12-0$d',
+          'frozen': false,
+        },
+      {'habit_id': 'gym', 'checked_date': '2026-11-30', 'frozen': true},
+      {'habit_id': 'read', 'checked_date': '2026-12-05', 'frozen': false},
+    ];
+
+    FeedPage map(
+      List<Map<String, dynamic>> posts, {
+      List<Map<String, dynamic>> grooves = const [],
+      Map<String, String> photoUrls = const {},
+    }) => feedFromRemote(
+      posts: posts,
+      users: users,
+      habits: habits,
+      checkIns: checkIns,
+      grooves: grooves,
+      photoUrls: photoUrls,
+      viewerId: 'me',
+    );
+
+    test('reads a post with its author, habit and photo', () {
+      final page = map(
+        [post('p1')],
+        photoUrls: {'bea/gym_2026-12-06.jpg': 'https://signed/1'},
+      );
+
+      expect(page.followsAnyone, isTrue);
+      final p = page.posts.single;
+      expect(p.id, 'p1');
+      expect(p.author.name, 'Bea Santos');
+      expect(p.habit.name, 'Gym');
+      expect(p.date, LocalDate.parse('2026-12-06'));
+      expect(p.createdAt, DateTime.utc(2026, 12, 6, 2));
+      expect(p.photoPath, 'bea/gym_2026-12-06.jpg');
+      expect(p.photoUrl, 'https://signed/1');
+    });
+
+    test('DAY n is the streak on the post day, freezes kept', () {
+      final page = map([
+        post('p1'),
+        post('p2', day: '2026-12-03', at: '2026-12-03T02:00:00+00:00'),
+      ]);
+
+      // 30 Nov (frozen) + 1–6 Dec; the 7th is after the post.
+      expect(page.posts[0].streakDay, 7);
+      expect(page.posts[1].streakDay, 4);
+    });
+
+    test('the strip ends on the post day', () {
+      final strip = map([post('p1')]).posts.single.strip;
+
+      expect(strip, hasLength(feedStripDays));
+      expect(strip.sublist(feedStripDays - 6), everyElement(isTrue));
+      // 30 Nov was a freeze: not lit.
+      expect(strip[feedStripDays - 7], isFalse);
+    });
+
+    test('counts grooves and whether the viewer grooved', () {
+      final page = map(
+        [post('p1'), post('p2', user: 'migo', habit: 'read')],
+        grooves: [
+          {'post_id': 'p1', 'user_id': 'migo'},
+          {'post_id': 'p1', 'user_id': 'me'},
+          {'post_id': 'p2', 'user_id': 'bea'},
+        ],
+      );
+
+      final byId = {for (final p in page.posts) p.id: p};
+      expect(byId['p1']!.grooveCount, 2);
+      expect(byId['p1']!.grooved, isTrue);
+      expect(byId['p2']!.grooveCount, 1);
+      expect(byId['p2']!.grooved, isFalse);
+    });
+
+    test('newest first; no photo URL when it was not signed', () {
+      final page = map([
+        post('old', at: '2026-12-05T02:00:00+00:00'),
+        post('new', user: 'migo', habit: 'read', day: '2026-12-05'),
+      ]);
+
+      expect(page.posts.map((p) => p.id), ['new', 'old']);
+      expect(page.posts.first.photoUrl, isNull);
+      expect(page.posts.first.author.name, '@migoreyes');
+    });
+
+    test('leaves out posts whose author or habit is missing', () {
+      final page = map([
+        post('p1'),
+        post('ghost', user: 'nobody'),
+        post('gone', habit: 'deleted'),
+      ]);
+
+      expect(page.posts.map((p) => p.id), ['p1']);
+    });
   });
 
   group('DemoFriendsRepository', () {
@@ -120,6 +271,41 @@ void main() {
       ))!;
       expect(followed.access, GridAccess.private);
       expect(followed.grid.checkIns, isEmpty);
+    });
+
+    test("the feed holds Bea's and Migo's posts", () async {
+      final page = await demo.feed(viewerId: 'me');
+
+      expect(page.followsAnyone, isTrue);
+      final bea = page.posts.firstWhere(
+        (p) => p.author.username == 'beasantos',
+      );
+      final migo = page.posts.firstWhere(
+        (p) => p.author.username == 'migoreyes',
+      );
+      expect(bea.habit.name, 'Gym');
+      expect(bea.streakDay, 61);
+      expect(bea.strip, everyElement(isTrue));
+      expect(bea.photoUrl, isNull);
+      expect((bea.grooveCount, bea.grooved), (7, false));
+      expect((migo.grooveCount, migo.grooved), (12, true));
+    });
+
+    test('grooving and ungrooving change the count', () async {
+      final bea = (await demo.feed(viewerId: 'me')).posts.first;
+      await demo.groove(bea.id);
+      var again = (await demo.feed(viewerId: 'me')).posts.first;
+      expect((again.grooveCount, again.grooved), (8, true));
+
+      await demo.ungroove(bea.id, viewerId: 'me');
+      again = (await demo.feed(viewerId: 'me')).posts.first;
+      expect((again.grooveCount, again.grooved), (7, false));
+    });
+
+    test('unfollowing someone takes their posts out of the feed', () async {
+      await demo.unfollow('demo-bea', viewerId: 'me');
+      final page = await demo.feed(viewerId: 'me');
+      expect(page.posts.map((p) => p.author.username), ['migoreyes']);
     });
 
     test('nobody has an unknown username', () async {

@@ -12,6 +12,7 @@ import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/theme/typography.dart';
 import 'package:bakas/core/utils/hex_color.dart';
 import 'package:bakas/core/utils/today.dart';
+import 'package:bakas/features/community/data/friends_providers.dart';
 import 'package:bakas/features/habits/presentation/home_providers.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_button.dart';
@@ -21,6 +22,7 @@ import 'package:bakas/shared/widgets/bakas_sheet.dart';
 import 'package:bakas/shared/widgets/emphasized_text.dart';
 import 'package:bakas/shared/widgets/local_photo.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -28,8 +30,10 @@ import 'package:intl/intl.dart';
 /// "Leave today's *bakas*" — the check-in sheet from the v1 prototype.
 ///
 /// Pick a habit, write a private line, pick a private mood, light up today.
-/// [initialHabitId] preselects a habit (route `?habit=`); otherwise the first
-/// one not done today is chosen.
+/// With a photo, and a grid friends can see, the photo can be shared with
+/// followers ("Share with friends", off by default). [initialHabitId]
+/// preselects a habit (route `?habit=`); otherwise the first one not done
+/// today is chosen.
 class CheckInSheet extends ConsumerStatefulWidget {
   const CheckInSheet({this.initialHabitId, super.key});
 
@@ -47,6 +51,9 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
 
   /// The chosen photo's relative path in the private photo folder.
   String? _photo;
+
+  /// "Share this photo with friends" (off until the user turns it on).
+  bool _share = false;
 
   @override
   void dispose() {
@@ -153,7 +160,10 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
   Future<void> _removePhoto() async {
     final path = _photo;
     if (path == null) return;
-    setState(() => _photo = null);
+    setState(() {
+      _photo = null;
+      _share = false;
+    });
     await (await ref.read(photoStoreProvider.future)).remove(path);
   }
 
@@ -167,23 +177,33 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
     setState(() => _saving = true);
     final habit = data.habits.firstWhere((h) => h.habit.id == habitId).habit;
     final note = _note.text.trim();
-    await ref
-        .read(appDatabaseProvider)
-        .checkInsDao
-        .checkIn(
-          habitId: habitId,
-          userId: habit.userId,
-          date: ref.read(todayProvider),
-          note: note.isEmpty ? null : note,
-          photoPath: _photo,
-          mood: _mood,
-        );
+    final db = ref.read(appDatabaseProvider);
+    final date = ref.read(todayProvider);
+    final photo = _photo;
+    await db.checkInsDao.checkIn(
+      habitId: habitId,
+      userId: habit.userId,
+      date: date,
+      note: note.isEmpty ? null : note,
+      photoPath: photo,
+      mood: _mood,
+    );
     ref.track(AnalyticsEvent.checkedIn, {
       'quick': false,
-      'has_photo': _photo != null,
+      'has_photo': photo != null,
       'has_note': note.isNotEmpty,
       'has_mood': _mood != null,
     });
+    // Queued; sync uploads it once the check-in is on the server.
+    if (photo != null && _share && ref.read(myGridPublicProvider) == true) {
+      await db.sharedPhotosDao.share(
+        userId: habit.userId,
+        habitId: habitId,
+        date: date,
+        photoPath: photo,
+      );
+      ref.track(AnalyticsEvent.checkInShared);
+    }
     if (!mounted) return;
     // "Today is lit." (CheckInDone) replaces the sheet; it gives the haptic.
     context.goNamed(
@@ -212,6 +232,7 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
     );
     final habitId = _habitId ?? _defaultHabit(data);
     final now = ref.watch(clockProvider)();
+    final canShare = _photo != null && ref.watch(myGridPublicProvider) == true;
 
     return SingleChildScrollView(
       child: Column(
@@ -272,6 +293,16 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
             onAdd: _addPhoto,
             onRemove: _removePhoto,
           ),
+          if (canShare) ...[
+            const SizedBox(height: Spacing.sm),
+            _ShareRow(
+              value: _share,
+              onChanged: (on) {
+                unawaited(HapticFeedback.selectionClick());
+                setState(() => _share = on);
+              },
+            ),
+          ],
           const SizedBox(height: Spacing.md),
           Text(l10n.checkInNoteLabel, style: label),
           const SizedBox(height: 6),
@@ -419,6 +450,64 @@ class _PhotoTile extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// "Share this photo with friends": the switch under the chosen photo,
+/// styled like the Settings switches. One semantics node with its toggled
+/// state.
+class _ShareRow extends StatelessWidget {
+  const _ShareRow({required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final textTheme = Theme.of(context).textTheme;
+    return MergeSemantics(
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  l10n.checkInShareWithFriends,
+                  style: textTheme.bodyMedium!.copyWith(
+                    fontWeight: FontWeight.w500,
+                    fontVariations: const [FontVariation.weight(500)],
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  l10n.checkInShareWithFriendsDetail,
+                  style: textTheme.labelMedium!.copyWith(
+                    color: p.inkBody,
+                    letterSpacing: 0,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: Spacing.sm),
+          Switch(
+            value: value,
+            onChanged: onChanged,
+            activeTrackColor: p.success,
+            activeThumbColor: p.switchThumb,
+            inactiveTrackColor: p.handle,
+            inactiveThumbColor: p.switchThumb,
+            trackOutlineColor: const WidgetStatePropertyAll(
+              Colors.transparent,
+            ),
+          ),
+        ],
       ),
     );
   }

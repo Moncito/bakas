@@ -203,6 +203,12 @@ Following (decided Dec 2026): one-way, no approval. Followers see a user's habit
 days and grid (RLS: `private.can_see_grid`); turning "Friends can see my grid" off hides it from
 everyone. Sync only ever pulls the user's own rows.
 
+Feed (decided Dec 2026): a post is a check-in photo the user chose to share — a "Share this photo
+with friends" switch on the check-in sheet, shown only with a photo and off by default. It goes
+to the private `shared-photos` bucket and reaches the same people who can see the grid (so a
+private grid hides posts too); undoing the check-in hides the post. Followers react with a
+groove. "Save" waits for a design; report / block (the card's ⋯) comes with its own task.
+
 ### 5.2 Offline-first sync
 
 - All writes go to Drift first, then a sync queue pushes to Supabase when online.
@@ -393,7 +399,7 @@ Each task needs acceptance criteria written as Given / When / Then before coding
 
 ### M5 — v1.1 Social & richness
 - [ ] Follow / unfollow, public profile `/@username`
-- [ ] Feed of friends' shared check-ins; groove reaction, save
+- [ ] Feed of friends' shared check-ins; groove reaction (decided Dec 2026, §5.1); save — waits for a design
 - [ ] Low-data mode setting + Wi-Fi-only upload of shared photos (§6.3) — from M4
 - [ ] Report / block / hide + moderation queue + community guidelines (§6.2)
 - [ ] Communities (join, feed)

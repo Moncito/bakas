@@ -24,21 +24,30 @@ enum SyncOutcome {
 /// One sync run for one user: push what changed on the device, then pull
 /// what changed on the server (PROJECT_PLAN.md §5.2).
 ///
-/// Only habits and the fact a day was checked in leave the phone; notes,
-/// photos and mood never do (§5.1). Safe to run any time and any number of
-/// times: every step is idempotent and last write wins on `updatedAt`.
+/// Only habits, the fact a day was checked in and the photos the user
+/// chose to share with friends leave the phone; notes, mood and every other
+/// photo never do (§5.1). Safe to run any time and any number of times:
+/// every step is idempotent and last write wins on `updatedAt`.
 class SyncEngine {
   SyncEngine({
     required this.db,
     required this.remote,
     required this.userId,
+    required this.readPhoto,
     this.pageSize = 500,
     this.pushChunk = 200,
+    this.clock = DateTime.now,
   });
 
   final AppDatabase db;
   final SyncRemote remote;
   final String userId;
+
+  /// The bytes of a stored photo (a path relative to the documents folder,
+  /// see `PhotoStore`), or null when the file is gone.
+  final Future<Uint8List?> Function(String relativePath) readPhoto;
+
+  final DateTime Function() clock;
 
   /// Rows asked for per pull request.
   final int pageSize;
@@ -59,6 +68,8 @@ class SyncEngine {
       // Habits first: check-ins point at them on both sides.
       await _pushHabits();
       await _pushCheckIns();
+      // After check-ins: a post needs its check-in on the server.
+      await _pushSharedPhotos();
       await _pull(
         'habits',
         (since, {required limit}) =>
@@ -125,6 +136,55 @@ class SyncEngine {
     }
   }
 
+  /// Uploads the photos the user chose to share and posts them, once their
+  /// check-in is on the server. A row whose check-in or photo is gone is
+  /// dropped; one that fails stays queued for the next run.
+  Future<void> _pushSharedPhotos() async {
+    final pending = await db.sharedPhotosDao.pending(userId);
+    for (final shared in pending) {
+      final checkIn = await db.syncDao.checkInOn(shared.habitId, shared.date);
+      if (checkIn == null || checkIn.deletedAt != null) {
+        await db.sharedPhotosDao.remove(shared.id);
+        continue;
+      }
+      // Not on the server yet (pushed by a later run).
+      if (!db.syncDao.isPushed(checkIn)) continue;
+      final bytes = await _readPhoto(shared.photoPath);
+      if (bytes == null) {
+        await db.sharedPhotosDao.remove(shared.id);
+        continue;
+      }
+      final objectPath = sharedPhotoObjectPath(
+        userId: userId,
+        habitId: shared.habitId,
+        date: shared.date,
+      );
+      try {
+        await remote.uploadSharedPhoto(objectPath, bytes);
+        await remote.insertPost({
+          'id': shared.id,
+          'habit_id': shared.habitId,
+          'checked_date': shared.date,
+          'photo_path': objectPath,
+        });
+      } on Object catch (error) {
+        if (isOfflineError(error)) rethrow;
+        // Kept: the next run tries again.
+        debugPrint('Sharing a photo failed: $error');
+        continue;
+      }
+      await db.sharedPhotosDao.markUploaded(shared.id, clock());
+    }
+  }
+
+  Future<Uint8List?> _readPhoto(String path) async {
+    try {
+      return await readPhoto(path);
+    } on FileSystemException {
+      return null;
+    }
+  }
+
   Future<void> _pull(
     String table,
     Future<List<RemoteRow>> Function(DateTime?, {required int limit}) fetch,
@@ -148,6 +208,14 @@ class SyncEngine {
     }
   }
 }
+
+/// Where a shared photo lives in the `shared-photos` bucket:
+/// `<user_id>/<habit_id>_<day>.jpg`.
+String sharedPhotoObjectPath({
+  required String userId,
+  required String habitId,
+  required String date,
+}) => '$userId/${habitId}_$date.jpg';
 
 /// Whether [error] means "no connection" rather than a real failure.
 ///
