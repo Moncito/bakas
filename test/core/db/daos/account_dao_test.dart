@@ -127,4 +127,39 @@ void main() {
     final left = await db.select(db.importedPhotos).get();
     expect([for (final p in left) p.userId], ['u2']);
   });
+
+  test('erases the shared-photo outbox and exports it', () async {
+    final mine = await habitFor('u1');
+    await checkIn(mine, 'u1', '2026-12-02', photo: 'photos/b.jpg');
+    await checkIn(mine, 'u1', '2026-12-01', photo: 'photos/a.jpg');
+    for (final (id, day, photo) in [
+      ('s2', '2026-12-02', 'photos/b.jpg'),
+      ('s1', '2026-12-01', 'photos/a.jpg'),
+    ]) {
+      await db.sharedPhotosDao.share(
+        userId: 'u1',
+        habitId: mine,
+        date: LocalDate.parse(day),
+        photoPath: photo,
+        id: () => id,
+      );
+    }
+    await db.sharedPhotosDao.share(
+      userId: 'u2',
+      habitId: 'theirs',
+      date: LocalDate.parse('2026-12-01'),
+      photoPath: 'photos/theirs.jpg',
+      id: () => 's3',
+    );
+
+    final data = await db.accountDao.exportUser('u1');
+    expect(data.shared.map((s) => s.id), ['s1', 's2']);
+
+    final photos = await db.accountDao.eraseUser('u1');
+
+    // The files are the check-ins' own photos, listed once.
+    expect(photos, unorderedEquals(['photos/a.jpg', 'photos/b.jpg']));
+    final left = await db.select(db.sharedPhotos).get();
+    expect([for (final s in left) s.id], ['s3']);
+  });
 }

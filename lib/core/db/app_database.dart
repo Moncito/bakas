@@ -6,6 +6,7 @@ import 'package:bakas/core/db/daos/habits_dao.dart';
 import 'package:bakas/core/db/daos/imported_photos_dao.dart';
 import 'package:bakas/core/db/daos/profiles_dao.dart';
 import 'package:bakas/core/db/daos/settings_dao.dart';
+import 'package:bakas/core/db/daos/shared_photos_dao.dart';
 import 'package:bakas/core/db/daos/sync_dao.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/db/tables/day_entries.dart';
@@ -13,6 +14,7 @@ import 'package:bakas/core/db/tables/habits.dart';
 import 'package:bakas/core/db/tables/imported_photos.dart';
 import 'package:bakas/core/db/tables/profiles.dart';
 import 'package:bakas/core/db/tables/settings.dart';
+import 'package:bakas/core/db/tables/shared_photos.dart';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -22,7 +24,15 @@ part 'app_database.g.dart';
 /// The on-device database. The UI always reads from here (offline-first);
 /// Supabase sync pushes and pulls in the background (PROJECT_PLAN.md §5.2).
 @DriftDatabase(
-  tables: [Habits, CheckIns, Settings, DayEntries, Profiles, ImportedPhotos],
+  tables: [
+    Habits,
+    CheckIns,
+    Settings,
+    DayEntries,
+    Profiles,
+    ImportedPhotos,
+    SharedPhotos,
+  ],
   daos: [
     HabitsDao,
     CheckInsDao,
@@ -32,6 +42,7 @@ part 'app_database.g.dart';
     DayEntriesDao,
     ProfilesDao,
     ImportedPhotosDao,
+    SharedPhotosDao,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -43,7 +54,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump when a table changes, then run
   /// `dart run drift_dev make-migrations` and write the migration step.
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -81,6 +92,10 @@ class AppDatabase extends _$AppDatabase {
       // v9: Settings › "Friends can see my grid" (synced profile field).
       from8To9: (m, schema) async {
         await m.addColumn(schema.profiles, schema.profiles.gridPublic);
+      },
+      // v10: check-in photos shared with friends, waiting to upload.
+      from9To10: (m, schema) async {
+        await m.createTable(schema.sharedPhotos);
       },
     ),
     beforeOpen: (details) async {
