@@ -1878,5 +1878,13 @@
   "settingsFriendsSeeGridDetail": "Notes and mood are always private.",
   "@settingsFriendsSeeGridDetail": {
     "description": "Sub line under 'Friends can see my grid'."
+  },
+  "checkInShareWithFriends": "Share this photo with friends",
+  "@checkInShareWithFriends": {
+    "description": "Check-in sheet switch under the chosen photo (off by default): post it to followers' Friends feed."
+  },
+  "checkInShareWithFriendsDetail": "Your followers see it in their feed with the habit and day.",
+  "@checkInShareWithFriendsDetail": {
+    "description": "Sub line under 'Share this photo with friends'."
   }
 }

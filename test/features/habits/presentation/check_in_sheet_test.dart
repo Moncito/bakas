@@ -1,7 +1,9 @@
 import 'dart:io';
 
+import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
+import 'package:bakas/core/db/tables/profiles.dart';
 import 'package:bakas/core/links/links.dart';
 import 'package:bakas/core/media/photo_store.dart';
 import 'package:bakas/core/router/app_router.dart';
@@ -15,6 +17,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/db/test_database.dart';
+import '../../../helpers/fake_analytics.dart';
 import '../../../helpers/pump_app.dart';
 
 final _today = LocalDate.parse('2026-12-06');
@@ -67,6 +70,7 @@ void main() {
 
   late _FakePhotoStore photos;
   late List<Uri> opened;
+  late FakeAnalytics analytics;
 
   Future<GoRouter> openSheet(WidgetTester tester, {String? habit}) async {
     tester.view
@@ -75,9 +79,11 @@ void main() {
     addTearDown(tester.view.reset);
     photos = _FakePhotoStore();
     opened = [];
+    analytics = FakeAnalytics();
     final container = await pumpBakasApp(
       tester,
       database: db,
+      analytics: analytics,
       clock: () => DateTime(2026, 12, 6, 21, 58),
       overrides: [
         photoStoreProvider.overrideWith((ref) async => photos),
@@ -334,6 +340,142 @@ void main() {
 
       expect(photos.removed, ['photos/test-0.jpg']);
       expect(await todays(tester), hasLength(1)); // only the seeded run
+    });
+  });
+
+  group('share with friends', () {
+    final share = find.text('Share this photo with friends');
+
+    /// The user's profile on this phone, with their grid shared or not.
+    Future<void> profile({required bool gridPublic}) =>
+        db.profilesDao.applyRemote(
+          userId: 'u1',
+          displayName: null,
+          bio: null,
+          squareLight: SquareLight.amber,
+          updatedAt: DateTime.utc(2026),
+          gridPublic: gridPublic,
+        );
+
+    Future<void> addPhoto(WidgetTester tester) async {
+      await tester.tap(find.text('Photo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Take a photo'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> submit(WidgetTester tester) async {
+      await tester.ensureVisible(find.text('Light up today'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Light up today'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<List<SharedPhotoRow>> shared(WidgetTester tester) async =>
+        (await tester.runAsync(() => db.select(db.sharedPhotos).get()))!;
+
+    testWidgets('hidden without a photo', (tester) async {
+      await profile(gridPublic: true);
+      await openSheet(tester);
+
+      expect(share, findsNothing);
+      expect(find.byType(Switch), findsNothing);
+    });
+
+    testWidgets('hidden when friends can’t see the grid', (tester) async {
+      await profile(gridPublic: false);
+      await openSheet(tester);
+      await addPhoto(tester);
+
+      expect(share, findsNothing);
+    });
+
+    testWidgets('off by default under the photo, one toggle for screen '
+        'readers', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await profile(gridPublic: true);
+      await openSheet(tester);
+      await addPhoto(tester);
+
+      expect(share, findsOneWidget);
+      expect(
+        find.text(
+          'Your followers see it in their feed with the habit and day.',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+      expect(
+        tester.getSemantics(find.byType(Switch)),
+        isSemantics(
+          label:
+              'Share this photo with friends\n'
+              'Your followers see it in their feed with the habit and day.',
+          hasToggledState: true,
+          isToggled: false,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+        ),
+      );
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      semantics.dispose();
+    });
+
+    testWidgets('on: queues the photo for the feed after the check-in', (
+      tester,
+    ) async {
+      await profile(gridPublic: true);
+      await openSheet(tester);
+      await addPhoto(tester);
+
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isTrue);
+      await submit(tester);
+
+      final row = (await shared(tester)).single;
+      expect(row.habitId, read);
+      expect(row.userId, 'u1');
+      expect(row.date, '2026-12-06');
+      expect(row.photoPath, 'photos/test-0.jpg');
+      expect(row.uploadedAt, isNull);
+      expect(analytics.names, contains(AnalyticsEvent.checkInShared));
+    });
+
+    testWidgets('off: nothing is shared', (tester) async {
+      await profile(gridPublic: true);
+      await openSheet(tester);
+      await addPhoto(tester);
+
+      await submit(tester);
+
+      expect(await shared(tester), isEmpty);
+      expect(analytics.names, isNot(contains(AnalyticsEvent.checkInShared)));
+      final saved = (await todays(
+        tester,
+      )).singleWhere((c) => c.habitId == read);
+      expect(saved.photoPath, 'photos/test-0.jpg');
+    });
+
+    testWidgets('removing the photo turns it back off', (tester) async {
+      await profile(gridPublic: true);
+      await openSheet(tester);
+      await addPhoto(tester);
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.bySemanticsLabel('Remove photo'));
+      await tester.pumpAndSettle();
+      expect(share, findsNothing);
+      await addPhoto(tester);
+
+      expect(tester.widget<Switch>(find.byType(Switch)).value, isFalse);
+      await submit(tester);
+      expect(await shared(tester), isEmpty);
     });
   });
 }
