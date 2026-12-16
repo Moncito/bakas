@@ -5,6 +5,7 @@ import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/auth/presentation/splash_screen.dart';
+import 'package:bakas/features/community/domain/feed.dart';
 import 'package:bakas/features/community/domain/friend.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -68,6 +69,8 @@ final List<_Screen> _screens = [
   (name: 'Day', location: '/memories/2026-12-05', status: signedInStatus),
   (name: 'TimeDial', location: '/memories/time-dial', status: signedInStatus),
   (name: 'Feed', location: '/feed', status: signedInStatus),
+  // The feed with posts (see [_friends]); 'Feed' is EmptyFeed.
+  (name: 'FeedPosts', location: '/feed', status: signedInStatus),
   (name: 'FindFriends', location: '/feed/find', status: signedInStatus),
   (name: 'Profile', location: '/profile', status: signedInStatus),
   (name: 'Settings', location: '/profile/settings', status: signedInStatus),
@@ -85,8 +88,9 @@ final List<_Screen> _screens = [
   ),
 ];
 
-/// A followed friend with a shared grid, for FriendProfile.
-FakeFriendsRepository _friends() {
+/// A followed friend with a shared grid, for FriendProfile, and with
+/// [posts] two of their posts in the feed (one grooved).
+FakeFriendsRepository _friends({bool posts = false}) {
   const bea = PublicProfile(
     userId: 'bea',
     username: 'beasantos',
@@ -94,13 +98,33 @@ FakeFriendsRepository _friends() {
     squareLight: SquareLight.green,
   );
   final today = LocalDate.parse('2026-12-06');
+  const gym = SharedHabit(id: 'gym', name: 'Gym', color: '#1E8A3E');
+  FeedPost post(String id, {required int hoursAgo, bool grooved = false}) =>
+      FeedPost(
+        id: id,
+        author: bea,
+        habit: gym,
+        date: today,
+        createdAt: DateTime(2026, 12, 6, 12 - hoursAgo).toUtc(),
+        photoPath: 'bea/$id.jpg',
+        streakDay: 40,
+        strip: List.filled(feedStripDays, true),
+        grooveCount: grooved ? 12 : 7,
+        grooved: grooved,
+      );
   return FakeFriendsRepository(
     people: const [bea],
     following: {bea.userId},
+    posts: [
+      if (posts) ...[
+        post('p1', hoursAgo: 2),
+        post('p2', hoursAgo: 5, grooved: true),
+      ],
+    ],
     grids: {
       bea.userId: SharedGrid(
         habits: const [
-          SharedHabit(id: 'gym', name: 'Gym', color: '#1E8A3E'),
+          gym,
           SharedHabit(id: 'jp', name: 'Study Japanese', color: '#FBC433'),
         ],
         checkIns: [
@@ -153,7 +177,7 @@ void main() {
             tester,
             status: screen.status,
             database: db,
-            friends: _friends(),
+            friends: _friends(posts: screen.name == 'FeedPosts'),
             clock: () => DateTime(2026, 12, 6, variant.hour),
             splash: splash,
             reduceMotion: !splash,
