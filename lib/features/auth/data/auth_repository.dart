@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:bakas/core/supabase/supabase_providers.dart';
+import 'package:bakas/core/sync/sync_remote.dart' show sharedPhotosBucket;
 import 'package:bakas/features/auth/domain/auth_failure.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/auth/domain/username.dart';
@@ -84,10 +85,37 @@ class AuthRepository {
   /// on the server (`delete_my_account`). Needs the network; throws
   /// [NetworkFailure] offline.
   ///
+  /// The photos they shared with friends go first: Storage objects don't
+  /// cascade. If that fails, the account stays and this throws, so the
+  /// user can try again.
+  ///
   /// Doesn't sign out: the caller erases this phone's data first, then
   /// calls [signOut] (see `AccountDeletion`).
-  Future<void> deleteAccount() =>
-      _guard(() => _client.rpc<void>('delete_my_account'));
+  Future<void> deleteAccount() => _guard(() async {
+    final userId = _auth.currentUser?.id;
+    if (userId != null) await _removeSharedPhotos(userId);
+    await _client.rpc<void>('delete_my_account');
+  });
+
+  /// Objects listed or removed per Storage request.
+  static const int storagePage = 100;
+
+  /// Removes everything in [userId]'s `shared-photos` folder.
+  Future<void> _removeSharedPhotos(String userId) async {
+    final bucket = _client.storage.from(sharedPhotosBucket);
+    final paths = <String>[];
+    for (var offset = 0; ; offset += storagePage) {
+      final page = await bucket.list(
+        path: userId,
+        searchOptions: SearchOptions(limit: storagePage, offset: offset),
+      );
+      paths.addAll(page.map((file) => '$userId/${file.name}'));
+      if (page.length < storagePage) break;
+    }
+    for (var i = 0; i < paths.length; i += storagePage) {
+      await bucket.remove(paths.skip(i).take(storagePage).toList());
+    }
+  }
 
   /// Signs out on this device. Local data handling comes with Drift.
   Future<void> signOut() => _guard(_auth.signOut);
@@ -101,6 +129,8 @@ class AuthRepository {
       throw mapAuthException(e);
     } on PostgrestException catch (e) {
       throw mapPostgrestException(e);
+    } on StorageException catch (e) {
+      throw UnknownAuthFailure(e);
     } on SocketException {
       throw const NetworkFailure();
     } on TimeoutException {

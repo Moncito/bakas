@@ -12,6 +12,22 @@ class _MockSupabaseClient extends Mock implements SupabaseClient {}
 
 class _MockGoTrueClient extends Mock implements GoTrueClient {}
 
+class _MockStorageClient extends Mock implements SupabaseStorageClient {}
+
+class _MockBucket extends Mock implements StorageFileApi {}
+
+FileObject _file(String name) => FileObject(
+  name: name,
+  bucketId: 'shared-photos',
+  owner: 'u1',
+  id: name,
+  updatedAt: null,
+  createdAt: null,
+  lastAccessedAt: null,
+  metadata: null,
+  buckets: null,
+);
+
 /// Stands in for the awaitable builder returned by `SupabaseClient.rpc`.
 class _FakeRpc<T> extends Fake implements PostgrestFilterBuilder<T> {
   _FakeRpc(this._result);
@@ -265,6 +281,103 @@ void main() {
         ),
         isA<UnknownAuthFailure>(),
       );
+    });
+  });
+
+  group('deleteAccount', () {
+    late _MockStorageClient storage;
+    late _MockBucket bucket;
+    late List<String> calls;
+
+    setUpAll(() => registerFallbackValue(const SearchOptions()));
+
+    setUp(() {
+      calls = [];
+      storage = _MockStorageClient();
+      bucket = _MockBucket();
+      when(() => client.storage).thenReturn(storage);
+      when(() => storage.from('shared-photos')).thenReturn(bucket);
+      when(() => auth.currentUser).thenReturn(_session().user);
+      when(() => client.rpc<void>('delete_my_account')).thenAnswer((_) {
+        calls.add('delete_my_account');
+        return _FakeRpc<void>(Future.value());
+      });
+      when(() => bucket.remove(any())).thenAnswer((_) async {
+        calls.add('remove');
+        return [];
+      });
+    });
+
+    void listing(List<String> names) =>
+        when(
+          () => bucket.list(
+            path: 'u1',
+            searchOptions: any(named: 'searchOptions'),
+          ),
+        ).thenAnswer((invocation) async {
+          final options =
+              invocation.namedArguments[#searchOptions] as SearchOptions;
+          return names
+              .skip(options.offset!)
+              .take(options.limit!)
+              .map(_file)
+              .toList();
+        });
+
+    test(
+      'removes every shared photo, page by page, then the account',
+      () async {
+        final names = [
+          for (var i = 0; i < AuthRepository.storagePage + 3; i++) 'h_$i.jpg',
+        ];
+        listing(names);
+
+        await repository.deleteAccount();
+
+        final removed = verify(
+          () => bucket.remove(captureAny()),
+        ).captured.cast<List<String>>();
+        expect(removed.expand((paths) => paths), [
+          for (final name in names) 'u1/$name',
+        ]);
+        expect(calls, ['remove', 'remove', 'delete_my_account']);
+      },
+    );
+
+    test('with nothing shared, only deletes the account', () async {
+      listing([]);
+
+      await repository.deleteAccount();
+
+      expect(calls, ['delete_my_account']);
+    });
+
+    test('if the photos can’t be removed, the account stays', () async {
+      listing(['h_1.jpg']);
+      when(
+        () => bucket.remove(any()),
+      ).thenThrow(const StorageException('denied', statusCode: '403'));
+
+      await expectLater(
+        repository.deleteAccount(),
+        throwsA(isA<UnknownAuthFailure>()),
+      );
+      expect(calls, isEmpty);
+    });
+
+    test('offline, nothing is deleted', () async {
+      when(
+        () => bucket.list(
+          path: 'u1',
+          searchOptions: any(named: 'searchOptions'),
+        ),
+      ).thenThrow(const SocketException('no route'));
+
+      await expectLater(
+        repository.deleteAccount(),
+        throwsA(isA<NetworkFailure>()),
+      );
+      expect(calls, isEmpty);
     });
   });
 }
