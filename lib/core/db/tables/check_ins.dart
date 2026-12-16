@@ -11,7 +11,9 @@ enum Mood { rough, meh, okay, good, great }
 /// Check-ins — one per habit per day (PROJECT_PLAN.md §5.2).
 ///
 /// `note`, `photoPath` and `mood` are private and stay on the device (§5.1);
-/// only the fact that the day was checked in is synced.
+/// only the fact that the day was checked in is synced. The one exception
+/// is a photo the user chooses to share with friends: it's queued in
+/// `SharedPhotos` and uploaded from there.
 @DataClassName('CheckInRow')
 class CheckIns extends Table with SyncColumns {
   TextColumn get habitId => text().references(Habits, #id)();
@@ -24,7 +26,8 @@ class CheckIns extends Table with SyncColumns {
   /// Private note. Never synced.
   TextColumn get note => text().nullable()();
 
-  /// Path of the photo in app storage. Never synced as a path.
+  /// Path of the photo in app storage. Never synced (a copy goes up only
+  /// when the user shares it, see `SharedPhotos`).
   TextColumn get photoPath => text().nullable()();
 
   /// How the day felt. Private, never synced. Added in schema v2.

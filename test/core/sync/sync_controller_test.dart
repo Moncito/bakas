@@ -19,7 +19,12 @@ void main() {
     server = FakeSyncServer();
     db = openTestDatabase();
     controller = SyncController(
-      engine: SyncEngine(db: db, remote: server, userId: 'u1'),
+      engine: SyncEngine(
+        db: db,
+        remote: server,
+        userId: 'u1',
+        readPhoto: (_) async => null,
+      ),
       debounce: const Duration(milliseconds: 20),
       retryAfter: const Duration(milliseconds: 60),
     );

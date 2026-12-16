@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
@@ -20,18 +21,28 @@ void main() {
   late AppDatabase phoneA;
   late AppDatabase phoneB;
 
+  /// Photo files on the phone by relative path.
+  late Map<String, Uint8List> files;
+
   setUp(() {
+    files = {};
     server = FakeSyncServer();
     phoneA = openTestDatabase();
     phoneB = openTestDatabase();
   });
 
-  SyncEngine engineFor(AppDatabase db, {int pageSize = 500}) =>
-      SyncEngine(db: db, remote: server, userId: _user, pageSize: pageSize);
+  DateTime at(int minute) => DateTime.utc(2026, 12, 9, 7, minute);
+
+  SyncEngine engineFor(AppDatabase db, {int pageSize = 500}) => SyncEngine(
+    db: db,
+    remote: server,
+    userId: _user,
+    readPhoto: (path) async => files[path],
+    pageSize: pageSize,
+    clock: () => at(30),
+  );
 
   Future<SyncOutcome> sync(AppDatabase db) => engineFor(db).sync();
-
-  DateTime at(int minute) => DateTime.utc(2026, 12, 9, 7, minute);
 
   Future<String> addHabit(
     AppDatabase db, {
@@ -506,5 +517,188 @@ void main() {
     await pumpEventQueue();
     expect(counts.last, 0);
     await sub.cancel();
+  });
+
+  group('shared photos', () {
+    final bytes = Uint8List.fromList([1, 2, 3]);
+
+    Future<String> checkInWithPhoto(
+      AppDatabase db,
+      String habitId, {
+      String photo = 'photos/a.jpg',
+      int minute = 1,
+    }) async {
+      files[photo] = bytes;
+      await db.checkInsDao.checkIn(
+        habitId: habitId,
+        userId: _user,
+        date: _day,
+        note: 'Private',
+        photoPath: photo,
+        now: at(minute),
+      );
+      return db.sharedPhotosDao.share(
+        userId: _user,
+        habitId: habitId,
+        date: _day,
+        photoPath: photo,
+        now: at(minute),
+      );
+    }
+
+    test('uploads the photo and posts it after its check-in', () async {
+      final habit = await addHabit(phoneA);
+      final id = await checkInWithPhoto(phoneA, habit);
+
+      expect(await sync(phoneA), SyncOutcome.synced);
+
+      final path = '$_user/${habit}_2026-12-09.jpg';
+      expect(server.uploads[path], bytes);
+      expect(server.posts[id], containsPair('photo_path', path));
+      expect(server.posts[id], containsPair('habit_id', habit));
+      expect(server.posts[id], containsPair('checked_date', '2026-12-09'));
+      // Still nothing private on the check-in itself.
+      expect(server.checkIns.values.single.keys, isNot(contains('note')));
+      expect(await phoneA.sharedPhotosDao.pending(_user), isEmpty);
+      final row = await phoneA.select(phoneA.sharedPhotos).getSingle();
+      expect(row.uploadedAt, at(30));
+    });
+
+    test('waits while its check-in is not on the server yet', () async {
+      final habit = await addHabit(phoneA);
+      await checkInWithPhoto(phoneA, habit);
+      // An edit lands while the check-in is being pushed: still pending.
+      server.duringCheckInPush = () async {
+        server.duringCheckInPush = null;
+        await phoneA.checkInsDao.checkIn(
+          habitId: habit,
+          userId: _user,
+          date: _day,
+          note: 'Edited',
+          photoPath: 'photos/a.jpg',
+          now: at(9),
+        );
+      };
+
+      expect(await sync(phoneA), SyncOutcome.synced);
+      expect(server.uploads, isEmpty);
+      expect(server.posts, isEmpty);
+      expect(await phoneA.sharedPhotosDao.pending(_user), hasLength(1));
+
+      expect(await sync(phoneA), SyncOutcome.synced);
+      expect(server.posts, hasLength(1));
+      expect(await phoneA.sharedPhotosDao.pending(_user), isEmpty);
+    });
+
+    test('drops the share when its check-in was undone', () async {
+      final habit = await addHabit(phoneA);
+      await checkInWithPhoto(phoneA, habit);
+      await phoneA.checkInsDao.undoCheckIn(
+        habitId: habit,
+        date: _day,
+        now: at(5),
+      );
+
+      expect(await sync(phoneA), SyncOutcome.synced);
+
+      expect(server.uploads, isEmpty);
+      expect(server.posts, isEmpty);
+      expect(await phoneA.select(phoneA.sharedPhotos).get(), isEmpty);
+    });
+
+    test('drops the share when its check-in is missing', () async {
+      final habit = await addHabit(phoneA);
+      await phoneA.sharedPhotosDao.share(
+        userId: _user,
+        habitId: habit,
+        date: _day,
+        photoPath: 'photos/a.jpg',
+      );
+      files['photos/a.jpg'] = bytes;
+
+      expect(await sync(phoneA), SyncOutcome.synced);
+
+      expect(server.posts, isEmpty);
+      expect(await phoneA.select(phoneA.sharedPhotos).get(), isEmpty);
+    });
+
+    test('drops the share when the photo file is gone', () async {
+      final habit = await addHabit(phoneA);
+      await checkInWithPhoto(phoneA, habit);
+      files.clear();
+
+      expect(await sync(phoneA), SyncOutcome.synced);
+
+      expect(server.uploads, isEmpty);
+      expect(server.posts, isEmpty);
+      expect(await phoneA.select(phoneA.sharedPhotos).get(), isEmpty);
+    });
+
+    test('one failing photo stays queued; the others go up', () async {
+      final run = await addHabit(phoneA);
+      final read = await addHabit(phoneA, name: 'Read', minute: 1);
+      await checkInWithPhoto(phoneA, run);
+      final readShare = await checkInWithPhoto(
+        phoneA,
+        read,
+        photo: 'photos/b.jpg',
+        minute: 2,
+      );
+      final failing = '$_user/${run}_2026-12-09.jpg';
+      server.failUpload = (path) => path == failing ? Exception('boom') : null;
+
+      expect(await sync(phoneA), SyncOutcome.synced);
+      expect(server.posts.keys, [readShare]);
+      expect(await phoneA.sharedPhotosDao.pending(_user), hasLength(1));
+
+      server.failUpload = null;
+      expect(await sync(phoneA), SyncOutcome.synced);
+      expect(server.posts, hasLength(2));
+      expect(server.uploads.keys, contains(failing));
+      expect(await phoneA.sharedPhotosDao.pending(_user), isEmpty);
+    });
+
+    test('offline: reported as offline and the share stays queued', () async {
+      final habit = await addHabit(phoneA);
+      await checkInWithPhoto(phoneA, habit);
+      server.failUpload = (_) => const SocketException('no route');
+
+      expect(await sync(phoneA), SyncOutcome.offline);
+      expect(await phoneA.sharedPhotosDao.pending(_user), hasLength(1));
+
+      server.failUpload = null;
+      expect(await sync(phoneA), SyncOutcome.synced);
+      expect(server.posts, hasLength(1));
+    });
+
+    test('sharing the day again replaces the photo, one post', () async {
+      final habit = await addHabit(phoneA);
+      final id = await checkInWithPhoto(phoneA, habit);
+      await sync(phoneA);
+
+      final newer = Uint8List.fromList([9, 9]);
+      files['photos/b.jpg'] = newer;
+      await phoneA.checkInsDao.checkIn(
+        habitId: habit,
+        userId: _user,
+        date: _day,
+        photoPath: 'photos/b.jpg',
+        now: at(10),
+      );
+      expect(
+        await phoneA.sharedPhotosDao.share(
+          userId: _user,
+          habitId: habit,
+          date: _day,
+          photoPath: 'photos/b.jpg',
+        ),
+        id,
+      );
+      await sync(phoneA);
+
+      expect(server.posts.keys, [id]);
+      expect(server.uploads.values.single, newer);
+      expect(await phoneA.sharedPhotosDao.pending(_user), isEmpty);
+    });
   });
 }

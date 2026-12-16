@@ -1,9 +1,13 @@
+import 'dart:typed_data';
+
 import 'package:bakas/core/sync/sync_remote.dart';
 
 /// An in-memory Supabase following the same rules as the migration
 /// `…_create_habits_and_check_ins.sql`: last write wins on `updated_at`,
 /// ids and owners never change, one check-in row per habit per day, and
-/// `synced_at` from the server's own clock.
+/// `synced_at` from the server's own clock. Shared photos follow
+/// `…_create_posts_and_grooves.sql`: one post per habit per day, only for a
+/// live check-in.
 class FakeSyncServer implements SyncRemote {
   final Map<String, RemoteRow> habits = {};
   final Map<String, RemoteRow> checkIns = {};
@@ -11,10 +15,23 @@ class FakeSyncServer implements SyncRemote {
   /// `users` rows by id (only the profile columns).
   final Map<String, RemoteRow> profiles = {};
 
+  /// `shared-photos` bucket objects by path.
+  final Map<String, Uint8List> uploads = {};
+
+  /// `posts` rows by id.
+  final Map<String, RemoteRow> posts = {};
+
   /// When set, every call throws it (e.g. a `SocketException`).
   Exception? failWith;
 
+  /// When it returns an error for an object path, uploading there throws
+  /// it (one failing photo).
+  Exception? Function(String objectPath)? failUpload;
+
   int upsertCalls = 0;
+
+  /// Runs while check-ins are being pushed (e.g. an edit made meanwhile).
+  Future<void> Function()? duringCheckInPush;
 
   DateTime _clock = DateTime.utc(2026, 12, 9, 8);
 
@@ -67,6 +84,7 @@ class FakeSyncServer implements SyncRemote {
   Future<void> upsertCheckIns(List<RemoteRow> rows) async {
     _check();
     upsertCalls++;
+    await duringCheckInPush?.call();
     for (final r in rows) {
       if (!habits.containsKey(r['habit_id'])) {
         throw StateError('foreign key: habit ${r['habit_id']} missing');
@@ -135,5 +153,35 @@ class FakeSyncServer implements SyncRemote {
   }) async {
     _check();
     return _since(checkIns, userId, since, limit);
+  }
+
+  @override
+  Future<void> uploadSharedPhoto(String objectPath, Uint8List bytes) async {
+    _check();
+    if (failUpload?.call(objectPath) case final error?) throw error;
+    uploads[objectPath] = bytes;
+  }
+
+  @override
+  Future<void> insertPost(RemoteRow row) async {
+    _check();
+    final duplicate = posts.values.any(
+      (p) =>
+          p['id'] == row['id'] ||
+          (p['habit_id'] == row['habit_id'] &&
+              p['checked_date'] == row['checked_date']),
+    );
+    // 23505 counts as done.
+    if (duplicate) return;
+    final checkedIn = checkIns.values.any(
+      (c) =>
+          c['habit_id'] == row['habit_id'] &&
+          c['checked_date'] == row['checked_date'] &&
+          c['deleted_at'] == null,
+    );
+    if (!checkedIn) {
+      throw StateError('row-level security: no check-in for the post');
+    }
+    posts[row['id'] as String] = {...row, 'created_at': _tick()};
   }
 }
