@@ -1,6 +1,7 @@
 import 'package:bakas/core/db/tables/profiles.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/community/data/friends_repository.dart';
+import 'package:bakas/features/community/domain/feed.dart';
 import 'package:bakas/features/community/domain/friend.dart';
 
 /// A sample person for demo mode: their profile and habits, each with the
@@ -117,25 +118,30 @@ class DemoFriendsRepository implements FriendsRepository {
     if (!following || !p.profile.gridPublic) {
       return FriendView(profile: p.profile, following: following);
     }
-    final today = LocalDate.fromDateTime(_clock());
     return FriendView(
       profile: p.profile,
       following: true,
-      grid: SharedGrid(
-        habits: [for (final h in p.habits) h.habit],
-        checkIns: [
-          for (final (i, h) in p.habits.indexed)
-            for (
-              var day = from;
-              day.iso.compareTo(today.iso) <= 0;
-              day = day.addDays(1)
-            )
-              if (_checked(today, day, h.streak, i))
-                (habitId: h.habit.id, date: day, frozen: false),
-        ],
-      ),
+      grid: _grid(p, from: from, today: LocalDate.fromDateTime(_clock())),
     );
   }
+
+  SharedGrid _grid(
+    _DemoPerson p, {
+    required LocalDate from,
+    required LocalDate today,
+  }) => SharedGrid(
+    habits: [for (final h in p.habits) h.habit],
+    checkIns: [
+      for (final (i, h) in p.habits.indexed)
+        for (
+          var day = from;
+          day.iso.compareTo(today.iso) <= 0;
+          day = day.addDays(1)
+        )
+          if (_checked(today, day, h.streak, i))
+            (habitId: h.habit.id, date: day, frozen: false),
+    ],
+  );
 
   /// The last [streak] days in a row, and a steady pattern before them.
   bool _checked(LocalDate today, LocalDate day, int streak, int seed) {
@@ -156,4 +162,66 @@ class DemoFriendsRepository implements FriendsRepository {
   @override
   Future<void> unfollow(String userId, {required String viewerId}) async =>
       _following.remove(userId);
+
+  /// Posts by id: Bea's Gym and Migo's reading today, `ago` hours ago,
+  /// grooved by `others` people besides the viewer (prototype Feed: 7 and
+  /// 12, Migo's already grooved).
+  final Map<String, ({String userId, String habitId, int ago, int others})>
+  _posts = {
+    'demo-post-bea': (
+      userId: 'demo-bea',
+      habitId: 'bea-gym',
+      ago: 2,
+      others: 7,
+    ),
+    'demo-post-migo': (
+      userId: 'demo-migo',
+      habitId: 'migo-read',
+      ago: 5,
+      others: 11,
+    ),
+  };
+  final Set<String> _grooved = {'demo-post-migo'};
+
+  @override
+  Future<FeedPage> feed({required String viewerId}) async {
+    final now = _clock();
+    final today = LocalDate.fromDateTime(now);
+    final posts = <FeedPost>[];
+    for (final MapEntry(key: id, value: post) in _posts.entries) {
+      final person = _people.firstWhere((p) => p.profile.userId == post.userId);
+      if (!_following.contains(post.userId)) continue;
+      final habit = person.habits
+          .firstWhere((h) => h.habit.id == post.habitId)
+          .habit;
+      final grid = _grid(
+        person,
+        from: today.addDays(-feedStripDays * 6),
+        today: today,
+      );
+      final grooved = _grooved.contains(id);
+      posts.add(
+        FeedPost(
+          id: id,
+          author: person.profile,
+          habit: habit,
+          date: today,
+          createdAt: now.toUtc().subtract(Duration(hours: post.ago)),
+          photoPath: '${post.userId}/${post.habitId}_${today.iso}.jpg',
+          streakDay: grid.habitStreak(habit, today),
+          strip: feedStrip(grid, habit, today),
+          grooveCount: post.others + (grooved ? 1 : 0),
+          grooved: grooved,
+        ),
+      );
+    }
+    return FeedPage(posts: posts, followsAnyone: _following.isNotEmpty);
+  }
+
+  @override
+  Future<void> groove(String postId) async => _grooved.add(postId);
+
+  @override
+  Future<void> ungroove(String postId, {required String viewerId}) async =>
+      _grooved.remove(postId);
 }

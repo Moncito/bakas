@@ -1,10 +1,15 @@
+import 'dart:async';
+
+import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/core/utils/today.dart';
 import 'package:bakas/features/auth/data/auth_providers.dart';
 import 'package:bakas/features/community/data/friends_repository.dart';
+import 'package:bakas/features/community/domain/feed.dart';
 import 'package:bakas/features/community/domain/friend.dart';
 import 'package:bakas/features/profile/data/profile_providers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show FutureProviderFamily;
 
@@ -104,4 +109,72 @@ Future<void> setGridPublic(WidgetRef ref, {required bool shared}) async {
       .read(appDatabaseProvider)
       .profilesDao
       .setGridPublic(userId: user.userId, gridPublic: shared);
+}
+
+/// The Friends feed: friends' latest shared check-in photos. Online:
+/// errors from a lost connection come through as they are (see
+/// `isOfflineError`), and it doesn't retry by itself.
+final AsyncNotifierProvider<FeedController, FeedPage> feedProvider =
+    AsyncNotifierProvider.autoDispose<FeedController, FeedPage>(
+      FeedController.new,
+      // No automatic retries: the feed shows the error with Try again.
+      retry: (_, _) => null,
+    );
+
+/// Loads the feed, reloads it (pull to refresh, Try again) and grooves.
+class FeedController extends AsyncNotifier<FeedPage> {
+  @override
+  Future<FeedPage> build() async {
+    final user = ref.watch(signedInUserProvider);
+    if (user == null) return const FeedPage();
+    return ref.watch(friendsRepositoryProvider).feed(viewerId: user.userId);
+  }
+
+  /// Loads the feed again. Completes when it's in, also when it failed (the
+  /// state holds the error).
+  Future<void> refresh() async {
+    ref.invalidateSelf();
+    try {
+      await future;
+    } on Object catch (_) {
+      // Shown by the screen.
+    }
+  }
+
+  /// Grooves [post] or takes the groove back: at once on screen, then on
+  /// the server. On failure the post goes back as it was and the error is
+  /// rethrown.
+  Future<void> toggleGroove(FeedPost post) async {
+    final user = ref.read(signedInUserProvider);
+    if (user == null || state.value == null) return;
+    final on = !post.grooved;
+    _update(post.id, on: on);
+    final repository = ref.read(friendsRepositoryProvider);
+    try {
+      if (on) {
+        await repository.groove(post.id);
+        unawaited(
+          ref.read(analyticsProvider).capture(AnalyticsEvent.grooved),
+        );
+      } else {
+        await repository.ungroove(post.id, viewerId: user.userId);
+      }
+    } on Object catch (error) {
+      debugPrint('Groove failed: $error');
+      if (ref.mounted) _update(post.id, on: !on);
+      rethrow;
+    }
+  }
+
+  void _update(String postId, {required bool on}) {
+    final page = state.value;
+    if (page == null) return;
+    state = AsyncData(
+      page.copyWith(
+        posts: [
+          for (final p in page.posts) p.id == postId ? p.withGroove(on: on) : p,
+        ],
+      ),
+    );
+  }
 }

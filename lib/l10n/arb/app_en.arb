@@ -1835,6 +1835,97 @@
   "@feedFindByUsername": {
     "description": "EmptyFeed main button: opens FindFriends."
   },
+  "feedNoPostsBody": "When friends share a photo with their check-in, it shows up here.",
+  "@feedNoPostsBody": {
+    "description": "EmptyFeed body when the user follows someone but nobody has shared a photo yet."
+  },
+  "feedFindFriends": "Find friends",
+  "@feedFindFriends": {
+    "description": "Feed: screen-reader label of the round person-plus button that opens FindFriends."
+  },
+  "feedOffline": "You’re offline. Your friends’ posts need a connection.",
+  "@feedOffline": {
+    "description": "Feed: the posts couldn’t load without a connection."
+  },
+  "feedLoadFailed": "Couldn’t load your friends’ posts.",
+  "@feedLoadFailed": {
+    "description": "Feed: the posts failed to load."
+  },
+  "feedTryAgain": "Try again",
+  "@feedTryAgain": {
+    "description": "Feed: button to load the posts again."
+  },
+  "feedPostMeta": "{habit} · DAY {day} · {age}",
+  "@feedPostMeta": {
+    "description": "Feed card: mono line under the friend’s name. {habit} is the habit name in capitals, {day} its streak on the post’s day, {age} how long ago it was shared (feedJustNow, feedMinutesAgo, …).",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      },
+      "day": {
+        "type": "int"
+      },
+      "age": {
+        "type": "String"
+      }
+    }
+  },
+  "feedJustNow": "JUST NOW",
+  "@feedJustNow": {
+    "description": "Feed card: shared under a minute ago, in mono capitals."
+  },
+  "feedMinutesAgo": "{count}M AGO",
+  "@feedMinutesAgo": {
+    "description": "Feed card: shared {count} minutes ago, in mono capitals.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "feedHoursAgo": "{count}H AGO",
+  "@feedHoursAgo": {
+    "description": "Feed card: shared {count} hours ago, in mono capitals.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "feedDaysAgo": "{count}D AGO",
+  "@feedDaysAgo": {
+    "description": "Feed card: shared {count} days ago (1–6), in mono capitals.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "feedPhotoSemantics": "{name}’s photo for {habit}",
+  "@feedPhotoSemantics": {
+    "description": "Feed card: screen-reader label of the shared photo. {name} is the friend’s first name, {habit} the habit.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "habit": {
+        "type": "String"
+      }
+    }
+  },
+  "feedGroove": "Groove",
+  "@feedGroove": {
+    "description": "Feed card: screen-reader label of the groove reaction button (its value is the count)."
+  },
+  "feedGrooveCount": "Groove · {count}",
+  "@feedGrooveCount": {
+    "description": "Feed card: the groove reaction button. {count} is how many people grooved the post.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "findFriendsTitle": "Find friends",
   "@findFriendsTitle": {
     "description": "FindFriends screen title."

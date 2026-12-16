@@ -29,6 +29,7 @@ environment:
 # versions available, run `flutter pub outdated`.
 dependencies:
   archive: ^4.7.1
+  cached_network_image: ^3.4.1
   drift: ^2.31.0
   drift_flutter: ^0.2.8
   exif: ^3.3.0
