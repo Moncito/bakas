@@ -302,7 +302,7 @@ void main() {
       expect((again.grooveCount, again.grooved), (7, false));
     });
 
-    test("unfollowing someone takes their posts out of the feed", () async {
+    test('unfollowing someone takes their posts out of the feed', () async {
       await demo.unfollow('demo-bea', viewerId: 'me');
       final page = await demo.feed(viewerId: 'me');
       expect(page.posts.map((p) => p.author.username), ['migoreyes']);

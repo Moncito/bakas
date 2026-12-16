@@ -22,6 +22,9 @@ abstract final class AnalyticsEvent {
 
   /// Followed (`following: true`) or unfollowed (`false`) someone.
   static const String followed = 'followed';
+
+  /// Grooved a friend's post (not sent when taking a groove back).
+  static const String grooved = 'grooved';
 }
 
 /// Usage analytics. [NoAnalytics] when PostHog isn't configured (and in
