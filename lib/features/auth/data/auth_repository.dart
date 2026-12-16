@@ -97,8 +97,8 @@ class AuthRepository {
     await _client.rpc<void>('delete_my_account');
   });
 
-  /// Objects listed or removed per Storage request.
-  static const int storagePage = 100;
+  /// Objects listed or removed per Storage request (Storage's maximum).
+  static const int storagePage = 1000;
 
   /// Removes everything in [userId]'s `shared-photos` folder.
   Future<void> _removeSharedPhotos(String userId) async {
