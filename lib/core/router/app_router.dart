@@ -30,6 +30,7 @@ import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
 import 'package:bakas/features/onboarding/presentation/permissions_screen.dart';
 import 'package:bakas/features/onboarding/presentation/username_screen.dart';
+import 'package:bakas/features/profile/presentation/community_guidelines_screen.dart';
 import 'package:bakas/features/profile/presentation/delete_account_screen.dart';
 import 'package:bakas/features/profile/presentation/edit_profile_screen.dart';
 import 'package:bakas/features/profile/presentation/profile_screen.dart';
@@ -348,6 +349,13 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
                     name: AppRoute.deleteAccount.name,
                     parentNavigatorKey: rootKey,
                     builder: (context, state) => const DeleteAccountScreen(),
+                  ),
+                  GoRoute(
+                    path: 'community-guidelines',
+                    name: AppRoute.communityGuidelines.name,
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) =>
+                        const CommunityGuidelinesScreen(),
                   ),
                 ],
               ),

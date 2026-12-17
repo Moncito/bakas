@@ -42,6 +42,7 @@ enum AppRoute {
   editProfile,
   settings,
   deleteAccount,
+  communityGuidelines,
 
   // Friends (v1.1)
   feed,
