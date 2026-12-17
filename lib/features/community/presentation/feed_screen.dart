@@ -11,6 +11,7 @@ import 'package:bakas/features/community/data/friends_providers.dart';
 import 'package:bakas/features/community/domain/feed.dart';
 import 'package:bakas/features/community/domain/friend.dart';
 import 'package:bakas/features/community/domain/friend_compare.dart';
+import 'package:bakas/features/community/presentation/moderation_sheets.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_button.dart';
 import 'package:bakas/shared/widgets/bakas_icon_button.dart';
@@ -60,8 +61,8 @@ const double _grooveDotRadius = 3;
 ///
 /// The prototype's "Share my invite link" and "Scan QR" wait for the
 /// domain (invite links need it), so "Find by username" is EmptyFeed's one
-/// action. The card's "Save" waits for a design and its ⋯ (report / block)
-/// for its own task.
+/// action. The card's "Save" waits for a design. Its ⋯ hides, reports or
+/// blocks (PROJECT_PLAN §6.2).
 class FeedScreen extends ConsumerWidget {
   const FeedScreen({super.key});
 
@@ -215,8 +216,8 @@ class _PostList extends StatelessWidget {
   }
 }
 
-/// One post: who and when, the photo, the habit's last two weeks and the
-/// groove button.
+/// One post: who and when (and ⋯), the photo, the habit's last two weeks
+/// and the groove button.
 class _PostCard extends ConsumerWidget {
   const _PostCard({required this.post, super.key});
 
@@ -236,7 +237,14 @@ class _PostCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Author(post: post),
+            Row(
+              children: [
+                Expanded(child: _Author(post: post)),
+                _MoreButton(
+                  onPressed: () => unawaited(_openMore(context, ref, post)),
+                ),
+              ],
+            ),
             const SizedBox(height: Spacing.smd),
             _Photo(post: post),
             const SizedBox(height: Spacing.smd),
@@ -261,6 +269,77 @@ class _PostCard extends ConsumerWidget {
               ],
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The card's ⋯: Hide this post, Report or Block (PROJECT_PLAN §6.2). Each
+/// takes the post (or all the author's posts) out of the feed at once; a
+/// failure puts them back and says so in a snackbar.
+Future<void> _openMore(
+  BuildContext context,
+  WidgetRef ref,
+  FeedPost post,
+) async {
+  // The card is gone once its post leaves the feed: take what's needed now.
+  final l10n = context.l10n;
+  final messenger = ScaffoldMessenger.of(context);
+  final controller = ref.read(feedProvider.notifier);
+  unawaited(HapticFeedback.selectionClick());
+  final action = await showPostActions(context, post.author);
+  if (action == null || !context.mounted) return;
+  try {
+    switch (action) {
+      case PostAction.hide:
+        await controller.hide(post);
+      case PostAction.report:
+        final reason = await showReportReasons(context);
+        if (reason == null) return;
+        await controller.report(post, reason);
+        showMessage(messenger, l10n.reportThanks);
+      case PostAction.block:
+        if (!await confirmBlock(context, post.author)) return;
+        final name = firstNameOf(post.author);
+        await controller.block(post.author);
+        showMessage(messenger, l10n.blockDone(name));
+    }
+  } on Object catch (error) {
+    showMessage(messenger, actionFailedMessage(l10n, error));
+  }
+}
+
+/// "More options: report or block": a quiet 44 px ⋯ at the card header's
+/// right (prototype Feed).
+class _MoreButton extends StatelessWidget {
+  const _MoreButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      container: true,
+      button: true,
+      label: context.l10n.feedMoreOptions,
+      excludeSemantics: true,
+      onTap: onPressed,
+      child: Material(
+        type: MaterialType.transparency,
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          customBorder: const CircleBorder(),
+          child: SizedBox.square(
+            dimension: ControlSizes.touch,
+            child: Icon(
+              Icons.more_horiz_rounded,
+              size: 18,
+              color: context.palette.inkSecondary,
+            ),
+          ),
         ),
       ),
     );

@@ -14,10 +14,12 @@ import 'package:bakas/core/utils/today.dart';
 import 'package:bakas/features/community/data/friends_providers.dart';
 import 'package:bakas/features/community/domain/friend.dart';
 import 'package:bakas/features/community/domain/friend_compare.dart';
+import 'package:bakas/features/community/presentation/moderation_sheets.dart';
 import 'package:bakas/features/profile/data/profile_providers.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_button.dart';
 import 'package:bakas/shared/widgets/bakas_icon_button.dart';
+import 'package:bakas/shared/widgets/bakas_sheet.dart';
 import 'package:bakas/shared/widgets/emphasized_text.dart';
 import 'package:bakas/shared/widgets/empty_state.dart';
 import 'package:bakas/shared/widgets/profile_square.dart';
@@ -45,7 +47,8 @@ const Duration _fadeIn = Duration(milliseconds: 300);
 /// their square, name, streak and Follow button, their last 26 weeks — on
 /// their own or side by side with the user's — then the habits they share.
 ///
-/// Not built yet, waiting on their own tasks: report / block (•••), "Send a
+/// The header's ⋯ blocks them (PROJECT_PLAN §6.2); once blocked, Unblock
+/// takes Follow's place. Not built yet, waiting on their own tasks: "Send a
 /// glow" and reactions ("You grooved …").
 class FriendProfileScreen extends ConsumerStatefulWidget {
   const FriendProfileScreen({required this.username, super.key});
@@ -90,6 +93,49 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
     }
   }
 
+  /// ⋯ › Block: confirm, block, then leave the profile.
+  Future<void> _openMore(FriendView view) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final name = firstNameOf(view.profile);
+    unawaited(HapticFeedback.selectionClick());
+    final block = await showBakasSheet<bool>(
+      context: context,
+      builder: (sheetContext) => SheetOption(
+        label: l10n.feedBlockPerson(name),
+        icon: Icons.block_rounded,
+        destructive: true,
+        onTap: () => Navigator.pop(sheetContext, true),
+      ),
+    );
+    if (block != true || !mounted) return;
+    if (!await confirmBlock(context, view.profile) || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      await setBlocked(ref, view.profile, block: true);
+      showMessage(messenger, l10n.blockDone(name));
+      if (mounted) _leave();
+    } on Object catch (error) {
+      showMessage(messenger, actionFailedMessage(l10n, error));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _unblock(FriendView view) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    unawaited(HapticFeedback.lightImpact());
+    setState(() => _saving = true);
+    try {
+      await setBlocked(ref, view.profile, block: false);
+    } on Object catch (error) {
+      showMessage(messenger, actionFailedMessage(l10n, error));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final async = ref.watch(friendViewProvider(widget.username));
@@ -104,11 +150,25 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
       } else {
         header = _Header(
           onBack: _leave,
-          follow: _FollowButton(
-            following: view.following,
-            saving: _saving,
-            onPressed: () => unawaited(_toggleFollow(view)),
-          ),
+          follow: view.blocked
+              ? _FollowButton(
+                  following: false,
+                  label: context.l10n.friendUnblock,
+                  saving: _saving,
+                  onPressed: () => unawaited(_unblock(view)),
+                )
+              : _FollowButton(
+                  following: view.following,
+                  saving: _saving,
+                  onPressed: () => unawaited(_toggleFollow(view)),
+                ),
+          more: view.blocked
+              ? null
+              : BakasIconButton(
+                  icon: Icons.more_horiz_rounded,
+                  semanticLabel: context.l10n.friendMoreOptions,
+                  onPressed: _saving ? null : () => unawaited(_openMore(view)),
+                ),
           children: [
             _Identity(view: view),
             if (_followError case final error?) ...[
@@ -164,6 +224,7 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
       ],
       GridAccess.notFollowing => [_GridNote(l10n.friendFollowToSee(name))],
       GridAccess.private => [_GridNote(l10n.friendPrivate(name))],
+      GridAccess.blocked => [_GridNote(l10n.friendBlocked(name))],
     };
   }
 
@@ -242,16 +303,18 @@ class _FriendProfileScreenState extends ConsumerState<FriendProfileScreen> {
 }
 
 /// The dark rounded header (night palette, like the user's own Profile):
-/// back and [follow] on top, then [children].
+/// back, [follow] and [more] on top, then [children].
 class _Header extends StatelessWidget {
   const _Header({
     required this.onBack,
     this.follow,
+    this.more,
     this.children = const [],
   });
 
   final VoidCallback onBack;
   final Widget? follow;
+  final Widget? more;
   final List<Widget> children;
 
   @override
@@ -286,8 +349,18 @@ class _Header extends StatelessWidget {
                           semanticLabel: context.l10n.friendBack,
                           onPressed: onBack,
                         ),
-                        const Spacer(),
-                        ?follow,
+                        // Follow gives way (wraps) before the row overflows
+                        // at large text.
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: follow,
+                          ),
+                        ),
+                        if (more != null) ...[
+                          const SizedBox(width: Spacing.sm),
+                          more!,
+                        ],
                       ],
                     ),
                     if (children.isNotEmpty) ...[
@@ -306,15 +379,19 @@ class _Header extends StatelessWidget {
 }
 
 /// "Follow" (filled) / "Following" (outlined), a pressed toggle for screen
-/// readers.
+/// readers; with a [label], a plain filled button ("Unblock").
 class _FollowButton extends StatelessWidget {
   const _FollowButton({
     required this.following,
     required this.saving,
     required this.onPressed,
+    this.label,
   });
 
   final bool following;
+
+  /// In place of Follow / Following; not a toggle then.
+  final String? label;
   final bool saving;
   final VoidCallback onPressed;
 
@@ -322,7 +399,8 @@ class _FollowButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final p = context.palette;
-    final label = following ? l10n.friendFollowing : l10n.friendFollow;
+    final label =
+        this.label ?? (following ? l10n.friendFollowing : l10n.friendFollow);
     final background = following ? Colors.transparent : p.ink;
     final foreground = following ? p.ink : p.background;
     final shape = StadiumBorder(
@@ -338,7 +416,7 @@ class _FollowButton extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
-      toggled: following,
+      toggled: this.label == null ? following : null,
       enabled: !saving,
       label: label,
       excludeSemantics: true,

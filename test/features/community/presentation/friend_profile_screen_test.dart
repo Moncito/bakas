@@ -8,6 +8,7 @@ import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/community/domain/friend.dart';
 import 'package:bakas/features/community/presentation/friend_profile_screen.dart';
+import 'package:bakas/shared/widgets/bakas_button.dart';
 import 'package:bakas/shared/widgets/profile_square.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -270,6 +271,83 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Couldn’t save that. Try again.'), findsOneWidget);
+  });
+
+  testWidgets('⋯ › Block: confirm, block, then leave', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final fake = friends();
+    final analytics = FakeAnalytics();
+    await open(tester, fake, analytics: analytics);
+
+    await tester.tap(find.bySemanticsLabel('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Block Bea'));
+    await tester.pumpAndSettle();
+    expect(find.text('Block Bea?'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(BakasButton, 'Block'));
+    await tester.pumpAndSettle();
+
+    expect(fake.blocks, [('bea', true)]);
+    expect(fake.following, isEmpty);
+    expect(analytics.names, contains(AnalyticsEvent.userBlocked));
+    expect(find.byType(FriendProfileScreen), findsNothing);
+    expect(find.text('Bea is blocked.'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('⋯ › Block, then Cancel: nothing changes', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final fake = friends();
+    await open(tester, fake);
+
+    await tester.tap(find.bySemanticsLabel('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Block Bea'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(fake.blocks, isEmpty);
+    expect(find.byType(FriendProfileScreen), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('a failed block stays and says so', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final fake = friends()..moderationFailWith = const SocketException('x');
+    await open(tester, fake);
+
+    await tester.tap(find.bySemanticsLabel('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Block Bea'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(BakasButton, 'Block'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FriendProfileScreen), findsOneWidget);
+    expect(find.text('You’re offline. Connect and try again.'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('blocked: Unblock instead of Follow, no grid', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final fake = friends(following: false)..blockedIds.add('bea');
+    final analytics = FakeAnalytics();
+    await open(tester, fake, analytics: analytics);
+
+    expect(find.text('You blocked Bea.'), findsOneWidget);
+    expect(find.text('Follow'), findsNothing);
+    expect(find.bySemanticsLabel('More options'), findsNothing);
+
+    await tester.tap(find.text('Unblock'));
+    await tester.pumpAndSettle();
+
+    expect(fake.blocks, [('bea', false)]);
+    expect(analytics.names, contains(AnalyticsEvent.userUnblocked));
+    expect(find.text('Follow'), findsOneWidget);
+    expect(find.text('Follow Bea to see their grid.'), findsOneWidget);
+    semantics.dispose();
   });
 
   testWidgets('no such user', (tester) async {

@@ -7,6 +7,7 @@ import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/community/domain/feed.dart';
 import 'package:bakas/features/community/domain/friend.dart';
+import 'package:bakas/features/community/domain/moderation.dart';
 import 'package:bakas/features/community/presentation/feed_screen.dart';
 import 'package:bakas/features/community/presentation/find_friends_screen.dart';
 import 'package:bakas/features/community/presentation/friend_profile_screen.dart';
@@ -377,6 +378,224 @@ void main() {
           hasTapAction: true,
         ),
       );
+    });
+  });
+  group('⋯ more options', () {
+    Finder more() => find.bySemanticsLabel('More options: report or block');
+
+    Future<void> openMore(WidgetTester tester, {int card = 0}) async {
+      await tester.tap(more().at(card));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('offers hide, report and block', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await openFeed(tester, friends: withPosts());
+
+      expect(more(), findsNWidgets(2));
+      expect(
+        tester.getSemantics(more().first),
+        matchesSemantics(
+          label: 'More options: report or block',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      await openMore(tester);
+
+      expect(find.text('Hide this post'), findsOneWidget);
+      expect(find.text('Report'), findsOneWidget);
+      expect(find.text('Block Bea'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('Hide this post takes the card away', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final friends = withPosts();
+      final analytics = FakeAnalytics();
+      await openFeed(tester, friends: friends, analytics: analytics);
+
+      await openMore(tester);
+      await tester.tap(find.text('Hide this post'));
+      await tester.pumpAndSettle();
+
+      expect(friends.hidden, ['p1']);
+      expect(find.text('Bea Santos'), findsNothing);
+      expect(find.text('Migo Reyes', skipOffstage: false), findsOneWidget);
+      expect(analytics.names, contains(AnalyticsEvent.postHidden));
+      semantics.dispose();
+    });
+
+    testWidgets('a failed hide puts the card back and says so', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final friends = withPosts()
+        ..moderationFailWith = const SocketException('no network');
+      final analytics = FakeAnalytics();
+      await openFeed(tester, friends: friends, analytics: analytics);
+
+      await openMore(tester);
+      await tester.tap(find.text('Hide this post'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Bea Santos'), findsOneWidget);
+      expect(
+        find.text('You’re offline. Connect and try again.'),
+        findsOneWidget,
+      );
+      expect(analytics.names, isNot(contains(AnalyticsEvent.postHidden)));
+      semantics.dispose();
+    });
+
+    testWidgets('Report: a reason reports it and takes the card away', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final friends = withPosts();
+      final analytics = FakeAnalytics();
+      await openFeed(tester, friends: friends, analytics: analytics);
+
+      await openMore(tester);
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Why are you reporting this?'), findsOneWidget);
+      for (final reason in [
+        'Spam',
+        'Nudity or sexual content',
+        'Harassment or hate',
+        'Violence or self-harm',
+        'Something else',
+      ]) {
+        expect(find.text(reason), findsOneWidget);
+      }
+      expect(
+        find.text(
+          'Reports are anonymous. We review them against our community '
+          'guidelines.',
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Harassment or hate'));
+      await tester.pumpAndSettle();
+
+      expect(friends.reports, [('p1', ReportReason.harassment)]);
+      expect(find.text('Bea Santos'), findsNothing);
+      expect(
+        find.text('Thanks for telling us. You won’t see this post again.'),
+        findsOneWidget,
+      );
+      expect(analytics.last(AnalyticsEvent.postReported), {
+        'reason': 'harassment',
+      });
+      semantics.dispose();
+    });
+
+    testWidgets('closing the reasons reports nothing', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final friends = withPosts();
+      await openFeed(tester, friends: friends);
+
+      await openMore(tester);
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      await tester.tapAt(const Offset(20, 20));
+      await tester.pumpAndSettle();
+
+      expect(friends.reports, isEmpty);
+      expect(find.text('Bea Santos'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('a failed report puts the card back', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final friends = withPosts()
+        ..moderationFailWith = Exception('server says no');
+      await openFeed(tester, friends: friends);
+
+      await openMore(tester);
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Spam'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Bea Santos'), findsOneWidget);
+      expect(find.text('Couldn’t do that. Try again.'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('Block: confirm, then all their posts go', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final friends = withPosts()
+        ..posts.add(_post(id: 'p3', habit: 'Study Japanese'));
+      final analytics = FakeAnalytics();
+      await openFeed(tester, friends: friends, analytics: analytics);
+      expect(find.text('Bea Santos', skipOffstage: false), findsNWidgets(2));
+
+      await openMore(tester);
+      await tester.tap(find.text('Block Bea'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Block Bea?'), findsOneWidget);
+      expect(
+        find.text(
+          'They won’t be able to find you, follow you or see your grid, and '
+          'you won’t see theirs. You’ll both stop following each other. You '
+          'can unblock them in Settings.',
+        ),
+        findsOneWidget,
+      );
+      final loads = friends.feedLoads;
+      await tester.tap(find.widgetWithText(BakasButton, 'Block'));
+      await tester.pumpAndSettle();
+
+      expect(friends.blocks, [('bea', true)]);
+      expect(friends.following, isNot(contains('bea')));
+      expect(find.text('Bea Santos', skipOffstage: false), findsNothing);
+      expect(find.text('Migo Reyes'), findsOneWidget);
+      expect(find.text('Bea is blocked.'), findsOneWidget);
+      expect(friends.feedLoads, greaterThan(loads));
+      expect(analytics.names, contains(AnalyticsEvent.userBlocked));
+      semantics.dispose();
+    });
+
+    testWidgets('Block: Cancel keeps everything', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final friends = withPosts();
+      await openFeed(tester, friends: friends);
+
+      await openMore(tester);
+      await tester.tap(find.text('Block Bea'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(friends.blocks, isEmpty);
+      expect(find.text('Bea Santos'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('a failed block puts their posts back', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final friends = withPosts()
+        ..moderationFailWith = const SocketException('no network');
+      await openFeed(tester, friends: friends);
+
+      await openMore(tester);
+      await tester.tap(find.text('Block Bea'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(BakasButton, 'Block'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Bea Santos'), findsOneWidget);
+      expect(find.text('Bea is blocked.'), findsNothing);
+      expect(
+        find.text('You’re offline. Connect and try again.'),
+        findsOneWidget,
+      );
+      semantics.dispose();
     });
   });
 }

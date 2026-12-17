@@ -48,6 +48,16 @@ abstract final class AppTheme {
         elevation: 0,
         titleTextStyle: textTheme.titleMedium,
       ),
+      // Short confirmations ("Bea is blocked."): ink pill over the content.
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: p.ink,
+        contentTextStyle: textTheme.bodyMedium!.copyWith(color: p.background),
+        elevation: 0,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(Radii.lg),
+        ),
+      ),
       extensions: [p, BakasTextStyles.forInk(p.ink)],
     );
   }
