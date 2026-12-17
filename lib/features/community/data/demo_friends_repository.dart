@@ -3,6 +3,7 @@ import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/community/data/friends_repository.dart';
 import 'package:bakas/features/community/domain/feed.dart';
 import 'package:bakas/features/community/domain/friend.dart';
+import 'package:bakas/features/community/domain/moderation.dart';
 
 /// A sample person for demo mode: their profile and habits, each with the
 /// streak it ends on today.
@@ -84,12 +85,19 @@ final List<_DemoPerson> _people = [
 
 /// [FriendsRepository] for demo mode: four sample people, two of them
 /// followed, in memory. Deterministic, like the rest of the demo data.
+/// Hiding, reporting and blocking last until the app closes.
 class DemoFriendsRepository implements FriendsRepository {
   DemoFriendsRepository({DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
 
   final DateTime Function() _clock;
   final Set<String> _following = {'demo-bea', 'demo-migo'};
+
+  /// Blocked user ids, the latest block last.
+  final List<String> _blocked = [];
+
+  /// Posts hidden (or reported) by the viewer.
+  final Set<String> _hidden = {};
 
   @override
   Future<List<PublicProfile>> search(
@@ -100,7 +108,9 @@ class DemoFriendsRepository implements FriendsRepository {
     if (prefix.isEmpty) return const [];
     return [
       for (final p in _people)
-        if (p.profile.username.startsWith(prefix)) p.profile,
+        if (p.profile.username.startsWith(prefix) &&
+            !_blocked.contains(p.profile.userId))
+          p.profile,
     ]..sort((a, b) => a.username.compareTo(b.username));
   }
 
@@ -114,6 +124,9 @@ class DemoFriendsRepository implements FriendsRepository {
     final person = _people.where((p) => p.profile.username == name);
     if (person.isEmpty) return null;
     final p = person.first;
+    if (_blocked.contains(p.profile.userId)) {
+      return FriendView(profile: p.profile, following: false, blocked: true);
+    }
     final following = _following.contains(p.profile.userId);
     if (!following || !p.profile.gridPublic) {
       return FriendView(profile: p.profile, following: following);
@@ -190,7 +203,7 @@ class DemoFriendsRepository implements FriendsRepository {
     final posts = <FeedPost>[];
     for (final MapEntry(key: id, value: post) in _posts.entries) {
       final person = _people.firstWhere((p) => p.profile.userId == post.userId);
-      if (!_following.contains(post.userId)) continue;
+      if (!_following.contains(post.userId) || _hidden.contains(id)) continue;
       final habit = person.habits
           .firstWhere((h) => h.habit.id == post.habitId)
           .habit;
@@ -224,4 +237,27 @@ class DemoFriendsRepository implements FriendsRepository {
   @override
   Future<void> ungroove(String postId, {required String viewerId}) async =>
       _grooved.remove(postId);
+
+  @override
+  Future<void> hidePost(String postId) async => _hidden.add(postId);
+
+  @override
+  Future<void> reportPost(String postId, ReportReason reason) async =>
+      _hidden.add(postId);
+
+  @override
+  Future<void> block(String userId, {required String viewerId}) async {
+    _following.remove(userId);
+    if (!_blocked.contains(userId)) _blocked.add(userId);
+  }
+
+  @override
+  Future<void> unblock(String userId, {required String viewerId}) async =>
+      _blocked.remove(userId);
+
+  @override
+  Future<List<PublicProfile>> blocked({required String viewerId}) async => [
+    for (final id in _blocked.reversed)
+      _people.firstWhere((p) => p.profile.userId == id).profile,
+  ];
 }

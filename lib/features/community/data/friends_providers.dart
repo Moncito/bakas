@@ -8,6 +8,7 @@ import 'package:bakas/features/auth/data/auth_providers.dart';
 import 'package:bakas/features/community/data/friends_repository.dart';
 import 'package:bakas/features/community/domain/feed.dart';
 import 'package:bakas/features/community/domain/friend.dart';
+import 'package:bakas/features/community/domain/moderation.dart';
 import 'package:bakas/features/profile/data/profile_providers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -91,6 +92,30 @@ Future<void> setFollowing(
   ref.invalidate(friendViewProvider(profile.username));
 }
 
+/// Blocks or unblocks [profile] (FriendProfile, Blocked people), then
+/// refreshes what blocking changes: their profile, the feed, search and
+/// the blocked list.
+Future<void> setBlocked(
+  WidgetRef ref,
+  PublicProfile profile, {
+  required bool block,
+}) async {
+  final user = ref.read(signedInUserProvider);
+  if (user == null) return;
+  final repository = ref.read(friendsRepositoryProvider);
+  if (block) {
+    await repository.block(profile.userId, viewerId: user.userId);
+  } else {
+    await repository.unblock(profile.userId, viewerId: user.userId);
+  }
+  ref
+    ..track(block ? AnalyticsEvent.userBlocked : AnalyticsEvent.userUnblocked)
+    ..invalidate(friendViewProvider(profile.username))
+    ..invalidate(feedProvider)
+    ..invalidate(userSearchProvider);
+  if (block) ref.invalidate(blockedPeopleProvider);
+}
+
 /// Settings › "Friends can see my grid": on by default; null until the
 /// profile is on this phone (after the first sync or edit), when it can't
 /// be changed yet.
@@ -166,6 +191,83 @@ class FeedController extends AsyncNotifier<FeedPage> {
     }
   }
 
+  /// Hides [post] from the viewer's feed: at once on screen, then on the
+  /// server. On failure the post comes back and the error is rethrown.
+  Future<void> hide(FeedPost post) => _takeOut(
+    (p) => p.id == post.id,
+    () async {
+      await ref.read(friendsRepositoryProvider).hidePost(post.id);
+      _track(AnalyticsEvent.postHidden);
+    },
+  );
+
+  /// Reports [post] for [reason], which also hides it: at once on screen,
+  /// then on the server. On failure the post comes back and the error is
+  /// rethrown.
+  Future<void> report(FeedPost post, ReportReason reason) => _takeOut(
+    (p) => p.id == post.id,
+    () async {
+      await ref.read(friendsRepositoryProvider).reportPost(post.id, reason);
+      _track(AnalyticsEvent.postReported, {'reason': reason.name});
+    },
+  );
+
+  /// Blocks [author]: their posts leave the feed at once, then the block
+  /// is saved and the feed reloads. On failure their posts come back and
+  /// the error is rethrown.
+  Future<void> block(PublicProfile author) async {
+    final user = ref.read(signedInUserProvider);
+    if (user == null) return;
+    await _takeOut((p) => p.author.userId == author.userId, () async {
+      await ref
+          .read(friendsRepositoryProvider)
+          .block(author.userId, viewerId: user.userId);
+      _track(AnalyticsEvent.userBlocked);
+    });
+    if (!ref.mounted) return;
+    ref
+      ..invalidate(friendViewProvider(author.username))
+      ..invalidate(userSearchProvider)
+      ..invalidate(blockedPeopleProvider);
+    await refresh();
+  }
+
+  void _track(String event, [Map<String, Object> properties = const {}]) =>
+      unawaited(ref.read(analyticsProvider).capture(event, properties));
+
+  /// Takes the posts [which] picks out of the feed, then runs [save]. If
+  /// [save] fails they go back where they were and its error is rethrown.
+  Future<void> _takeOut(
+    bool Function(FeedPost post) which,
+    Future<void> Function() save,
+  ) async {
+    final before = state.value;
+    if (before == null) return;
+    state = AsyncData(
+      before.copyWith(posts: [...before.posts.where((p) => !which(p))]),
+    );
+    try {
+      await save();
+    } on Object catch (error) {
+      debugPrint('Feed change failed: $error');
+      final now = state.value;
+      if (ref.mounted && now != null) {
+        // Put back what was taken out, in the feed's order, keeping
+        // whatever else changed meanwhile (e.g. a groove).
+        final kept = {for (final p in now.posts) p.id: p};
+        state = AsyncData(
+          now.copyWith(
+            posts: [
+              for (final p in before.posts)
+                if (which(p) || kept.containsKey(p.id)) kept[p.id] ?? p,
+            ],
+          ),
+        );
+      }
+      rethrow;
+    }
+  }
+
   void _update(String postId, {required bool on}) {
     final page = state.value;
     if (page == null) return;
@@ -176,5 +278,55 @@ class FeedController extends AsyncNotifier<FeedPage> {
         ],
       ),
     );
+  }
+}
+
+/// The people the signed-in user blocked, the latest first (Settings ›
+/// Blocked people). Online: errors from a lost connection come through as
+/// they are (see `isOfflineError`), and it doesn't retry by itself.
+final AsyncNotifierProvider<BlockedPeopleController, List<PublicProfile>>
+blockedPeopleProvider =
+    AsyncNotifierProvider.autoDispose<
+      BlockedPeopleController,
+      List<PublicProfile>
+    >(
+      BlockedPeopleController.new,
+      // No automatic retries: Blocked people shows the error with Try again.
+      retry: (_, _) => null,
+    );
+
+/// Loads the blocked list and unblocks.
+class BlockedPeopleController extends AsyncNotifier<List<PublicProfile>> {
+  @override
+  Future<List<PublicProfile>> build() async {
+    final user = ref.watch(signedInUserProvider);
+    if (user == null) return const [];
+    return ref.watch(friendsRepositoryProvider).blocked(viewerId: user.userId);
+  }
+
+  /// Unblocks [profile]: off the list at once, then on the server. On
+  /// failure they go back where they were and the error is rethrown.
+  Future<void> unblock(PublicProfile profile) async {
+    final user = ref.read(signedInUserProvider);
+    final before = state.value;
+    if (user == null || before == null) return;
+    state = AsyncData([...before.where((p) => p.userId != profile.userId)]);
+    try {
+      await ref
+          .read(friendsRepositoryProvider)
+          .unblock(profile.userId, viewerId: user.userId);
+    } on Object catch (error) {
+      debugPrint('Unblock failed: $error');
+      if (ref.mounted) state = AsyncData(before);
+      rethrow;
+    }
+    unawaited(
+      ref.read(analyticsProvider).capture(AnalyticsEvent.userUnblocked),
+    );
+    if (!ref.mounted) return;
+    ref
+      ..invalidate(friendViewProvider(profile.username))
+      ..invalidate(feedProvider)
+      ..invalidate(userSearchProvider);
   }
 }
