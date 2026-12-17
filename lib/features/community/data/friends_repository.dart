@@ -6,6 +6,7 @@ import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/community/data/demo_friends_repository.dart';
 import 'package:bakas/features/community/domain/feed.dart';
 import 'package:bakas/features/community/domain/friend.dart';
+import 'package:bakas/features/community/domain/moderation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -25,7 +26,8 @@ String usernameQuery(String typed) =>
 /// show their offline state.
 abstract interface class FriendsRepository {
   /// People whose username starts with [query] (see [usernameQuery]),
-  /// [viewerId] left out, at most [searchLimit], by username.
+  /// [viewerId] and the people they blocked left out, at most
+  /// [searchLimit], by username.
   Future<List<PublicProfile>> search(String query, {required String viewerId});
 
   /// What [viewerId] may see of `@username`, or null if nobody has it. The
@@ -51,6 +53,24 @@ abstract interface class FriendsRepository {
 
   /// [viewerId] takes back their groove on the post [postId].
   Future<void> ungroove(String postId, {required String viewerId});
+
+  /// The viewer hides the post [postId] from their own feed. Hiding twice
+  /// is fine.
+  Future<void> hidePost(String postId);
+
+  /// The viewer reports the post [postId] for [reason], anonymously, and
+  /// hides it from their feed. Reporting twice is fine.
+  Future<void> reportPost(String postId, ReportReason reason);
+
+  /// [viewerId] blocks [userId]: follows end both ways, neither sees the
+  /// other, and [userId] can't find them. Blocking twice is fine.
+  Future<void> block(String userId, {required String viewerId});
+
+  /// [viewerId] unblocks [userId] (follows don't come back).
+  Future<void> unblock(String userId, {required String viewerId});
+
+  /// The people [viewerId] blocked, the latest block first.
+  Future<List<PublicProfile>> blocked({required String viewerId});
 }
 
 /// [FriendsRepository] over Supabase. RLS decides what comes back: a grid
@@ -70,12 +90,18 @@ class SupabaseFriendsRepository implements FriendsRepository {
   }) async {
     final prefix = usernameQuery(query);
     if (prefix.isEmpty) return const [];
+    // The blocker can still read the profiles they blocked (Blocked
+    // people); search leaves them out.
+    final blocks = await _client
+        .from('blocks')
+        .select('blocked_id')
+        .eq('blocker_id', viewerId);
     final rows = await _client
         .from('users')
         .select(_profileColumns)
         // `_` is a LIKE wildcard: match it literally.
         .like('username', '${prefix.replaceAll('_', r'\_')}%')
-        .neq('id', viewerId)
+        .not('id', 'in', [viewerId, for (final b in blocks) b['blocked_id']])
         .order('username')
         .limit(searchLimit);
     return [for (final row in rows) profileFromRemote(row)];
@@ -94,6 +120,15 @@ class SupabaseFriendsRepository implements FriendsRepository {
         .maybeSingle();
     if (row == null) return null;
     final profile = profileFromRemote(row);
+    final block = await _client
+        .from('blocks')
+        .select('blocked_id')
+        .eq('blocker_id', viewerId)
+        .eq('blocked_id', profile.userId)
+        .maybeSingle();
+    if (block != null) {
+      return FriendView(profile: profile, following: false, blocked: true);
+    }
     final follow = await _client
         .from('follows')
         .select('followee_id')
@@ -241,6 +276,66 @@ class SupabaseFriendsRepository implements FriendsRepository {
       .delete()
       .eq('post_id', postId)
       .eq('user_id', viewerId);
+
+  /// Inserts [row] into [table] without asking for it back; a duplicate
+  /// (23505) is what was wanted anyway.
+  Future<void> _insertOnce(String table, Map<String, Object> row) async {
+    try {
+      await _client.from(table).insert(row);
+    } on PostgrestException catch (e) {
+      if (e.code != '23505') rethrow;
+    }
+  }
+
+  @override
+  Future<void> hidePost(String postId) =>
+      _insertOnce('post_hides', {'post_id': postId});
+
+  @override
+  Future<void> reportPost(String postId, ReportReason reason) async {
+    // Insert only: reporters can't read reports back (no `returning`).
+    await _insertOnce('reports', {'post_id': postId, 'reason': reason.name});
+    await hidePost(postId);
+  }
+
+  @override
+  Future<void> block(String userId, {required String viewerId}) =>
+      // The server ends follows both ways (trigger `unfollow_on_block`).
+      _insertOnce('blocks', {'blocked_id': userId});
+
+  @override
+  Future<void> unblock(String userId, {required String viewerId}) => _client
+      .from('blocks')
+      .delete()
+      .eq('blocker_id', viewerId)
+      .eq('blocked_id', userId);
+
+  @override
+  Future<List<PublicProfile>> blocked({required String viewerId}) async {
+    final blocks = await _client
+        .from('blocks')
+        .select('blocked_id, created_at')
+        .eq('blocker_id', viewerId)
+        .order('created_at', ascending: false);
+    if (blocks.isEmpty) return const [];
+    final users = await _client.from('users').select(_profileColumns).inFilter(
+      'id',
+      [for (final b in blocks) b['blocked_id'] as String],
+    );
+    return blockedFromRemote(blocks: blocks, users: users);
+  }
+}
+
+/// `blocks` and `users` rows as the people blocked, in the order of
+/// [blocks] (latest first); blocks of people not in [users] are left out.
+List<PublicProfile> blockedFromRemote({
+  required List<Map<String, dynamic>> blocks,
+  required List<Map<String, dynamic>> users,
+}) {
+  final profiles = {
+    for (final u in users) u['id'] as String: profileFromRemote(u),
+  };
+  return [for (final b in blocks) ?profiles[b['blocked_id']]];
 }
 
 /// The private Storage bucket of shared check-in photos.

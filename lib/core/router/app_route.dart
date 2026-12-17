@@ -42,6 +42,10 @@ enum AppRoute {
   editProfile,
   settings,
   deleteAccount,
+  communityGuidelines,
+
+  /// Settings › Blocked people; no artboard of its own.
+  blockedPeople,
 
   // Friends (v1.1)
   feed,

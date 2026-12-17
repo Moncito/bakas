@@ -1059,6 +1059,78 @@
   "@settingsDeleteAccount": {
     "description": "Settings row that opens Delete account."
   },
+  "settingsAbout": "ABOUT",
+  "@settingsAbout": {
+    "description": "Settings group heading for the community guidelines."
+  },
+  "settingsCommunityGuidelines": "Community guidelines",
+  "@settingsCommunityGuidelines": {
+    "description": "Settings row that opens the community guidelines."
+  },
+  "guidelinesBack": "Back",
+  "@guidelinesBack": {
+    "description": "Semantic label of Community guidelines' back button."
+  },
+  "guidelinesTitle": "Our community guidelines",
+  "@guidelinesTitle": {
+    "description": "Community guidelines heading; guidelinesTitleEmphasis is set in italics."
+  },
+  "guidelinesTitleEmphasis": "community",
+  "@guidelinesTitleEmphasis": {
+    "description": "The italic part of guidelinesTitle; must appear in it exactly."
+  },
+  "guidelinesIntro": "Bakas is for showing up for yourself and cheering each other on. A few things keep it that way.",
+  "@guidelinesIntro": {
+    "description": "Intro line under the Community guidelines heading."
+  },
+  "guidelinesOwnHeading": "Share your own bakas",
+  "@guidelinesOwnHeading": {
+    "description": "Community guidelines section heading: only share your own photos."
+  },
+  "guidelinesOwnBody": "Post photos you took or have the right to share. Don’t post other people’s private moments without their okay.",
+  "@guidelinesOwnBody": {
+    "description": "Community guidelines: body of 'Share your own bakas'."
+  },
+  "guidelinesKindHeading": "Keep it kind",
+  "@guidelinesKindHeading": {
+    "description": "Community guidelines section heading: no harassment."
+  },
+  "guidelinesKindBody": "No harassment, hate, bullying or threats. Cheer people on, even on their off days.",
+  "@guidelinesKindBody": {
+    "description": "Community guidelines: body of 'Keep it kind'."
+  },
+  "guidelinesSafeHeading": "Keep it safe",
+  "@guidelinesSafeHeading": {
+    "description": "Community guidelines section heading: no unsafe content."
+  },
+  "guidelinesSafeBody": "No nudity or sexual content, and nothing violent or about self-harm. If someone is in danger, contact local emergency services — in the Philippines, call 911.",
+  "@guidelinesSafeBody": {
+    "description": "Community guidelines: body of 'Keep it safe'. Keep the emergency number."
+  },
+  "guidelinesSpamHeading": "No spam or scams",
+  "@guidelinesSpamHeading": {
+    "description": "Community guidelines section heading: no spam."
+  },
+  "guidelinesSpamBody": "No ads, fake accounts, or posts that try to trick people out of money or info.",
+  "@guidelinesSpamBody": {
+    "description": "Community guidelines: body of 'No spam or scams'."
+  },
+  "guidelinesPrivacyHeading": "Respect privacy",
+  "@guidelinesPrivacyHeading": {
+    "description": "Community guidelines section heading: don't share others' personal info."
+  },
+  "guidelinesPrivacyBody": "Don’t share anyone’s personal info, like their address, phone number or IDs.",
+  "@guidelinesPrivacyBody": {
+    "description": "Community guidelines: body of 'Respect privacy'."
+  },
+  "guidelinesReportHeading": "When something breaks these",
+  "@guidelinesReportHeading": {
+    "description": "Community guidelines section heading: reporting and what happens."
+  },
+  "guidelinesReportBody": "Report it from the ⋯ on a post. Reports are anonymous, and posts reported by several people are hidden until we review them. We may remove posts or accounts. You can also hide posts and block people any time (Settings › Blocked people).",
+  "@guidelinesReportBody": {
+    "description": "Community guidelines: how reporting, hiding and blocking work."
+  },
   "deleteBack": "Back",
   "@deleteBack": {
     "description": "Semantic label of Delete account's back button."
@@ -1923,6 +1995,163 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "feedMoreOptions": "More options: report or block",
+  "@feedMoreOptions": {
+    "description": "Feed card: screen reader label of the ⋯ button at the card header’s right."
+  },
+  "feedHidePost": "Hide this post",
+  "@feedHidePost": {
+    "description": "Feed card ⋯ sheet: hides the post for the viewer only."
+  },
+  "feedReportPost": "Report",
+  "@feedReportPost": {
+    "description": "Feed card ⋯ sheet: opens the report reasons."
+  },
+  "feedBlockPerson": "Block {name}",
+  "@feedBlockPerson": {
+    "description": "Feed card ⋯ sheet and FriendProfile ⋯ sheet: blocks the person. {name} is their first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "feedActionOffline": "You’re offline. Connect and try again.",
+  "@feedActionOffline": {
+    "description": "Snackbar: hiding, reporting, blocking or unblocking failed for lack of a connection."
+  },
+  "feedActionFailed": "Couldn’t do that. Try again.",
+  "@feedActionFailed": {
+    "description": "Snackbar: hiding, reporting, blocking or unblocking failed."
+  },
+  "reportTitle": "Why are you reporting this?",
+  "@reportTitle": {
+    "description": "Report sheet title, above the reasons."
+  },
+  "reportSpam": "Spam",
+  "@reportSpam": {
+    "description": "Report reason."
+  },
+  "reportSexual": "Nudity or sexual content",
+  "@reportSexual": {
+    "description": "Report reason."
+  },
+  "reportHarassment": "Harassment or hate",
+  "@reportHarassment": {
+    "description": "Report reason."
+  },
+  "reportViolence": "Violence or self-harm",
+  "@reportViolence": {
+    "description": "Report reason."
+  },
+  "reportOther": "Something else",
+  "@reportOther": {
+    "description": "Report reason."
+  },
+  "reportNote": "Reports are anonymous. We review them against our community guidelines.",
+  "@reportNote": {
+    "description": "Report sheet: the short line under the reasons."
+  },
+  "reportGuidelinesLink": "Read the community guidelines",
+  "@reportGuidelinesLink": {
+    "description": "Report sheet: text button under the anonymity line, opens Community guidelines."
+  },
+  "reportThanks": "Thanks for telling us. You won’t see this post again.",
+  "@reportThanks": {
+    "description": "Snackbar after a post was reported."
+  },
+  "blockTitle": "Block {name}?",
+  "@blockTitle": {
+    "description": "Block confirm sheet title. {name} is their first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockBody": "They won’t be able to find you, follow you or see your grid, and you won’t see theirs. You’ll both stop following each other. You can unblock them in Settings.",
+  "@blockBody": {
+    "description": "Block confirm sheet: what blocking does."
+  },
+  "blockConfirm": "Block",
+  "@blockConfirm": {
+    "description": "Block confirm sheet: the destructive button."
+  },
+  "blockCancel": "Cancel",
+  "@blockCancel": {
+    "description": "Block confirm sheet: keeps things as they are."
+  },
+  "blockDone": "{name} is blocked.",
+  "@blockDone": {
+    "description": "Snackbar after blocking someone. {name} is their first name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "friendMoreOptions": "More options",
+  "@friendMoreOptions": {
+    "description": "FriendProfile: screen reader label of the ⋯ button in the header."
+  },
+  "friendUnblock": "Unblock",
+  "@friendUnblock": {
+    "description": "FriendProfile: in place of Follow when the viewer blocked them."
+  },
+  "friendBlocked": "You blocked {name}.",
+  "@friendBlocked": {
+    "description": "FriendProfile: where the grid would be, when the viewer blocked them.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsBlockedPeople": "Blocked people",
+  "@settingsBlockedPeople": {
+    "description": "Settings › PRIVACY row: opens the people the user blocked."
+  },
+  "blockedTitle": "Blocked people",
+  "@blockedTitle": {
+    "description": "BlockedPeople screen title."
+  },
+  "blockedBack": "Back",
+  "@blockedBack": {
+    "description": "BlockedPeople: back button label."
+  },
+  "blockedEmpty": "You haven’t blocked anyone.",
+  "@blockedEmpty": {
+    "description": "BlockedPeople: nobody blocked."
+  },
+  "blockedOffline": "You’re offline. Your blocked list needs a connection.",
+  "@blockedOffline": {
+    "description": "BlockedPeople: the list couldn’t load without a connection."
+  },
+  "blockedLoadFailed": "Couldn’t load the people you blocked.",
+  "@blockedLoadFailed": {
+    "description": "BlockedPeople: the list failed to load."
+  },
+  "blockedTryAgain": "Try again",
+  "@blockedTryAgain": {
+    "description": "BlockedPeople: reloads the list after an error."
+  },
+  "blockedLoading": "Loading",
+  "@blockedLoading": {
+    "description": "BlockedPeople: screen reader label of the spinner while the list loads."
+  },
+  "blockedUnblock": "Unblock",
+  "@blockedUnblock": {
+    "description": "BlockedPeople: a row’s button."
+  },
+  "blockedUnblockSemantics": "Unblock {name}",
+  "@blockedUnblockSemantics": {
+    "description": "BlockedPeople: screen reader label of a row’s Unblock button. {name} is their name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
       }
     }
   },

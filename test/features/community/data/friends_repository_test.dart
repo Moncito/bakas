@@ -5,6 +5,7 @@ import 'package:bakas/features/community/data/demo_friends_repository.dart';
 import 'package:bakas/features/community/data/friends_repository.dart';
 import 'package:bakas/features/community/domain/feed.dart';
 import 'package:bakas/features/community/domain/friend.dart';
+import 'package:bakas/features/community/domain/moderation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -59,6 +60,36 @@ void main() {
     expect(habit.customDays, [1, 3, 5]);
     expect(grid.checkIns, hasLength(2));
     expect(grid.frozenDays, {LocalDate.parse('2026-12-05')});
+  });
+
+  test('blockedFromRemote keeps the blocks’ order, known people only', () {
+    Map<String, dynamic> user(String id) => {
+      'id': id,
+      'username': id,
+      'display_name': null,
+      'square_light': 'amber',
+      'grid_public': true,
+    };
+    final people = blockedFromRemote(
+      blocks: [
+        {'blocked_id': 'jun', 'created_at': '2026-12-10T00:00:00Z'},
+        {'blocked_id': 'gone', 'created_at': '2026-12-09T00:00:00Z'},
+        {'blocked_id': 'bea', 'created_at': '2026-12-08T00:00:00Z'},
+      ],
+      users: [user('bea'), user('jun')],
+    );
+
+    expect(people.map((p) => p.userId), ['jun', 'bea']);
+  });
+
+  test('report reasons are the server’s values', () {
+    expect(ReportReason.values.map((r) => r.name), [
+      'spam',
+      'sexual',
+      'harassment',
+      'violence',
+      'other',
+    ]);
   });
 
   group('feedFromRemote', () {
@@ -310,6 +341,41 @@ void main() {
 
     test('nobody has an unknown username', () async {
       expect(await demo.view('nobody', viewerId: 'me', from: from), isNull);
+    });
+
+    test('hiding or reporting a post takes it out of the feed', () async {
+      await demo.hidePost('demo-post-bea');
+      await demo.reportPost('demo-post-migo', ReportReason.spam);
+      expect((await demo.feed(viewerId: 'me')).posts, isEmpty);
+    });
+
+    test('blocking Bea unfollows her and hides her everywhere', () async {
+      await demo.block('demo-bea', viewerId: 'me');
+
+      final page = await demo.feed(viewerId: 'me');
+      expect(page.posts.map((p) => p.author.username), ['migoreyes']);
+      expect(await demo.search('bea', viewerId: 'me'), isEmpty);
+      final bea = (await demo.view('beasantos', viewerId: 'me', from: from))!;
+      expect(bea.blocked, isTrue);
+      expect(bea.access, GridAccess.blocked);
+      expect(bea.grid.habits, isEmpty);
+    });
+
+    test('the blocked list is newest first; unblocking empties it', () async {
+      await demo.block('demo-bea', viewerId: 'me');
+      await demo.block('demo-jun', viewerId: 'me');
+      await demo.block('demo-bea', viewerId: 'me');
+      expect((await demo.blocked(viewerId: 'me')).map((p) => p.username), [
+        'jun_delacruz',
+        'beasantos',
+      ]);
+
+      await demo.unblock('demo-bea', viewerId: 'me');
+      await demo.unblock('demo-jun', viewerId: 'me');
+      expect(await demo.blocked(viewerId: 'me'), isEmpty);
+      final bea = (await demo.view('beasantos', viewerId: 'me', from: from))!;
+      // Follows don't come back.
+      expect(bea.access, GridAccess.notFollowing);
     });
   });
 }

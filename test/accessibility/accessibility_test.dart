@@ -79,6 +79,16 @@ final List<_Screen> _screens = [
     location: '/profile/settings/delete-account',
     status: signedInStatus,
   ),
+  (
+    name: 'CommunityGuidelines',
+    location: '/profile/settings/community-guidelines',
+    status: signedInStatus,
+  ),
+  (
+    name: 'BlockedPeople',
+    location: '/profile/settings/blocked',
+    status: signedInStatus,
+  ),
   (name: 'EditProfile', location: '/profile/edit', status: signedInStatus),
   (name: 'Night', location: '/night', status: signedInStatus),
   (
@@ -113,7 +123,12 @@ FakeFriendsRepository _friends({bool posts = false}) {
         grooved: grooved,
       );
   return FakeFriendsRepository(
-    people: const [bea],
+    people: const [
+      bea,
+      // Blocked, for BlockedPeople.
+      PublicProfile(userId: 'jun', username: 'jun_delacruz'),
+    ],
+    blockedIds: ['jun'],
     following: {bea.userId},
     posts: [
       if (posts) ...[

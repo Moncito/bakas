@@ -13,6 +13,7 @@ import 'package:bakas/features/auth/presentation/email_code_screen.dart';
 import 'package:bakas/features/auth/presentation/email_entry_screen.dart';
 import 'package:bakas/features/auth/presentation/splash_screen.dart';
 import 'package:bakas/features/auth/presentation/welcome_screen.dart';
+import 'package:bakas/features/community/presentation/blocked_people_screen.dart';
 import 'package:bakas/features/community/presentation/feed_screen.dart';
 import 'package:bakas/features/community/presentation/find_friends_screen.dart';
 import 'package:bakas/features/community/presentation/friend_profile_screen.dart';
@@ -30,6 +31,7 @@ import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
 import 'package:bakas/features/onboarding/presentation/permissions_screen.dart';
 import 'package:bakas/features/onboarding/presentation/username_screen.dart';
+import 'package:bakas/features/profile/presentation/community_guidelines_screen.dart';
 import 'package:bakas/features/profile/presentation/delete_account_screen.dart';
 import 'package:bakas/features/profile/presentation/edit_profile_screen.dart';
 import 'package:bakas/features/profile/presentation/profile_screen.dart';
@@ -348,6 +350,19 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
                     name: AppRoute.deleteAccount.name,
                     parentNavigatorKey: rootKey,
                     builder: (context, state) => const DeleteAccountScreen(),
+                  ),
+                  GoRoute(
+                    path: 'community-guidelines',
+                    name: AppRoute.communityGuidelines.name,
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) =>
+                        const CommunityGuidelinesScreen(),
+                  ),
+                  GoRoute(
+                    path: 'blocked',
+                    name: AppRoute.blockedPeople.name,
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) => const BlockedPeopleScreen(),
                   ),
                 ],
               ),

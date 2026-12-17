@@ -308,6 +308,13 @@ A brand-new grid is the least magical moment of the app. Design against it:
 - **User-generated content (v1.1 social):** report post, block user, hide content, basic
   moderation queue (Supabase table + admin view), and community guidelines. Required by both stores
   for apps with UGC.
+  Decided Dec 2026: a post's ⋯ opens Hide (just for you), Report (spam, sexual content,
+  harassment or hate, violence or self-harm, something else — also hides it for you) and Block.
+  Blocking removes follows both ways; neither can follow or see the other, and the blocked person
+  can't find the blocker; Settings › Blocked people undoes it (also offered on FriendProfile).
+  3 reports from different people hide a post until reviewed; moderators work from
+  `private.moderation_queue` in the Supabase dashboard (no in-app admin). Community guidelines are
+  an in-app screen (Settings and the report sheet).
 - Location is stored rounded (≈1 km) for shared posts; exact location stays private.
 
 ### 6.3 Philippines-first details
