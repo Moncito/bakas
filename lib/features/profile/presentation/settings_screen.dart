@@ -21,9 +21,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Settings (v1 prototype): importing past photos, the daily reminder,
-/// "Friends can see my grid", sharing anonymous usage and the ACCOUNT
-/// section. The prototype's other rows (low-data mode, night mode, language,
-/// blocked accounts) arrive with their features.
+/// "Friends can see my grid", sharing anonymous usage, the ACCOUNT section
+/// and ABOUT (community guidelines). The prototype's other rows (low-data
+/// mode, night mode, language, blocked accounts) arrive with their features.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -104,6 +104,17 @@ class SettingsScreen extends ConsumerWidget {
                   color: p.accentInk,
                   bold: true,
                   onTap: () => context.goNamed(AppRoute.deleteAccount.name),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            SettingsGroup(
+              title: l10n.settingsAbout,
+              rows: [
+                SettingsRow(
+                  label: l10n.settingsCommunityGuidelines,
+                  onTap: () =>
+                      context.pushNamed(AppRoute.communityGuidelines.name),
                 ),
               ],
             ),
