@@ -436,5 +436,7 @@
   "settingsFriendsSeeGrid": "Makikita ng mga kaibigan ang grid ko",
   "settingsFriendsSeeGridDetail": "Laging pribado ang notes at mood.",
   "checkInShareWithFriends": "Ibahagi ang litratong ito sa mga kaibigan",
-  "checkInShareWithFriendsDetail": "Makikita ito ng mga follower mo sa feed nila, kasama ang habit at araw."
+  "checkInShareWithFriendsDetail": "Makikita ito ng mga follower mo sa feed nila, kasama ang habit at araw.",
+  "settingsLowDataMode": "Low-data mode",
+  "settingsLowDataModeDetail": "Liitan ang photos, i-upload pag naka-Wi-Fi"
 }

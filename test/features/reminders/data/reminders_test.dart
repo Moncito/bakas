@@ -4,6 +4,7 @@ import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
+import 'package:bakas/features/profile/presentation/settings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -107,8 +108,13 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    final reminderSwitch = find.descendant(
+      of: find.byType(DailyReminderRow),
+      matching: find.byType(Switch),
+    );
+
     bool switchOn(WidgetTester tester) =>
-        tester.widget<Switch>(find.byType(Switch).first).value;
+        tester.widget<Switch>(reminderSwitch).value;
 
     testWidgets('shows the reminder off, at 6:00 AM', (tester) async {
       await openSettings(tester);
@@ -124,7 +130,7 @@ void main() {
     ) async {
       await openSettings(tester);
 
-      await tester.tap(find.byType(Switch).first);
+      await tester.tap(reminderSwitch);
       await tester.pumpAndSettle();
 
       expect(notifications.permissionRequests, 1);
@@ -138,7 +144,7 @@ void main() {
       notifications.allow = false;
       await openSettings(tester);
 
-      await tester.tap(find.byType(Switch).first);
+      await tester.tap(reminderSwitch);
       await tester.pumpAndSettle();
 
       expect(switchOn(tester), isFalse);

@@ -40,6 +40,9 @@ abstract final class AnalyticsEvent {
 
   /// Unblocked someone.
   static const String userUnblocked = 'user_unblocked';
+
+  /// Settings › "Low-data mode" turned on (`on: true`) or off (`false`).
+  static const String lowDataModeChanged = 'low_data_mode_changed';
 }
 
 /// Usage analytics. [NoAnalytics] when PostHog isn't configured (and in

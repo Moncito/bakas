@@ -18,6 +18,10 @@ abstract final class SettingsKeys {
 
   /// The daily reminder's time, `HH:mm` (6:00 if unset).
   static const String reminderTime = 'reminder.time';
+
+  /// Settings › "Low-data mode": `false` lets shared photos upload on mobile
+  /// data too (on if unset: Wi-Fi only).
+  static const String lowDataMode = 'lowData.enabled';
 }
 
 /// Reads and writes device-only preferences.

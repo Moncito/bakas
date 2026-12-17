@@ -2206,5 +2206,13 @@
   "checkInShareWithFriendsDetail": "Your followers see it in their feed with the habit and day.",
   "@checkInShareWithFriendsDetail": {
     "description": "Sub line under 'Share this photo with friends'."
+  },
+  "settingsLowDataMode": "Low-data mode",
+  "@settingsLowDataMode": {
+    "description": "Settings › DATA switch: shared photos upload only on Wi-Fi."
+  },
+  "settingsLowDataModeDetail": "Compress photos, upload on Wi-Fi",
+  "@settingsLowDataModeDetail": {
+    "description": "Under the Low-data mode switch."
   }
 }
