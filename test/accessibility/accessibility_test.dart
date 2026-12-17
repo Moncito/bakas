@@ -79,6 +79,11 @@ final List<_Screen> _screens = [
     location: '/profile/settings/delete-account',
     status: signedInStatus,
   ),
+  (
+    name: 'CommunityGuidelines',
+    location: '/profile/settings/community-guidelines',
+    status: signedInStatus,
+  ),
   (name: 'EditProfile', location: '/profile/edit', status: signedInStatus),
   (name: 'Night', location: '/night', status: signedInStatus),
   (

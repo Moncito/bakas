@@ -22,6 +22,7 @@ import 'package:bakas/features/onboarding/presentation/first_habit_screen.dart';
 import 'package:bakas/features/onboarding/presentation/first_square_screen.dart';
 import 'package:bakas/features/onboarding/presentation/permissions_screen.dart';
 import 'package:bakas/features/onboarding/presentation/username_screen.dart';
+import 'package:bakas/features/profile/presentation/community_guidelines_screen.dart';
 import 'package:bakas/features/profile/presentation/delete_account_screen.dart';
 import 'package:bakas/features/profile/presentation/edit_profile_screen.dart';
 import 'package:bakas/features/profile/presentation/profile_screen.dart';
@@ -61,6 +62,7 @@ const Map<AppRoute, String> _locations = {
   AppRoute.editProfile: '/profile/edit',
   AppRoute.settings: '/profile/settings',
   AppRoute.deleteAccount: '/profile/settings/delete-account',
+  AppRoute.communityGuidelines: '/profile/settings/community-guidelines',
   AppRoute.feed: '/feed',
   AppRoute.findFriends: '/feed/find',
   AppRoute.friendProfile: '/feed/u/sainty',
@@ -153,6 +155,9 @@ void main() {
             AppRoute.profile => find.byType(ProfileScreen),
             AppRoute.night => find.byType(NightScreen),
             AppRoute.deleteAccount => find.byType(DeleteAccountScreen),
+            AppRoute.communityGuidelines => find.byType(
+              CommunityGuidelinesScreen,
+            ),
             AppRoute.editProfile => find.byType(EditProfileScreen),
             AppRoute.streakBroken => find.byType(StreakBrokenScreen),
             AppRoute.permissions => find.byType(PermissionsScreen),
