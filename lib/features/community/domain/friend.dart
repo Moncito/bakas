@@ -122,6 +122,9 @@ enum GridAccess {
 
   /// They follow them, but the grid is private.
   private,
+
+  /// The viewer blocked them (Settings › Blocked people undoes it).
+  blocked,
 }
 
 /// Everything FriendProfile shows about someone.
@@ -131,6 +134,7 @@ class FriendView {
     required this.profile,
     required this.following,
     this.grid = const SharedGrid(),
+    this.blocked = false,
   });
 
   final PublicProfile profile;
@@ -141,7 +145,12 @@ class FriendView {
   /// Their grid, empty unless [access] is [GridAccess.visible].
   final SharedGrid grid;
 
-  GridAccess get access => !following
+  /// Whether the viewer blocked them.
+  final bool blocked;
+
+  GridAccess get access => blocked
+      ? GridAccess.blocked
+      : !following
       ? GridAccess.notFollowing
       : profile.gridPublic
       ? GridAccess.visible

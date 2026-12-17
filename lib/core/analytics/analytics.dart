@@ -6,8 +6,8 @@ import 'package:posthog_flutter/posthog_flutter.dart';
 
 /// The events Bakas sends (PROJECT_PLAN §6.4): the sign-up → first check-in
 /// funnel and retention. Each carries only its name, the anonymous account
-/// id and yes/no or count properties — never anything the user typed,
-/// photographed or felt.
+/// id and yes/no, count or fixed-choice properties — never anything the
+/// user typed, photographed or felt.
 abstract final class AnalyticsEvent {
   static const String signedUp = 'signed_up';
   static const String habitCreated = 'habit_created';
@@ -28,6 +28,18 @@ abstract final class AnalyticsEvent {
 
   /// Grooved a friend's post (not sent when taking a groove back).
   static const String grooved = 'grooved';
+
+  /// Hid a post from the feed (just for the viewer).
+  static const String postHidden = 'post_hidden';
+
+  /// Reported a post, with its `reason` (a `ReportReason` name).
+  static const String postReported = 'post_reported';
+
+  /// Blocked someone.
+  static const String userBlocked = 'user_blocked';
+
+  /// Unblocked someone.
+  static const String userUnblocked = 'user_unblocked';
 }
 
 /// Usage analytics. [NoAnalytics] when PostHog isn't configured (and in

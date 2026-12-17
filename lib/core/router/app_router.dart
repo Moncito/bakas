@@ -13,6 +13,7 @@ import 'package:bakas/features/auth/presentation/email_code_screen.dart';
 import 'package:bakas/features/auth/presentation/email_entry_screen.dart';
 import 'package:bakas/features/auth/presentation/splash_screen.dart';
 import 'package:bakas/features/auth/presentation/welcome_screen.dart';
+import 'package:bakas/features/community/presentation/blocked_people_screen.dart';
 import 'package:bakas/features/community/presentation/feed_screen.dart';
 import 'package:bakas/features/community/presentation/find_friends_screen.dart';
 import 'package:bakas/features/community/presentation/friend_profile_screen.dart';
@@ -356,6 +357,12 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
                     parentNavigatorKey: rootKey,
                     builder: (context, state) =>
                         const CommunityGuidelinesScreen(),
+                  ),
+                  GoRoute(
+                    path: 'blocked',
+                    name: AppRoute.blockedPeople.name,
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) => const BlockedPeopleScreen(),
                   ),
                 ],
               ),

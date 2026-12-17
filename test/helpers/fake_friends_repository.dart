@@ -2,21 +2,25 @@ import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/community/data/friends_repository.dart';
 import 'package:bakas/features/community/domain/feed.dart';
 import 'package:bakas/features/community/domain/friend.dart';
+import 'package:bakas/features/community/domain/moderation.dart';
 
 /// In-memory [FriendsRepository] for widget tests: [people] to find, who
 /// [following] holds, each person's [grids] and the feed's [posts].
 /// [failWith] makes every call throw it (e.g. a `SocketException` for the
-/// offline state); [grooveFailWith] only grooving and ungrooving.
+/// offline state); [grooveFailWith] only grooving and ungrooving;
+/// [moderationFailWith] hiding, reporting, blocking and unblocking.
 class FakeFriendsRepository implements FriendsRepository {
   FakeFriendsRepository({
     List<PublicProfile> people = const [],
     Set<String> following = const {},
     Map<String, SharedGrid> grids = const {},
     List<FeedPost> posts = const [],
+    List<String> blockedIds = const [],
   }) : people = [...people],
        following = {...following},
        grids = {...grids},
-       posts = [...posts];
+       posts = [...posts],
+       blockedIds = [...blockedIds];
 
   final List<PublicProfile> people;
 
@@ -31,6 +35,22 @@ class FakeFriendsRepository implements FriendsRepository {
 
   Exception? failWith;
   Exception? grooveFailWith;
+  Exception? moderationFailWith;
+
+  /// User ids the viewer blocked, the latest block last.
+  final List<String> blockedIds;
+
+  /// Posts hidden (reported ones too), in order.
+  final List<String> hidden = [];
+
+  /// Every report, in order.
+  final List<(String, ReportReason)> reports = [];
+
+  /// Every block (true) and unblock (false), in order, by user id.
+  final List<(String, bool)> blocks = [];
+
+  /// How many times the blocked list was loaded.
+  int blockedLoads = 0;
 
   /// Every groove (true) and ungroove (false), in order, by post id.
   final List<(String, bool)> grooves = [];
@@ -55,7 +75,10 @@ class FakeFriendsRepository implements FriendsRepository {
     if (prefix.isEmpty) return const [];
     return [
       for (final p in people)
-        if (p.username.startsWith(prefix) && p.userId != viewerId) p,
+        if (p.username.startsWith(prefix) &&
+            p.userId != viewerId &&
+            !blockedIds.contains(p.userId))
+          p,
     ]..sort((a, b) => a.username.compareTo(b.username));
   }
 
@@ -70,6 +93,9 @@ class FakeFriendsRepository implements FriendsRepository {
     final matches = people.where((p) => p.username == name);
     if (matches.isEmpty) return null;
     final profile = matches.first;
+    if (blockedIds.contains(profile.userId)) {
+      return FriendView(profile: profile, following: false, blocked: true);
+    }
     final isFollowing = following.contains(profile.userId);
     return FriendView(
       profile: profile,
@@ -100,7 +126,10 @@ class FakeFriendsRepository implements FriendsRepository {
     feedLoads++;
     final visible = [
       for (final p in posts)
-        if (p.author.userId != viewerId) p,
+        if (p.author.userId != viewerId &&
+            !hidden.contains(p.id) &&
+            !blockedIds.contains(p.author.userId))
+          p,
     ];
     return FeedPage(
       posts: visible,
@@ -121,5 +150,48 @@ class FakeFriendsRepository implements FriendsRepository {
     final i = posts.indexWhere((p) => p.id == postId);
     if (i >= 0) posts[i] = posts[i].withGroove(on: on);
     grooves.add((postId, on));
+  }
+
+  void _checkModeration() {
+    _check();
+    if (moderationFailWith case final error?) throw error;
+  }
+
+  @override
+  Future<void> hidePost(String postId) async {
+    _checkModeration();
+    hidden.add(postId);
+  }
+
+  @override
+  Future<void> reportPost(String postId, ReportReason reason) async {
+    _checkModeration();
+    reports.add((postId, reason));
+    hidden.add(postId);
+  }
+
+  @override
+  Future<void> block(String userId, {required String viewerId}) async {
+    _checkModeration();
+    following.remove(userId);
+    if (!blockedIds.contains(userId)) blockedIds.add(userId);
+    blocks.add((userId, true));
+  }
+
+  @override
+  Future<void> unblock(String userId, {required String viewerId}) async {
+    _checkModeration();
+    blockedIds.remove(userId);
+    blocks.add((userId, false));
+  }
+
+  @override
+  Future<List<PublicProfile>> blocked({required String viewerId}) async {
+    _check();
+    blockedLoads++;
+    return [
+      for (final id in blockedIds.reversed)
+        ...people.where((p) => p.userId == id),
+    ];
   }
 }

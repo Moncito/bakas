@@ -22,8 +22,9 @@ import 'package:go_router/go_router.dart';
 
 /// Settings (v1 prototype): importing past photos, the daily reminder,
 /// "Friends can see my grid", sharing anonymous usage, the ACCOUNT section
-/// and ABOUT (community guidelines). The prototype's other rows (low-data
-/// mode, night mode, language, blocked accounts) arrive with their features.
+/// and ABOUT (community guidelines); PRIVACY also opens Blocked people. The
+/// prototype's other rows (low-data mode, night mode, language) arrive with
+/// their features.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -81,7 +82,14 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: 14),
             SettingsGroup(
               title: l10n.settingsPrivacy,
-              rows: const [FriendsSeeGridRow(), ShareUsageRow()],
+              rows: [
+                const FriendsSeeGridRow(),
+                const ShareUsageRow(),
+                SettingsRow(
+                  label: l10n.settingsBlockedPeople,
+                  onTap: () => context.pushNamed(AppRoute.blockedPeople.name),
+                ),
+              ],
             ),
             const SizedBox(height: 14),
             SettingsGroup(
