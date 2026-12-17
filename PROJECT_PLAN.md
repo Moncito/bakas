@@ -162,7 +162,7 @@ Full spec: **Motion spec** board on the design canvas (§2A) — follow it for t
 | State / async data | `flutter_riverpod` (+ `riverpod_generator`) |
 | Navigation | `go_router` |
 | Backend | Supabase via `supabase_flutter` |
-| Local DB / offline | `drift` (SQLite) |
+| Local DB / offline | `drift` (SQLite); `connectivity_plus` (Wi-Fi vs mobile data, low-data mode) — approved Dec 2026 |
 | Models | `freezed` + `json_serializable` |
 | Grid rendering | `CustomPainter` |
 | Effects | Fragment shaders (GLSL) for glow / light / wear-in |
@@ -321,6 +321,10 @@ A brand-new grid is the least magical moment of the app. Design against it:
 
 - **Low-data mode** (default ON for mobile data): compress photos before upload (max ~1600 px,
   ~70% JPEG / WebP), upload originals only on Wi-Fi, defer sync of large media to Wi-Fi.
+  Decided Dec 2026: photos are always saved small, so the Settings › DATA "Low-data mode" switch
+  (on by default) means shared photos upload only on Wi-Fi; `connectivity_plus` tells Wi-Fi from
+  mobile data. After a shared check-in, a real upload failure (not waiting for Wi-Fi on purpose)
+  opens the "Upload failed" screen: Wait for Wi-Fi, or Retry now (uploads on mobile data too).
 - **Language:** English + Filipino/Taglish copy from v1 (use Flutter `intl` / ARB files from M1 —
   no hard-coded strings). Tone: casual, warm, a little playful.
 - Test on a budget Android phone every milestone (see §9).
