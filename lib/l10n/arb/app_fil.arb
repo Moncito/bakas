@@ -438,5 +438,16 @@
   "checkInShareWithFriends": "Ibahagi ang litratong ito sa mga kaibigan",
   "checkInShareWithFriendsDetail": "Makikita ito ng mga follower mo sa feed nila, kasama ang habit at araw.",
   "settingsLowDataMode": "Low-data mode",
-  "settingsLowDataModeDetail": "Liitan ang photos, i-upload pag naka-Wi-Fi"
+  "settingsLowDataModeDetail": "Liitan ang photos, i-upload pag naka-Wi-Fi",
+  "uploadFailedTitle": "Hindi na-upload ang photo mo.",
+  "uploadFailedTitleEmphasis": "na-upload",
+  "uploadFailedBody": "Huwag mag-alala — naka-save ang bakas mo ngayon at lit na ang square mo. Ang photo lang ang naghihintay. Susubukan ulit namin pag naka-Wi-Fi ka na.",
+  "uploadFailedFile": "{habit} · {size} MB",
+  "uploadFailedStatusWeakSignal": "Hindi na-upload · mahina ang signal",
+  "uploadFailedStatusNoConnection": "Hindi na-upload · walang koneksyon",
+  "uploadFailedStatusServer": "Hindi na-upload",
+  "uploadFailedErrorCode": "Error code · {code}",
+  "uploadFailedWait": "Hintayin ang Wi-Fi",
+  "uploadFailedRetry": "Subukan ulit ngayon",
+  "uploadFailedShared": "Na-share na ang photo."
 }

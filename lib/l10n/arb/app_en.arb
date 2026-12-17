@@ -2214,5 +2214,62 @@
   "settingsLowDataModeDetail": "Compress photos, upload on Wi-Fi",
   "@settingsLowDataModeDetail": {
     "description": "Under the Low-data mode switch."
+  },
+  "uploadFailedTitle": "Your photo didn’t upload.",
+  "@uploadFailedTitle": {
+    "description": "Upload failed sheet title; the part in uploadFailedTitleEmphasis is italic."
+  },
+  "uploadFailedTitleEmphasis": "upload.",
+  "@uploadFailedTitleEmphasis": {
+    "description": "The italic part of uploadFailedTitle; must appear in it exactly."
+  },
+  "uploadFailedBody": "Don’t worry — your bakas for today is saved and your square is lit. Only the photo is waiting. We’ll try again on Wi-Fi.",
+  "@uploadFailedBody": {
+    "description": "Upload failed: the check-in is safe, only the shared photo waits."
+  },
+  "uploadFailedFile": "{habit} · {size} MB",
+  "@uploadFailedFile": {
+    "description": "Upload failed: the photo's row — the habit's name and the photo's size in megabytes (e.g. 1.2).",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadFailedStatusWeakSignal": "Failed · weak signal",
+  "@uploadFailedStatusWeakSignal": {
+    "description": "Upload failed status (shown in capitals): the upload timed out."
+  },
+  "uploadFailedStatusNoConnection": "Failed · no connection",
+  "@uploadFailedStatusNoConnection": {
+    "description": "Upload failed status (shown in capitals): connected to a network but the server couldn't be reached."
+  },
+  "uploadFailedStatusServer": "Failed",
+  "@uploadFailedStatusServer": {
+    "description": "Upload failed status (shown in capitals): the server refused it."
+  },
+  "uploadFailedErrorCode": "Error code · {code}",
+  "@uploadFailedErrorCode": {
+    "description": "Small footer on Upload failed; code is a fixed technical code like UPLOAD_TIMEOUT (not translated). Shown in capitals.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "uploadFailedWait": "Wait for Wi-Fi",
+  "@uploadFailedWait": {
+    "description": "Upload failed button: close and let the photo upload on Wi-Fi later."
+  },
+  "uploadFailedRetry": "Retry now",
+  "@uploadFailedRetry": {
+    "description": "Upload failed button: upload the photo now, on mobile data too."
+  },
+  "uploadFailedShared": "Photo shared.",
+  "@uploadFailedShared": {
+    "description": "Snackbar after Retry now uploaded the photo."
   }
 }

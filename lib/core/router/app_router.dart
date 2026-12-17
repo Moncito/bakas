@@ -23,6 +23,7 @@ import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
 import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:bakas/features/habits/presentation/streak_broken_screen.dart';
+import 'package:bakas/features/habits/presentation/upload_failed_screen.dart';
 import 'package:bakas/features/memories/presentation/day_screen.dart';
 import 'package:bakas/features/memories/presentation/memories_screen.dart';
 import 'package:bakas/features/memories/presentation/time_dial_screen.dart';
@@ -202,6 +203,24 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
                     mood: Mood.values.asNameMap()[query['mood']],
                   );
                 },
+              ),
+              // "Upload failed": a shared photo's upload really failed
+              // (pushed by SharedPhotoUploads). `?done=true` when it opened
+              // over CheckInDone, so "Wait for Wi-Fi" goes on from there.
+              GoRoute(
+                path: 'upload-failed/:${RouteParams.sharedPhotoId}',
+                name: AppRoute.uploadFailed.name,
+                parentNavigatorKey: rootKey,
+                pageBuilder: (context, state) => BakasSheetPage<void>(
+                  key: state.pageKey,
+                  name: AppRoute.uploadFailed.name,
+                  child: UploadFailedScreen(
+                    sharedPhotoId:
+                        state.pathParameters[RouteParams.sharedPhotoId]!,
+                    afterCheckInDone:
+                        state.uri.queryParameters['done'] == 'true',
+                  ),
+                ),
               ),
               // Check-in is a sheet over the current screen and picks its
               // habit itself (CheckIn: "Which habit?"); `?habit=` preselects.

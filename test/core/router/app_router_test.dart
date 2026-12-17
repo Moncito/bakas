@@ -15,6 +15,7 @@ import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
 import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:bakas/features/habits/presentation/streak_broken_screen.dart';
+import 'package:bakas/features/habits/presentation/upload_failed_screen.dart';
 import 'package:bakas/features/memories/presentation/day_screen.dart';
 import 'package:bakas/features/memories/presentation/memories_screen.dart';
 import 'package:bakas/features/memories/presentation/time_dial_screen.dart';
@@ -51,6 +52,7 @@ const Map<AppRoute, String> _locations = {
   AppRoute.camera: '/check-in/camera',
   AppRoute.voiceRecord: '/check-in/voice',
   AppRoute.checkInDone: '/check-in/done',
+  AppRoute.uploadFailed: '/upload-failed/p1',
   AppRoute.streakBroken: '/habits/h1/streak-broken',
   AppRoute.night: '/night',
   AppRoute.createHabit: '/habits/new',
@@ -74,6 +76,7 @@ const Map<String, String> _params = {
   RouteParams.habitId: 'h1',
   RouteParams.date: '2026-12-05',
   RouteParams.username: 'sainty',
+  RouteParams.sharedPhotoId: 'p1',
 };
 
 void main() {
@@ -162,6 +165,7 @@ void main() {
             ),
             AppRoute.editProfile => find.byType(EditProfileScreen),
             AppRoute.streakBroken => find.byType(StreakBrokenScreen),
+            AppRoute.uploadFailed => find.byType(UploadFailedScreen),
             AppRoute.permissions => find.byType(PermissionsScreen),
             AppRoute.feed => find.byType(FeedScreen),
             AppRoute.findFriends => find.byType(FindFriendsScreen),

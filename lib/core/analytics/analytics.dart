@@ -43,6 +43,13 @@ abstract final class AnalyticsEvent {
 
   /// Settings › "Low-data mode" turned on (`on: true`) or off (`false`).
   static const String lowDataModeChanged = 'low_data_mode_changed';
+
+  /// The "Upload failed" screen opened, with its `reason` (an
+  /// `UploadFailure` name).
+  static const String uploadFailedShown = 'upload_failed_shown';
+
+  /// "Retry now" on Upload failed, with whether it `uploaded`.
+  static const String uploadRetried = 'upload_retried';
 }
 
 /// Usage analytics. [NoAnalytics] when PostHog isn't configured (and in
