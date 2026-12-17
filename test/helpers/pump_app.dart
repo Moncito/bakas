@@ -1,6 +1,7 @@
 import 'package:bakas/app.dart';
 import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/network/network_status.dart';
 import 'package:bakas/core/notifications/local_notifications.dart';
 import 'package:bakas/core/sync/sync_remote.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
@@ -20,6 +21,7 @@ import '../core/db/test_database.dart';
 import 'fake_analytics.dart';
 import 'fake_auth_repository.dart';
 import 'fake_friends_repository.dart';
+import 'fake_network_status.dart';
 import 'fake_notifications.dart';
 
 /// Pumps [BakasApp] with a [FakeAuthRepository] instead of Supabase, an
@@ -45,6 +47,7 @@ Future<ProviderContainer> pumpBakasApp(
   bool streakPrompt = false,
   bool importPrompt = false,
   FakeFriendsRepository? friends,
+  FakeNetworkStatus? network,
   bool splash = false,
   bool settle = true,
   List<Override> overrides = const [],
@@ -77,6 +80,10 @@ Future<ProviderContainer> pumpBakasApp(
           offerImportProvider.overrideWith((ref) => Stream.value(false)),
         // Splash only for the tests about it.
         if (!splash) showSplashProvider.overrideWithBuild((ref, _) => false),
+        // Never the phone's real connectivity in tests (Wi-Fi by default).
+        networkStatusProvider.overrideWithValue(
+          network ?? FakeNetworkStatus(),
+        ),
         // Never Supabase for other people in tests.
         friendsRepositoryProvider.overrideWithValue(
           friends ?? FakeFriendsRepository(),

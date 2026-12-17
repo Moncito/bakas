@@ -1,6 +1,7 @@
 import 'package:bakas/core/analytics/analytics_consent.dart';
 import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/settings/app_language.dart';
+import 'package:bakas/core/sync/shared_photo_uploads.dart';
 import 'package:bakas/core/sync/sync_controller.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
 import 'package:bakas/core/theme/app_theme.dart';
@@ -27,6 +28,8 @@ class BakasApp extends ConsumerWidget {
     // Keeps background sync running while someone is signed in.
     ref
       ..watch(syncControllerProvider)
+      // Uploads a shared photo right after its check-in.
+      ..watch(sharedPhotoUploadsProvider)
       // Keeps the daily reminder scheduled to match the setting.
       ..watch(reminderSchedulerProvider)
       // Analytics and crash reports follow "Share anonymous usage".

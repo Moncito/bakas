@@ -30,6 +30,7 @@ environment:
 dependencies:
   archive: ^4.7.1
   cached_network_image: ^3.4.1
+  connectivity_plus: ^7.3.2
   drift: ^2.31.0
   drift_flutter: ^0.2.8
   exif: ^3.3.0

@@ -24,6 +24,10 @@ enum AppRoute {
   camera,
   voiceRecord,
   checkInDone,
+
+  /// A shared photo that didn't upload (prototype ErrorState, "Upload
+  /// failed"); a sheet over whatever is open.
+  uploadFailed,
   streakBroken,
   night,
 
@@ -63,4 +67,7 @@ abstract final class RouteParams {
 
   /// Public username, without the `@`.
   static const String username = 'username';
+
+  /// A queued shared photo's id (the `shared_photos` outbox row).
+  static const String sharedPhotoId = 'sharedPhotoId';
 }

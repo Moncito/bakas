@@ -120,6 +120,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     required this.doneTitle,
     required this.rescueTitle,
     required this.splashWordmark,
+    required this.errorTitle,
   });
 
   factory BakasTextStyles.forInk(Color ink) => BakasTextStyles(
@@ -229,6 +230,12 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       height: 52 / 44,
       color: ink,
     ),
+    errorTitle: TextStyle(
+      fontFamily: FontFamilies.serif,
+      fontSize: 30,
+      height: 34 / 30,
+      color: ink,
+    ),
   );
 
   /// The "bakas" wordmark (Groove `typography.wordmark`).
@@ -282,6 +289,10 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
   /// Italic serif 44 "bakas" under the icon on Splash (prototype).
   final TextStyle splashWordmark;
 
+  /// Serif 30 / 34 next to an error icon — "Your photo didn't *upload.*"
+  /// (prototype ErrorState).
+  final TextStyle errorTitle;
+
   @override
   BakasTextStyles copyWith({
     TextStyle? wordmark,
@@ -300,6 +311,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     TextStyle? doneTitle,
     TextStyle? rescueTitle,
     TextStyle? splashWordmark,
+    TextStyle? errorTitle,
   }) => BakasTextStyles(
     wordmark: wordmark ?? this.wordmark,
     screenTitle: screenTitle ?? this.screenTitle,
@@ -317,6 +329,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     doneTitle: doneTitle ?? this.doneTitle,
     rescueTitle: rescueTitle ?? this.rescueTitle,
     splashWordmark: splashWordmark ?? this.splashWordmark,
+    errorTitle: errorTitle ?? this.errorTitle,
   );
 
   @override
@@ -343,6 +356,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       doneTitle: TextStyle.lerp(doneTitle, other.doneTitle, t)!,
       rescueTitle: TextStyle.lerp(rescueTitle, other.rescueTitle, t)!,
       splashWordmark: TextStyle.lerp(splashWordmark, other.splashWordmark, t)!,
+      errorTitle: TextStyle.lerp(errorTitle, other.errorTitle, t)!,
     );
   }
 }

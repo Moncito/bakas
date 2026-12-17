@@ -6,11 +6,15 @@ import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/db/tables/profiles.dart';
 import 'package:bakas/core/links/links.dart';
 import 'package:bakas/core/media/photo_store.dart';
+import 'package:bakas/core/network/network_status.dart';
 import 'package:bakas/core/router/app_router.dart';
+import 'package:bakas/core/sync/shared_photo_uploads.dart';
+import 'package:bakas/core/sync/sync_engine.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/habits/presentation/check_in_done_screen.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
+import 'package:bakas/features/habits/presentation/upload_failed_screen.dart';
 import 'package:bakas/shared/widgets/local_photo.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -18,6 +22,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/db/test_database.dart';
 import '../../../helpers/fake_analytics.dart';
+import '../../../helpers/fake_network_status.dart';
 import '../../../helpers/pump_app.dart';
 
 final _today = LocalDate.parse('2026-12-06');
@@ -72,7 +77,11 @@ void main() {
   late List<Uri> opened;
   late FakeAnalytics analytics;
 
-  Future<GoRouter> openSheet(WidgetTester tester, {String? habit}) async {
+  Future<GoRouter> openSheet(
+    WidgetTester tester, {
+    String? habit,
+    PhotoUpload? uploadResult,
+  }) async {
     tester.view
       ..physicalSize = const Size(1170, 2532)
       ..devicePixelRatio = 3;
@@ -94,6 +103,15 @@ void main() {
           opened.add(uri);
           return true;
         }),
+        if (uploadResult != null)
+          sharedPhotoUploadsProvider.overrideWith(
+            (ref) => SharedPhotoUploads(
+              upload: (id, {force = false}) async => uploadResult,
+              network: FakeNetworkStatus(NetworkKind.mobile),
+              showFailed: (id) =>
+                  showUploadFailed(ref.read(appRouterProvider), id),
+            ),
+          ),
       ],
     );
     final router = container.read(appRouterProvider)
@@ -444,6 +462,46 @@ void main() {
       expect(row.photoPath, 'photos/test-0.jpg');
       expect(row.uploadedAt, isNull);
       expect(analytics.names, contains(AnalyticsEvent.checkInShared));
+    });
+
+    testWidgets('on: a real upload failure opens Upload failed over '
+        'CheckInDone; Wait for Wi-Fi goes on to Today', (tester) async {
+      await profile(gridPublic: true);
+      await openSheet(tester, uploadResult: PhotoUpload.failed);
+      await addPhoto(tester);
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+
+      await submit(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(UploadFailedScreen), findsOneWidget);
+      expect(find.byType(CheckInDoneScreen), findsOneWidget);
+      expect(analytics.names, contains(AnalyticsEvent.uploadFailedShown));
+
+      await tester.tap(find.text('Wait for Wi-Fi'));
+      await tester.pumpAndSettle();
+      expect(find.byType(UploadFailedScreen), findsNothing);
+      expect(find.byType(CheckInDoneScreen), findsNothing);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      // Still queued for Wi-Fi.
+      expect((await shared(tester)).single.uploadedAt, isNull);
+    });
+
+    testWidgets('on, waiting for Wi-Fi on purpose: no Upload failed', (
+      tester,
+    ) async {
+      await profile(gridPublic: true);
+      await openSheet(tester, uploadResult: PhotoUpload.waitingForWifi);
+      await addPhoto(tester);
+      await tester.tap(find.byType(Switch));
+      await tester.pumpAndSettle();
+
+      await submit(tester);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CheckInDoneScreen), findsOneWidget);
+      expect(find.byType(UploadFailedScreen), findsNothing);
     });
 
     testWidgets('off: nothing is shared', (tester) async {

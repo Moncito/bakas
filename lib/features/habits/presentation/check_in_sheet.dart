@@ -6,6 +6,7 @@ import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/links/links.dart';
 import 'package:bakas/core/media/photo_store.dart';
 import 'package:bakas/core/router/app_route.dart';
+import 'package:bakas/core/sync/shared_photo_uploads.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
 import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/tokens.dart';
@@ -194,9 +195,11 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
       'has_note': note.isNotEmpty,
       'has_mood': _mood != null,
     });
-    // Queued; sync uploads it once the check-in is on the server.
+    // Queued, then tried right away below (low-data mode may hold it for
+    // Wi-Fi); sync uploads it otherwise.
+    String? sharedId;
     if (photo != null && _share && ref.read(myGridPublicProvider) == true) {
-      await db.sharedPhotosDao.share(
+      sharedId = await db.sharedPhotosDao.share(
         userId: habit.userId,
         habitId: habitId,
         date: date,
@@ -205,6 +208,7 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
       ref.track(AnalyticsEvent.checkInShared);
     }
     if (!mounted) return;
+    final uploads = ref.read(sharedPhotoUploadsProvider);
     // "Today is lit." (CheckInDone) replaces the sheet; it gives the haptic.
     context.goNamed(
       AppRoute.checkInDone.name,
@@ -215,6 +219,9 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
         if (_mood case final mood?) 'mood': mood.name,
       },
     );
+    // In the background, after CheckInDone is up: a real failure opens
+    // "Upload failed" over it.
+    if (sharedId != null) unawaited(uploads?.afterCheckIn(sharedId));
   }
 
   @override

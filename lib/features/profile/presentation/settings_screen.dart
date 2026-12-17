@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/analytics/analytics_consent.dart';
 import 'package:bakas/core/router/app_route.dart';
+import 'package:bakas/core/settings/low_data_mode.dart';
 import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/theme/typography.dart';
@@ -20,11 +21,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Settings (v1 prototype): importing past photos, the daily reminder,
-/// "Friends can see my grid", sharing anonymous usage, the ACCOUNT section
-/// and ABOUT (community guidelines); PRIVACY also opens Blocked people. The
-/// prototype's other rows (low-data mode, night mode, language) arrive with
-/// their features.
+/// Settings (v1 prototype): low-data mode, importing past photos, the daily
+/// reminder, "Friends can see my grid", sharing anonymous usage, the
+/// ACCOUNT section and ABOUT (community guidelines); PRIVACY also opens
+/// Blocked people. The prototype's other rows (night mode, language) arrive
+/// with their features.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -68,6 +69,7 @@ class SettingsScreen extends ConsumerWidget {
             SettingsGroup(
               title: l10n.settingsData,
               rows: [
+                const LowDataModeRow(),
                 SettingsRow(
                   label: l10n.settingsImportPhotos,
                   onTap: () => context.pushNamed(AppRoute.permissions.name),
@@ -469,6 +471,68 @@ class ShareUsageRow extends ConsumerWidget {
               onChanged: (on) {
                 unawaited(HapticFeedback.selectionClick());
                 unawaited(setAnalyticsEnabled(ref, enabled: on));
+              },
+              activeTrackColor: p.success,
+              activeThumbColor: p.switchThumb,
+              inactiveTrackColor: p.handle,
+              inactiveThumbColor: p.switchThumb,
+              trackOutlineColor: const WidgetStatePropertyAll(
+                Colors.transparent,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Low-data mode": shared photos upload only on Wi-Fi (on unless turned
+/// off; PROJECT_PLAN.md §6.3). Photos are always saved small.
+class LowDataModeRow extends ConsumerWidget {
+  const LowDataModeRow({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final textTheme = Theme.of(context).textTheme;
+    final enabled = ref.watch(lowDataModeProvider).value ?? true;
+    return MergeSemantics(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    l10n.settingsLowDataMode,
+                    style: textTheme.bodyMedium!.copyWith(
+                      fontWeight: FontWeight.w500,
+                      fontVariations: const [FontVariation.weight(500)],
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    l10n.settingsLowDataModeDetail,
+                    style: textTheme.labelMedium!.copyWith(
+                      color: p.inkBody,
+                      letterSpacing: 0,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: Spacing.sm),
+            Switch(
+              value: enabled,
+              onChanged: (on) {
+                unawaited(HapticFeedback.selectionClick());
+                unawaited(setLowDataMode(ref, on: on));
+                ref.track(AnalyticsEvent.lowDataModeChanged, {'on': on});
               },
               activeTrackColor: p.success,
               activeThumbColor: p.switchThumb,

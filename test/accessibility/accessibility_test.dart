@@ -57,6 +57,12 @@ final List<_Screen> _screens = [
     location: '/check-in/done?habit={habit}&photo=true&note=true&mood=good',
     status: signedInStatus,
   ),
+  // A shared photo that didn't upload (see setUp), over Home.
+  (
+    name: 'UploadFailed',
+    location: '/upload-failed/shared1',
+    status: signedInStatus,
+  ),
   (name: 'CreateHabit', location: '/habits/new', status: signedInStatus),
   (name: 'HabitDetail', location: '/habits/{habit}', status: signedInStatus),
   (name: 'EditHabit', location: '/habits/{habit}/edit', status: signedInStatus),
@@ -174,6 +180,13 @@ void main() {
     db = openTestDatabase();
     await seedDemoData(db, today: LocalDate.parse('2026-12-06'), userId: 'u1');
     habit = (await db.select(db.habits).get()).first.id;
+    await db.sharedPhotosDao.share(
+      userId: 'u1',
+      habitId: habit,
+      date: LocalDate.parse('2026-12-06'),
+      photoPath: 'photos/shared.jpg',
+      id: () => 'shared1',
+    );
   });
 
   for (final screen in _screens) {

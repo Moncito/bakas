@@ -21,6 +21,30 @@ enum SyncOutcome {
   failed,
 }
 
+/// How uploading one shared photo on its own ended
+/// ([SyncEngine.uploadSharedPhoto]).
+enum PhotoUpload {
+  /// Uploaded and posted (now or earlier).
+  uploaded,
+
+  /// Not tried: low-data mode waits for Wi-Fi. Still queued.
+  waitingForWifi,
+
+  /// No connection. Still queued.
+  offline,
+
+  /// The upload took too long (a weak signal). Still queued.
+  timedOut,
+
+  /// Anything else: the server said no (logged). Still queued.
+  failed,
+
+  /// Nothing to upload: the check-in or the photo is gone.
+  gone,
+}
+
+enum _Upload { uploaded, notYet, gone }
+
 /// One sync run for one user: push what changed on the device, then pull
 /// what changed on the server (PROJECT_PLAN.md §5.2).
 ///
@@ -34,10 +58,14 @@ class SyncEngine {
     required this.remote,
     required this.userId,
     required this.readPhoto,
+    Future<bool> Function()? mayUploadPhotos,
+    this.photoUploadTimeout = const Duration(seconds: 45),
     this.pageSize = 500,
     this.pushChunk = 200,
     this.clock = DateTime.now,
-  });
+  }) : mayUploadPhotos = mayUploadPhotos ?? _always;
+
+  static Future<bool> _always() async => true;
 
   final AppDatabase db;
   final SyncRemote remote;
@@ -48,6 +76,14 @@ class SyncEngine {
   final Future<Uint8List?> Function(String relativePath) readPhoto;
 
   final DateTime Function() clock;
+
+  /// The Wi-Fi gate (low-data mode, PROJECT_PLAN.md §6.3): whether shared
+  /// photos may upload now. Everything else syncs either way.
+  final Future<bool> Function() mayUploadPhotos;
+
+  /// How long a photo uploaded on its own ([uploadSharedPhoto]) may take
+  /// before it counts as timed out (a weak signal).
+  final Duration photoUploadTimeout;
 
   /// Rows asked for per pull request.
   final int pageSize;
@@ -138,43 +174,78 @@ class SyncEngine {
 
   /// Uploads the photos the user chose to share and posts them, once their
   /// check-in is on the server. A row whose check-in or photo is gone is
-  /// dropped; one that fails stays queued for the next run.
+  /// dropped; one that fails stays queued for the next run. Nothing goes
+  /// while the Wi-Fi gate ([mayUploadPhotos]) is shut: the rows wait.
   Future<void> _pushSharedPhotos() async {
     final pending = await db.sharedPhotosDao.pending(userId);
+    if (pending.isEmpty || !await mayUploadPhotos()) return;
     for (final shared in pending) {
-      final checkIn = await db.syncDao.checkInOn(shared.habitId, shared.date);
-      if (checkIn == null || checkIn.deletedAt != null) {
-        await db.sharedPhotosDao.remove(shared.id);
-        continue;
-      }
-      // Not on the server yet (pushed by a later run).
-      if (!db.syncDao.isPushed(checkIn)) continue;
-      final bytes = await _readPhoto(shared.photoPath);
-      if (bytes == null) {
-        await db.sharedPhotosDao.remove(shared.id);
-        continue;
-      }
-      final objectPath = sharedPhotoObjectPath(
-        userId: userId,
-        habitId: shared.habitId,
-        date: shared.date,
-      );
       try {
-        await remote.uploadSharedPhoto(objectPath, bytes);
-        await remote.insertPost({
-          'id': shared.id,
-          'habit_id': shared.habitId,
-          'checked_date': shared.date,
-          'photo_path': objectPath,
-        });
+        await _uploadOne(shared);
       } on Object catch (error) {
         if (isOfflineError(error)) rethrow;
         // Kept: the next run tries again.
         debugPrint('Sharing a photo failed: $error');
-        continue;
       }
-      await db.sharedPhotosDao.markUploaded(shared.id, clock());
     }
+  }
+
+  /// Uploads the queued shared photo [id] now: pushes its habit and
+  /// check-in first if needed, then the photo, then the post. Through the
+  /// Wi-Fi gate unless [force] ("Retry now"). Never throws.
+  Future<PhotoUpload> uploadSharedPhoto(String id, {bool force = false}) async {
+    final shared = await db.sharedPhotosDao.byId(id);
+    if (shared == null) return PhotoUpload.gone;
+    if (shared.uploadedAt != null) return PhotoUpload.uploaded;
+    if (!force && !await mayUploadPhotos()) return PhotoUpload.waitingForWifi;
+    try {
+      // The post needs its check-in on the server.
+      await _pushHabits();
+      await _pushCheckIns();
+      return switch (await _uploadOne(shared, timeout: photoUploadTimeout)) {
+        _Upload.uploaded => PhotoUpload.uploaded,
+        _Upload.gone => PhotoUpload.gone,
+        // The check-in was pushed above, so this means it couldn't be.
+        _Upload.notYet => PhotoUpload.failed,
+      };
+    } on TimeoutException {
+      return PhotoUpload.timedOut;
+    } on Object catch (error) {
+      if (isOfflineError(error)) return PhotoUpload.offline;
+      debugPrint('Sharing a photo failed: $error');
+      return PhotoUpload.failed;
+    }
+  }
+
+  /// Uploads one queued photo and posts it; throws when that fails.
+  Future<_Upload> _uploadOne(SharedPhotoRow shared, {Duration? timeout}) async {
+    final checkIn = await db.syncDao.checkInOn(shared.habitId, shared.date);
+    if (checkIn == null || checkIn.deletedAt != null) {
+      await db.sharedPhotosDao.remove(shared.id);
+      return _Upload.gone;
+    }
+    // Not on the server yet (pushed by a later run).
+    if (!db.syncDao.isPushed(checkIn)) return _Upload.notYet;
+    final bytes = await _readPhoto(shared.photoPath);
+    if (bytes == null) {
+      await db.sharedPhotosDao.remove(shared.id);
+      return _Upload.gone;
+    }
+    final objectPath = sharedPhotoObjectPath(
+      userId: userId,
+      habitId: shared.habitId,
+      date: shared.date,
+    );
+    final upload = remote.uploadSharedPhoto(objectPath, bytes);
+    await (timeout == null ? upload : upload.timeout(timeout));
+    await remote.insertPost({
+      'id': shared.id,
+      'habit_id': shared.habitId,
+      'checked_date': shared.date,
+      'photo_path': objectPath,
+    });
+    await db.sharedPhotosDao.markUploaded(shared.id, clock());
+    return _Upload.uploaded;
   }
 
   Future<Uint8List?> _readPhoto(String path) async {
