@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/sync/sync_engine.dart' show isOfflineError;
 import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/tokens.dart';
@@ -12,6 +13,7 @@ import 'package:bakas/shared/widgets/bakas_sheet.dart';
 import 'package:bakas/shared/widgets/emphasized_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 
 /// What the feed card's ⋯ sheet offers (PROJECT_PLAN §6.2).
 enum PostAction { hide, report, block }
@@ -87,6 +89,15 @@ Future<ReportReason?> showReportReasons(BuildContext context) {
             style: Theme.of(sheetContext).textTheme.bodySmall!.copyWith(
               color: sheetContext.palette.inkBody,
             ),
+          ),
+          const SizedBox(height: Spacing.xs),
+          BakasButton(
+            label: l10n.reportGuidelinesLink,
+            variant: BakasButtonVariant.text,
+            onPressed: () {
+              Navigator.pop(sheetContext);
+              unawaited(context.pushNamed(AppRoute.communityGuidelines.name));
+            },
           ),
         ],
       ),

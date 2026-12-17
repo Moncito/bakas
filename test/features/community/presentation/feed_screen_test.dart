@@ -11,6 +11,7 @@ import 'package:bakas/features/community/domain/moderation.dart';
 import 'package:bakas/features/community/presentation/feed_screen.dart';
 import 'package:bakas/features/community/presentation/find_friends_screen.dart';
 import 'package:bakas/features/community/presentation/friend_profile_screen.dart';
+import 'package:bakas/features/profile/presentation/community_guidelines_screen.dart';
 import 'package:bakas/shared/widgets/bakas_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -506,6 +507,24 @@ void main() {
 
       expect(friends.reports, isEmpty);
       expect(find.text('Bea Santos'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('the report sheet opens the community guidelines', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      final friends = withPosts();
+      await openFeed(tester, friends: friends);
+
+      await openMore(tester);
+      await tester.tap(find.text('Report'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Read the community guidelines'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CommunityGuidelinesScreen), findsOneWidget);
+      expect(friends.reports, isEmpty);
       semantics.dispose();
     });
 

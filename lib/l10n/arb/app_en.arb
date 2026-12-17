@@ -2055,6 +2055,10 @@
   "@reportNote": {
     "description": "Report sheet: the short line under the reasons."
   },
+  "reportGuidelinesLink": "Read the community guidelines",
+  "@reportGuidelinesLink": {
+    "description": "Report sheet: text button under the anonymity line, opens Community guidelines."
+  },
   "reportThanks": "Thanks for telling us. You won’t see this post again.",
   "@reportThanks": {
     "description": "Snackbar after a post was reported."
