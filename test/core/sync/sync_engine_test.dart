@@ -700,5 +700,112 @@ void main() {
       expect(server.uploads.values.single, newer);
       expect(await phoneA.sharedPhotosDao.pending(_user), isEmpty);
     });
+
+    group('low-data mode (Wi-Fi gate)', () {
+      var gateOpen = true;
+      setUp(() => gateOpen = true);
+
+      SyncEngine gated(AppDatabase db, {Duration? timeout}) => SyncEngine(
+        db: db,
+        remote: server,
+        userId: _user,
+        readPhoto: (path) async => files[path],
+        mayUploadPhotos: () async => gateOpen,
+        photoUploadTimeout: timeout ?? const Duration(seconds: 45),
+        clock: () => at(30),
+      );
+
+      test(
+        'shut: sync skips the photo, keeps it queued, syncs the rest',
+        () async {
+          gateOpen = false;
+          final habit = await addHabit(phoneA);
+          await checkInWithPhoto(phoneA, habit);
+
+          expect(await gated(phoneA).sync(), SyncOutcome.synced);
+
+          expect(server.checkIns, hasLength(1));
+          expect(server.uploadCalls, 0);
+          expect(server.posts, isEmpty);
+          expect(await phoneA.sharedPhotosDao.pending(_user), hasLength(1));
+        },
+      );
+
+      test('open (Wi-Fi, or low-data mode off): sync uploads', () async {
+        final habit = await addHabit(phoneA);
+        await checkInWithPhoto(phoneA, habit);
+        gateOpen = false;
+        await gated(phoneA).sync();
+
+        gateOpen = true;
+        expect(await gated(phoneA).sync(), SyncOutcome.synced);
+
+        expect(server.posts, hasLength(1));
+        expect(await phoneA.sharedPhotosDao.pending(_user), isEmpty);
+      });
+
+      test('one photo: waits for Wi-Fi unless forced', () async {
+        gateOpen = false;
+        final habit = await addHabit(phoneA);
+        final id = await checkInWithPhoto(phoneA, habit);
+
+        expect(
+          await gated(phoneA).uploadSharedPhoto(id),
+          PhotoUpload.waitingForWifi,
+        );
+        expect(server.uploadCalls, 0);
+
+        expect(
+          await gated(phoneA).uploadSharedPhoto(id, force: true),
+          PhotoUpload.uploaded,
+        );
+        // The check-in went up first, then the photo and its post.
+        expect(server.checkIns, hasLength(1));
+        expect(server.posts[id], isNotNull);
+        expect(await phoneA.sharedPhotosDao.pending(_user), isEmpty);
+        // Already done.
+        expect(
+          await gated(phoneA).uploadSharedPhoto(id),
+          PhotoUpload.uploaded,
+        );
+      });
+
+      test('one photo: tells timeouts, no connection and server errors '
+          'apart, and keeps it queued', () async {
+        final habit = await addHabit(phoneA);
+        final id = await checkInWithPhoto(phoneA, habit);
+
+        server.uploadDelay = const Duration(milliseconds: 50);
+        expect(
+          await gated(
+            phoneA,
+            timeout: const Duration(milliseconds: 5),
+          ).uploadSharedPhoto(id),
+          PhotoUpload.timedOut,
+        );
+        server
+          ..uploadDelay = null
+          ..failUpload = (_) => const SocketException('no route');
+        expect(await gated(phoneA).uploadSharedPhoto(id), PhotoUpload.offline);
+
+        server.failUpload = (_) => Exception('500');
+        expect(await gated(phoneA).uploadSharedPhoto(id), PhotoUpload.failed);
+
+        expect(await phoneA.sharedPhotosDao.pending(_user), hasLength(1));
+      });
+
+      test('one photo: gone when its check-in was undone', () async {
+        final habit = await addHabit(phoneA);
+        final id = await checkInWithPhoto(phoneA, habit);
+        await phoneA.checkInsDao.undoCheckIn(
+          habitId: habit,
+          date: _day,
+          now: at(5),
+        );
+
+        expect(await gated(phoneA).uploadSharedPhoto(id), PhotoUpload.gone);
+        expect(await gated(phoneA).uploadSharedPhoto('nope'), PhotoUpload.gone);
+      });
+    });
   });
 }

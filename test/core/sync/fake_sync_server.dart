@@ -30,6 +30,12 @@ class FakeSyncServer implements SyncRemote {
 
   int upsertCalls = 0;
 
+  /// Photo uploads take this long (a weak signal).
+  Duration? uploadDelay;
+
+  /// How many photo uploads were attempted.
+  int uploadCalls = 0;
+
   /// Runs while check-ins are being pushed (e.g. an edit made meanwhile).
   Future<void> Function()? duringCheckInPush;
 
@@ -157,7 +163,9 @@ class FakeSyncServer implements SyncRemote {
 
   @override
   Future<void> uploadSharedPhoto(String objectPath, Uint8List bytes) async {
+    uploadCalls++;
     _check();
+    if (uploadDelay case final delay?) await Future<void>.delayed(delay);
     if (failUpload?.call(objectPath) case final error?) throw error;
     uploads[objectPath] = bytes;
   }

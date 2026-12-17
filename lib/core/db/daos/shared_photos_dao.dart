@@ -62,6 +62,21 @@ class SharedPhotosDao extends DatabaseAccessor<AppDatabase>
             ..orderBy([(s) => OrderingTerm.asc(s.createdAt)]))
           .get();
 
+  /// The queued row [id], or null if it was dropped.
+  Future<SharedPhotoRow?> byId(String id) => (select(
+    sharedPhotos,
+  )..where((s) => s.id.equals(id))).getSingleOrNull();
+
+  /// Whether any of [userId]'s shared photos wait to be uploaded.
+  Future<bool> hasPending(String userId) async {
+    final row =
+        await (select(sharedPhotos)
+              ..where((s) => s.userId.equals(userId) & s.uploadedAt.isNull())
+              ..limit(1))
+            .getSingleOrNull();
+    return row != null;
+  }
+
   /// Marks [id] uploaded [at].
   Future<void> markUploaded(String id, DateTime at) =>
       (update(sharedPhotos)..where((s) => s.id.equals(id))).write(
