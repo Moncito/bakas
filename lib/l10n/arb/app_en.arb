@@ -1059,6 +1059,78 @@
   "@settingsDeleteAccount": {
     "description": "Settings row that opens Delete account."
   },
+  "settingsAbout": "ABOUT",
+  "@settingsAbout": {
+    "description": "Settings group heading for the community guidelines."
+  },
+  "settingsCommunityGuidelines": "Community guidelines",
+  "@settingsCommunityGuidelines": {
+    "description": "Settings row that opens the community guidelines."
+  },
+  "guidelinesBack": "Back",
+  "@guidelinesBack": {
+    "description": "Semantic label of Community guidelines' back button."
+  },
+  "guidelinesTitle": "Our community guidelines",
+  "@guidelinesTitle": {
+    "description": "Community guidelines heading; guidelinesTitleEmphasis is set in italics."
+  },
+  "guidelinesTitleEmphasis": "community",
+  "@guidelinesTitleEmphasis": {
+    "description": "The italic part of guidelinesTitle; must appear in it exactly."
+  },
+  "guidelinesIntro": "Bakas is for showing up for yourself and cheering each other on. A few things keep it that way.",
+  "@guidelinesIntro": {
+    "description": "Intro line under the Community guidelines heading."
+  },
+  "guidelinesOwnHeading": "Share your own bakas",
+  "@guidelinesOwnHeading": {
+    "description": "Community guidelines section heading: only share your own photos."
+  },
+  "guidelinesOwnBody": "Post photos you took or have the right to share. Don’t post other people’s private moments without their okay.",
+  "@guidelinesOwnBody": {
+    "description": "Community guidelines: body of 'Share your own bakas'."
+  },
+  "guidelinesKindHeading": "Keep it kind",
+  "@guidelinesKindHeading": {
+    "description": "Community guidelines section heading: no harassment."
+  },
+  "guidelinesKindBody": "No harassment, hate, bullying or threats. Cheer people on, even on their off days.",
+  "@guidelinesKindBody": {
+    "description": "Community guidelines: body of 'Keep it kind'."
+  },
+  "guidelinesSafeHeading": "Keep it safe",
+  "@guidelinesSafeHeading": {
+    "description": "Community guidelines section heading: no unsafe content."
+  },
+  "guidelinesSafeBody": "No nudity or sexual content, and nothing violent or about self-harm. If someone is in danger, contact local emergency services — in the Philippines, call 911.",
+  "@guidelinesSafeBody": {
+    "description": "Community guidelines: body of 'Keep it safe'. Keep the emergency number."
+  },
+  "guidelinesSpamHeading": "No spam or scams",
+  "@guidelinesSpamHeading": {
+    "description": "Community guidelines section heading: no spam."
+  },
+  "guidelinesSpamBody": "No ads, fake accounts, or posts that try to trick people out of money or info.",
+  "@guidelinesSpamBody": {
+    "description": "Community guidelines: body of 'No spam or scams'."
+  },
+  "guidelinesPrivacyHeading": "Respect privacy",
+  "@guidelinesPrivacyHeading": {
+    "description": "Community guidelines section heading: don't share others' personal info."
+  },
+  "guidelinesPrivacyBody": "Don’t share anyone’s personal info, like their address, phone number or IDs.",
+  "@guidelinesPrivacyBody": {
+    "description": "Community guidelines: body of 'Respect privacy'."
+  },
+  "guidelinesReportHeading": "When something breaks these",
+  "@guidelinesReportHeading": {
+    "description": "Community guidelines section heading: reporting and what happens."
+  },
+  "guidelinesReportBody": "Report it from the ⋯ on a post. Reports are anonymous, and posts reported by several people are hidden until we review them. We may remove posts or accounts. You can also hide posts and block people any time (Settings › Blocked people).",
+  "@guidelinesReportBody": {
+    "description": "Community guidelines: how reporting, hiding and blocking work."
+  },
   "deleteBack": "Back",
   "@deleteBack": {
     "description": "Semantic label of Delete account's back button."
