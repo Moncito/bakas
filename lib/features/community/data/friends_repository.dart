@@ -4,6 +4,7 @@ import 'package:bakas/core/supabase/supabase_providers.dart';
 import 'package:bakas/core/sync/sync_engine.dart' show squareLightFromRemote;
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/community/data/demo_friends_repository.dart';
+import 'package:bakas/features/community/domain/community.dart';
 import 'package:bakas/features/community/domain/feed.dart';
 import 'package:bakas/features/community/domain/friend.dart';
 import 'package:bakas/features/community/domain/moderation.dart';
@@ -71,6 +72,23 @@ abstract interface class FriendsRepository {
 
   /// The people [viewerId] blocked, the latest block first.
   Future<List<PublicProfile>> blocked({required String viewerId});
+
+  /// Every community, in our order, with whether [viewerId] joined.
+  Future<List<Community>> communities({required String viewerId});
+
+  /// The community at [slug] and, if [viewerId] joined it, the latest
+  /// [feedLimit] posts other members shared to it; null if there's none.
+  Future<CommunityPage?> communityPage(
+    String slug, {
+    required String viewerId,
+  });
+
+  /// The viewer joins the community [communityId]. Joining twice is fine.
+  Future<void> joinCommunity(String communityId);
+
+  /// [viewerId] leaves the community [communityId]; their posts there stop
+  /// showing.
+  Future<void> leaveCommunity(String communityId, {required String viewerId});
 }
 
 /// [FriendsRepository] over Supabase. RLS decides what comes back: a grid
@@ -178,22 +196,37 @@ class SupabaseFriendsRepository implements FriendsRepository {
 
   @override
   Future<FeedPage> feed({required String viewerId}) async {
-    // RLS returns only posts the viewer may see (migration
-    // `…_create_posts_and_grooves`); their own are left out here.
+    // Only people the viewer follows: RLS also lets community members read
+    // each other's community posts (migration `…_create_communities`), and
+    // those belong on the community's page. RLS still decides which of
+    // theirs the viewer may see (migration `…_create_posts_and_grooves`).
+    final follows = await _client
+        .from('follows')
+        .select('followee_id')
+        .eq('follower_id', viewerId);
+    if (follows.isEmpty) return const FeedPage();
     final posts = await _client
         .from('posts')
-        .select('id, user_id, habit_id, checked_date, photo_path, created_at')
-        .neq('user_id', viewerId)
+        .select(_postColumns)
+        .inFilter('user_id', [
+          for (final f in follows) f['followee_id'] as String,
+        ])
         .order('created_at', ascending: false)
         .limit(feedLimit);
-    if (posts.isEmpty) {
-      final follows = await _client
-          .from('follows')
-          .select('followee_id')
-          .eq('follower_id', viewerId)
-          .limit(1);
-      return FeedPage(followsAnyone: follows.isNotEmpty);
-    }
+    return FeedPage(
+      posts: await _feedPosts(posts, viewerId: viewerId),
+      followsAnyone: true,
+    );
+  }
+
+  /// [posts] rows (`id, user_id, habit_id, checked_date, photo_path,
+  /// created_at`) as feed posts, newest first, with their authors, streaks,
+  /// grooves and signed photo URLs.
+  Future<List<FeedPost>> _feedPosts(
+    List<Map<String, dynamic>> posts, {
+    required String viewerId,
+  }) async {
+    if (posts.isEmpty) return const [];
     final userIds = {for (final p in posts) p['user_id'] as String}.toList();
     final habitIds = {for (final p in posts) p['habit_id'] as String}.toList();
     final postIds = [for (final p in posts) p['id'] as String];
@@ -243,7 +276,85 @@ class SupabaseFriendsRepository implements FriendsRepository {
             path: signedUrl,
       },
       viewerId: viewerId,
+    ).posts;
+  }
+
+  static const String _postColumns =
+      'id, user_id, habit_id, checked_date, photo_path, created_at';
+
+  @override
+  Future<List<Community>> communities({required String viewerId}) async {
+    final rows = await _client
+        .from('communities')
+        .select(_communityColumns)
+        .order('sort')
+        .order('name');
+    final joined = await _joinedIds(viewerId);
+    return [for (final row in rows) communityFromRemote(row, joined: joined)];
+  }
+
+  @override
+  Future<CommunityPage?> communityPage(
+    String slug, {
+    required String viewerId,
+  }) async {
+    final row = await _client
+        .from('communities')
+        .select(_communityColumns)
+        .eq('slug', slug)
+        .maybeSingle();
+    if (row == null) return null;
+    final community = communityFromRemote(
+      row,
+      joined: await _joinedIds(viewerId),
     );
+    if (!community.joined) return CommunityPage(community: community);
+    // RLS: members list what was shared here; the posts policy then keeps
+    // only what the viewer may see (blocks, hides, private grids, authors
+    // who left). Their own are left out, as in the friends feed.
+    final shares = await _client
+        .from('community_posts')
+        .select('post_id')
+        .eq('community_id', community.id)
+        .order('created_at', ascending: false)
+        .limit(feedLimit * 2);
+    if (shares.isEmpty) return CommunityPage(community: community);
+    final posts = await _client
+        .from('posts')
+        .select(_postColumns)
+        .inFilter('id', [for (final s in shares) s['post_id'] as String])
+        .neq('user_id', viewerId)
+        .order('created_at', ascending: false)
+        .limit(feedLimit);
+    return CommunityPage(
+      community: community,
+      posts: await _feedPosts(posts, viewerId: viewerId),
+    );
+  }
+
+  @override
+  Future<void> joinCommunity(String communityId) =>
+      _insertOnce('community_members', {'community_id': communityId});
+
+  @override
+  Future<void> leaveCommunity(
+    String communityId, {
+    required String viewerId,
+  }) => _client
+      .from('community_members')
+      .delete()
+      .eq('community_id', communityId)
+      .eq('user_id', viewerId);
+
+  static const String _communityColumns =
+      'id, slug, name, description, topic, color, member_count';
+
+  Future<Set<String>> _joinedIds(String viewerId) async {
+    final rows = await _client
+        .from('community_members')
+        .select('community_id')
+        .eq('user_id', viewerId);
+    return {for (final r in rows) r['community_id'] as String};
   }
 
   /// Every row of [query], a page at a time (the server caps how many
@@ -398,6 +509,25 @@ FeedPage feedFromRemote({
   }
   feed.sort((a, b) => b.createdAt.compareTo(a.createdAt));
   return FeedPage(posts: feed, followsAnyone: true);
+}
+
+/// A `communities` row as a [Community]; [joined] holds the ids the viewer
+/// joined.
+Community communityFromRemote(
+  Map<String, dynamic> row, {
+  required Set<String> joined,
+}) {
+  final id = row['id'] as String;
+  return Community(
+    id: id,
+    slug: row['slug'] as String,
+    name: row['name'] as String,
+    description: row['description'] as String? ?? '',
+    topic: row['topic'] as String? ?? '',
+    color: row['color'] as String,
+    memberCount: row['member_count'] as int? ?? 0,
+    joined: joined.contains(id),
+  );
 }
 
 /// A `users` row as a [PublicProfile].

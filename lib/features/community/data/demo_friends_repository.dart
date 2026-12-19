@@ -1,6 +1,7 @@
 import 'package:bakas/core/db/tables/profiles.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/community/data/friends_repository.dart';
+import 'package:bakas/features/community/domain/community.dart';
 import 'package:bakas/features/community/domain/feed.dart';
 import 'package:bakas/features/community/domain/friend.dart';
 import 'package:bakas/features/community/domain/moderation.dart';
@@ -81,6 +82,86 @@ final List<_DemoPerson> _people = [
       ),
     ],
   ),
+  // Not followed: met in Gym rats PH.
+  (
+    profile: const PublicProfile(
+      userId: 'demo-paolo',
+      username: 'paolocruz',
+      displayName: 'Paolo Cruz',
+      squareLight: SquareLight.coral,
+    ),
+    habits: [
+      (
+        habit: const SharedHabit(
+          id: 'paolo-gym',
+          name: 'Gym',
+          color: '#3CCF6E',
+        ),
+        streak: 9,
+      ),
+    ],
+  ),
+];
+
+/// The seeded communities (migration `…_create_communities`), with sample
+/// member counts.
+const List<Community> _communities = [
+  Community(
+    id: 'demo-gym',
+    slug: 'gym-rats-ph',
+    name: 'Gym rats PH',
+    description: 'Show up, lift, leave a bakas. Any gym, any level.',
+    topic: 'GYM',
+    color: '#3CCF6E',
+    memberCount: 1203,
+  ),
+  Community(
+    id: 'demo-read',
+    slug: 'daily-readers',
+    name: 'Daily readers',
+    description:
+        'A few pages a day counts. Share the book, the spot, the cup of '
+        'coffee.',
+    topic: 'READ',
+    color: '#FBC433',
+    memberCount: 842,
+  ),
+  Community(
+    id: 'demo-run',
+    slug: 'morning-runners',
+    name: 'Morning runners',
+    description: 'Before the heat and the traffic. Every kilometre counts.',
+    topic: 'RUN',
+    color: '#2AA8E8',
+    memberCount: 1067,
+  ),
+  Community(
+    id: 'demo-lakad',
+    slug: 'lakad-lang',
+    name: 'Lakad lang',
+    description: 'Walks, steps, the long way home.',
+    topic: 'WALK',
+    color: '#14B8A6',
+    memberCount: 355,
+  ),
+  Community(
+    id: 'demo-ipon',
+    slug: 'ipon-gang',
+    name: 'Ipon gang',
+    description: 'Saving a little every day, together.',
+    topic: 'SAVE',
+    color: '#8B5CF6',
+    memberCount: 2310,
+  ),
+  Community(
+    id: 'demo-lang',
+    slug: 'language-learners',
+    name: 'Language learners',
+    description: 'A word, a lesson, a conversation a day.',
+    topic: 'STUDY',
+    color: '#E8472A',
+    memberCount: 598,
+  ),
 ];
 
 /// [FriendsRepository] for demo mode: four sample people, two of them
@@ -98,6 +179,9 @@ class DemoFriendsRepository implements FriendsRepository {
 
   /// Posts hidden (or reported) by the viewer.
   final Set<String> _hidden = {};
+
+  /// Communities the viewer joined (prototype Communities: two).
+  final Set<String> _joined = {'demo-gym', 'demo-lakad'};
 
   @override
   Future<List<PublicProfile>> search(
@@ -178,20 +262,46 @@ class DemoFriendsRepository implements FriendsRepository {
 
   /// Posts by id: Bea's Gym and Migo's reading today, `ago` hours ago,
   /// grooved by `others` people besides the viewer (prototype Feed: 7 and
-  /// 12, Migo's already grooved).
-  final Map<String, ({String userId, String habitId, int ago, int others})>
+  /// 12, Migo's already grooved), and posts by people the viewer doesn't
+  /// follow, seen only in [communities] they were shared to.
+  final Map<
+    String,
+    ({
+      String userId,
+      String habitId,
+      int ago,
+      int others,
+      Set<String> communities,
+    })
+  >
   _posts = {
     'demo-post-bea': (
       userId: 'demo-bea',
       habitId: 'bea-gym',
       ago: 2,
       others: 7,
+      communities: {'demo-gym'},
     ),
     'demo-post-migo': (
       userId: 'demo-migo',
       habitId: 'migo-read',
       ago: 5,
       others: 11,
+      communities: {'demo-read'},
+    ),
+    'demo-post-paolo': (
+      userId: 'demo-paolo',
+      habitId: 'paolo-gym',
+      ago: 1,
+      others: 3,
+      communities: {'demo-gym'},
+    ),
+    'demo-post-jun': (
+      userId: 'demo-jun',
+      habitId: 'jun-walk',
+      ago: 3,
+      others: 2,
+      communities: {'demo-lakad'},
     ),
   };
   final Set<String> _grooved = {'demo-post-migo'};
@@ -199,36 +309,39 @@ class DemoFriendsRepository implements FriendsRepository {
   @override
   Future<FeedPage> feed({required String viewerId}) async {
     final now = _clock();
-    final today = LocalDate.fromDateTime(now);
     final posts = <FeedPost>[];
     for (final MapEntry(key: id, value: post) in _posts.entries) {
-      final person = _people.firstWhere((p) => p.profile.userId == post.userId);
       if (!_following.contains(post.userId) || _hidden.contains(id)) continue;
-      final habit = person.habits
-          .firstWhere((h) => h.habit.id == post.habitId)
-          .habit;
-      final grid = _grid(
-        person,
-        from: today.addDays(-feedStripDays * 6),
-        today: today,
-      );
-      final grooved = _grooved.contains(id);
-      posts.add(
-        FeedPost(
-          id: id,
-          author: person.profile,
-          habit: habit,
-          date: today,
-          createdAt: now.toUtc().subtract(Duration(hours: post.ago)),
-          photoPath: '${post.userId}/${post.habitId}_${today.iso}.jpg',
-          streakDay: grid.habitStreak(habit, today),
-          strip: feedStrip(grid, habit, today),
-          grooveCount: post.others + (grooved ? 1 : 0),
-          grooved: grooved,
-        ),
-      );
+      posts.add(_feedPost(id, now));
     }
     return FeedPage(posts: posts, followsAnyone: _following.isNotEmpty);
+  }
+
+  FeedPost _feedPost(String id, DateTime now) {
+    final today = LocalDate.fromDateTime(now);
+    final post = _posts[id]!;
+    final person = _people.firstWhere((p) => p.profile.userId == post.userId);
+    final habit = person.habits
+        .firstWhere((h) => h.habit.id == post.habitId)
+        .habit;
+    final grid = _grid(
+      person,
+      from: today.addDays(-feedStripDays * 6),
+      today: today,
+    );
+    final grooved = _grooved.contains(id);
+    return FeedPost(
+      id: id,
+      author: person.profile,
+      habit: habit,
+      date: today,
+      createdAt: now.toUtc().subtract(Duration(hours: post.ago)),
+      photoPath: '${post.userId}/${post.habitId}_${today.iso}.jpg',
+      streakDay: grid.habitStreak(habit, today),
+      strip: feedStrip(grid, habit, today),
+      grooveCount: post.others + (grooved ? 1 : 0),
+      grooved: grooved,
+    );
   }
 
   @override
@@ -260,4 +373,41 @@ class DemoFriendsRepository implements FriendsRepository {
     for (final id in _blocked.reversed)
       _people.firstWhere((p) => p.profile.userId == id).profile,
   ];
+
+  @override
+  Future<List<Community>> communities({required String viewerId}) async => [
+    for (final c in _communities) c.withJoined(on: _joined.contains(c.id)),
+  ];
+
+  @override
+  Future<CommunityPage?> communityPage(
+    String slug, {
+    required String viewerId,
+  }) async {
+    final found = _communities.where((c) => c.slug == slug);
+    if (found.isEmpty) return null;
+    final community = found.first.withJoined(
+      on: _joined.contains(found.first.id),
+    );
+    if (!community.joined) return CommunityPage(community: community);
+    final now = _clock();
+    final posts = [
+      for (final MapEntry(key: id, value: post) in _posts.entries)
+        if (post.communities.contains(community.id) &&
+            !_hidden.contains(id) &&
+            !_blocked.contains(post.userId))
+          _feedPost(id, now),
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return CommunityPage(community: community, posts: posts);
+  }
+
+  @override
+  Future<void> joinCommunity(String communityId) async =>
+      _joined.add(communityId);
+
+  @override
+  Future<void> leaveCommunity(
+    String communityId, {
+    required String viewerId,
+  }) async => _joined.remove(communityId);
 }

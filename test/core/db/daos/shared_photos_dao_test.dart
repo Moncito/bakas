@@ -64,7 +64,7 @@ void main() {
     expect(communityIdsOf(row.communityIds), ['c1', 'c2']);
 
     // Sharing again replaces them.
-    await share(communityIds: const []);
+    await share();
     row = (await db.sharedPhotosDao.pending('u1')).single;
     expect(communityIdsOf(row.communityIds), isEmpty);
   });
