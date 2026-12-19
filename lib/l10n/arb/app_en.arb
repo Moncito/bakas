@@ -205,7 +205,7 @@
   "@moodGreat": {
     "description": "Mood 5 of 5."
   },
-  "checkInPrivacy": "Note and mood stay on your phone. Only the habit is shared.",
+  "checkInPrivacy": "Note and mood stay on your phone.",
   "@checkInPrivacy": {
     "description": "Privacy line above the main button."
   },
@@ -2271,5 +2271,13 @@
   "uploadFailedShared": "Photo shared.",
   "@uploadFailedShared": {
     "description": "Snackbar after Retry now uploaded the photo."
+  },
+  "checkInAlsoShareTo": "ALSO SHARE TO",
+  "@checkInAlsoShareTo": {
+    "description": "Check-in sheet, under 'Share this photo with friends' when it's on: label over the communities the user joined (tap to pick)."
+  },
+  "checkInAlsoShareToDetail": "Members see it even if they don’t follow you.",
+  "@checkInAlsoShareToDetail": {
+    "description": "Line under the community picks on the check-in sheet."
   }
 }

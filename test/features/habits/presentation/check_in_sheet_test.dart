@@ -4,6 +4,7 @@ import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/db/tables/profiles.dart';
+import 'package:bakas/core/db/tables/shared_photos.dart';
 import 'package:bakas/core/links/links.dart';
 import 'package:bakas/core/media/photo_store.dart';
 import 'package:bakas/core/network/network_status.dart';
@@ -11,6 +12,7 @@ import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/sync/shared_photo_uploads.dart';
 import 'package:bakas/core/sync/sync_engine.dart';
 import 'package:bakas/core/utils/local_date.dart';
+import 'package:bakas/features/community/domain/community.dart';
 import 'package:bakas/features/habits/presentation/check_in_done_screen.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
@@ -22,6 +24,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../core/db/test_database.dart';
 import '../../../helpers/fake_analytics.dart';
+import '../../../helpers/fake_friends_repository.dart';
 import '../../../helpers/fake_network_status.dart';
 import '../../../helpers/pump_app.dart';
 
@@ -81,6 +84,7 @@ void main() {
     WidgetTester tester, {
     String? habit,
     PhotoUpload? uploadResult,
+    FakeFriendsRepository? friends,
   }) async {
     tester.view
       ..physicalSize = const Size(1170, 2532)
@@ -93,6 +97,7 @@ void main() {
       tester,
       database: db,
       analytics: analytics,
+      friends: friends,
       clock: () => DateTime(2026, 12, 6, 21, 58),
       overrides: [
         photoStoreProvider.overrideWith((ref) async => photos),
@@ -153,7 +158,7 @@ void main() {
       expect(find.text(mood), findsOneWidget, reason: mood);
     }
     expect(
-      find.text('Note and mood stay on your phone. Only the habit is shared.'),
+      find.text('Note and mood stay on your phone.'),
       findsOneWidget,
     );
     expect(find.text('Light up today'), findsOneWidget);
@@ -517,6 +522,122 @@ void main() {
         tester,
       )).singleWhere((c) => c.habitId == read);
       expect(saved.photoPath, 'photos/test-0.jpg');
+    });
+
+    group('also share to communities', () {
+      const gym = Community(
+        id: 'c-gym',
+        slug: 'gym-rats-ph',
+        name: 'Gym rats PH',
+        description: 'Lift.',
+        topic: 'GYM',
+        color: '#3CCF6E',
+        joined: true,
+      );
+      const lakad = Community(
+        id: 'c-lakad',
+        slug: 'lakad-lang',
+        name: 'Lakad lang',
+        description: 'Walk.',
+        topic: 'WALK',
+        color: '#14B8A6',
+        joined: true,
+      );
+      const readers = Community(
+        id: 'c-read',
+        slug: 'daily-readers',
+        name: 'Daily readers',
+        description: 'Read.',
+        topic: 'READ',
+        color: '#FBC433',
+      );
+      final alsoShare = find.text('ALSO SHARE TO');
+
+      FakeFriendsRepository member() =>
+          FakeFriendsRepository(communities: [gym, readers, lakad]);
+
+      testWidgets('shows the joined ones once sharing is on', (tester) async {
+        await profile(gridPublic: true);
+        await openSheet(tester, friends: member());
+        await addPhoto(tester);
+        expect(alsoShare, findsNothing);
+
+        await tester.tap(find.byType(Switch));
+        await tester.pumpAndSettle();
+
+        expect(alsoShare, findsOneWidget);
+        expect(find.text('Gym rats PH'), findsOneWidget);
+        expect(find.text('Lakad lang'), findsOneWidget);
+        expect(find.text('Daily readers'), findsNothing);
+        expect(
+          find.text('Members see it even if they don’t follow you.'),
+          findsOneWidget,
+        );
+        expect(selected('Gym rats PH'), findsNothing);
+      });
+
+      testWidgets('queues the picked communities with the photo', (
+        tester,
+      ) async {
+        await profile(gridPublic: true);
+        await openSheet(tester, friends: member());
+        await addPhoto(tester);
+        await tester.tap(find.byType(Switch));
+        await tester.pumpAndSettle();
+
+        await tester.ensureVisible(find.text('Gym rats PH'));
+        await tester.tap(find.text('Gym rats PH'));
+        await tester.pumpAndSettle();
+        expect(selected('Gym rats PH'), findsOneWidget);
+        // Picked and unpicked again.
+        await tester.tap(find.text('Lakad lang'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Lakad lang'));
+        await tester.pumpAndSettle();
+        await submit(tester);
+
+        final row = (await shared(tester)).single;
+        expect(communityIdsOf(row.communityIds), ['c-gym']);
+        expect(
+          analytics.names,
+          contains(AnalyticsEvent.checkInSharedToCommunities),
+        );
+      });
+
+      testWidgets('none picked: followers only', (tester) async {
+        await profile(gridPublic: true);
+        await openSheet(tester, friends: member());
+        await addPhoto(tester);
+        await tester.tap(find.byType(Switch));
+        await tester.pumpAndSettle();
+        await submit(tester);
+
+        expect(
+          communityIdsOf((await shared(tester)).single.communityIds),
+          isEmpty,
+        );
+        expect(
+          analytics.names,
+          isNot(contains(AnalyticsEvent.checkInSharedToCommunities)),
+        );
+      });
+
+      testWidgets('offline: no row, sharing with friends still works', (
+        tester,
+      ) async {
+        await profile(gridPublic: true);
+        await openSheet(
+          tester,
+          friends: member()..failWith = const SocketException('offline'),
+        );
+        await addPhoto(tester);
+        await tester.tap(find.byType(Switch));
+        await tester.pumpAndSettle();
+
+        expect(alsoShare, findsNothing);
+        await submit(tester);
+        expect(await shared(tester), hasLength(1));
+      });
     });
 
     testWidgets('removing the photo turns it back off', (tester) async {

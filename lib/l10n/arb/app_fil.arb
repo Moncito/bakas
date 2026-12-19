@@ -43,7 +43,7 @@
   "moodOkay": "Okay",
   "moodGood": "Maayos",
   "moodGreat": "Ang saya",
-  "checkInPrivacy": "Sa phone mo lang ang note at mood. Ang habit lang ang naibabahagi.",
+  "checkInPrivacy": "Sa phone mo lang ang note at mood.",
   "checkInSubmit": "Pailawan ang araw na ito",
   "habitNewTitle": "Bagong habit",
   "habitEditTitle": "I-edit ang habit",
@@ -449,5 +449,7 @@
   "uploadFailedErrorCode": "Error code · {code}",
   "uploadFailedWait": "Hintayin ang Wi-Fi",
   "uploadFailedRetry": "Subukan ulit ngayon",
-  "uploadFailedShared": "Na-share na ang photo."
+  "uploadFailedShared": "Na-share na ang photo.",
+  "checkInAlsoShareTo": "I-SHARE DIN SA",
+  "checkInAlsoShareToDetail": "Makikita ito ng mga member kahit hindi ka nila fina-follow."
 }
