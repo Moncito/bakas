@@ -55,6 +55,10 @@ enum AppRoute {
   feed,
   findFriends,
   friendProfile,
+
+  /// A community's page (prototype CommunityDetail; EmptyCommunity is its
+  /// empty state).
+  community,
 }
 
 /// Path parameter keys shared by the router and call sites.
@@ -70,4 +74,7 @@ abstract final class RouteParams {
 
   /// A queued shared photo's id (the `shared_photos` outbox row).
   static const String sharedPhotoId = 'sharedPhotoId';
+
+  /// A community's address (`gym-rats-ph`).
+  static const String slug = 'slug';
 }

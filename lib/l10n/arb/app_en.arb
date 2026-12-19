@@ -2279,5 +2279,105 @@
   "checkInAlsoShareToDetail": "Members see it even if they don’t follow you.",
   "@checkInAlsoShareToDetail": {
     "description": "Line under the community picks on the check-in sheet."
+  },
+  "friendsFollowing": "Following",
+  "@friendsFollowing": {
+    "description": "Friends tab segment: friends’ shared posts (the feed)."
+  },
+  "friendsCommunities": "Communities",
+  "@friendsCommunities": {
+    "description": "Friends tab segment: the communities list."
+  },
+  "communitiesYours": "YOUR COMMUNITIES",
+  "@communitiesYours": {
+    "description": "Communities list section label for joined communities, in mono capitals."
+  },
+  "communitiesFindMore": "FIND MORE",
+  "@communitiesFindMore": {
+    "description": "Communities list section label for communities not joined yet, in mono capitals."
+  },
+  "communityMeta": "{count, plural, =1{{count} MEMBER · {topic}} other{{count} MEMBERS · {topic}}}",
+  "@communityMeta": {
+    "description": "Under a community’s name, in mono capitals: how many joined and its kind of habit ({topic}, from the server, e.g. GYM; not translated).",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "format": "decimalPattern"
+      },
+      "topic": {
+        "type": "String"
+      }
+    }
+  },
+  "communityJoin": "Join",
+  "@communityJoin": {
+    "description": "Button: join this community."
+  },
+  "communityJoined": "Joined",
+  "@communityJoined": {
+    "description": "Button state once the user joined the community; tapping it leaves."
+  },
+  "communityJoinNamed": "Join {name}",
+  "@communityJoinNamed": {
+    "description": "Screen reader label of a Join button in the communities list.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communityLeaveNamed": "Leave {name}",
+  "@communityLeaveNamed": {
+    "description": "Screen reader label of a Joined button in the communities list (tapping it leaves).",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "communitiesOffline": "You’re offline. Communities need a connection.",
+  "@communitiesOffline": {
+    "description": "Communities list when it can’t load without a connection."
+  },
+  "communitiesLoadFailed": "Couldn’t load communities.",
+  "@communitiesLoadFailed": {
+    "description": "Communities list when it failed to load for another reason."
+  },
+  "communityOffline": "You’re offline. This community needs a connection.",
+  "@communityOffline": {
+    "description": "Community screen when it can’t load without a connection."
+  },
+  "communityLoadFailed": "Couldn’t load this community.",
+  "@communityLoadFailed": {
+    "description": "Community screen when it failed to load for another reason."
+  },
+  "communityBack": "Back",
+  "@communityBack": {
+    "description": "Semantic label of the Community screen’s back button and the not-found Back button."
+  },
+  "communityNotFoundTitle": "This community isn’t here.",
+  "@communityNotFoundTitle": {
+    "description": "Community screen when no community has this address."
+  },
+  "communityNotFoundMessage": "It may have been removed. Go back to see the others.",
+  "@communityNotFoundMessage": {
+    "description": "Under the not-found title on the Community screen."
+  },
+  "communityEmptyTitle": "Nothing shared here yet",
+  "@communityEmptyTitle": {
+    "description": "Empty community heading (serif)."
+  },
+  "communityEmptyNotJoined": "When members share a check-in photo here, it shows up for everyone who joined. Join to share yours.",
+  "@communityEmptyNotJoined": {
+    "description": "Empty community body when the user hasn’t joined (non-members never see posts)."
+  },
+  "communityEmptyJoined": "Be the first. When you check in with a photo, turn on sharing and pick {community}.",
+  "@communityEmptyJoined": {
+    "description": "Empty community body for a member; {community} is its name.",
+    "placeholders": {
+      "community": {
+        "type": "String"
+      }
+    }
   }
 }
