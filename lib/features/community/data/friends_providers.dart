@@ -5,10 +5,11 @@ import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/core/utils/today.dart';
 import 'package:bakas/features/auth/data/auth_providers.dart';
+import 'package:bakas/features/community/data/communities_providers.dart';
 import 'package:bakas/features/community/data/friends_repository.dart';
+import 'package:bakas/features/community/data/posts_controller.dart';
 import 'package:bakas/features/community/domain/feed.dart';
 import 'package:bakas/features/community/domain/friend.dart';
-import 'package:bakas/features/community/domain/moderation.dart';
 import 'package:bakas/features/profile/data/profile_providers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -112,6 +113,7 @@ Future<void> setBlocked(
     ..track(block ? AnalyticsEvent.userBlocked : AnalyticsEvent.userUnblocked)
     ..invalidate(friendViewProvider(profile.username))
     ..invalidate(feedProvider)
+    ..invalidate(communityProvider)
     ..invalidate(userSearchProvider);
   if (block) ref.invalidate(blockedPeopleProvider);
 }
@@ -146,8 +148,10 @@ final AsyncNotifierProvider<FeedController, FeedPage> feedProvider =
       retry: (_, _) => null,
     );
 
-/// Loads the feed, reloads it (pull to refresh, Try again) and grooves.
-class FeedController extends AsyncNotifier<FeedPage> {
+/// Loads the feed, reloads it (pull to refresh, Try again), grooves, hides,
+/// reports and blocks (see [PostsController]).
+class FeedController extends AsyncNotifier<FeedPage>
+    with PostsController<FeedPage> {
   @override
   Future<FeedPage> build() async {
     final user = ref.watch(signedInUserProvider);
@@ -155,130 +159,15 @@ class FeedController extends AsyncNotifier<FeedPage> {
     return ref.watch(friendsRepositoryProvider).feed(viewerId: user.userId);
   }
 
-  /// Loads the feed again. Completes when it's in, also when it failed (the
-  /// state holds the error).
-  Future<void> refresh() async {
-    ref.invalidateSelf();
-    try {
-      await future;
-    } on Object catch (_) {
-      // Shown by the screen.
-    }
-  }
+  @override
+  List<FeedPost> postsOf(FeedPage page) => page.posts;
 
-  /// Grooves [post] or takes the groove back: at once on screen, then on
-  /// the server. On failure the post goes back as it was and the error is
-  /// rethrown.
-  Future<void> toggleGroove(FeedPost post) async {
-    final user = ref.read(signedInUserProvider);
-    if (user == null || state.value == null) return;
-    final on = !post.grooved;
-    _update(post.id, on: on);
-    final repository = ref.read(friendsRepositoryProvider);
-    try {
-      if (on) {
-        await repository.groove(post.id);
-        unawaited(
-          ref.read(analyticsProvider).capture(AnalyticsEvent.grooved),
-        );
-      } else {
-        await repository.ungroove(post.id, viewerId: user.userId);
-      }
-    } on Object catch (error) {
-      debugPrint('Groove failed: $error');
-      if (ref.mounted) _update(post.id, on: !on);
-      rethrow;
-    }
-  }
+  @override
+  FeedPage withPosts(FeedPage page, List<FeedPost> posts) =>
+      page.copyWith(posts: posts);
 
-  /// Hides [post] from the viewer's feed: at once on screen, then on the
-  /// server. On failure the post comes back and the error is rethrown.
-  Future<void> hide(FeedPost post) => _takeOut(
-    (p) => p.id == post.id,
-    () async {
-      await ref.read(friendsRepositoryProvider).hidePost(post.id);
-      _track(AnalyticsEvent.postHidden);
-    },
-  );
-
-  /// Reports [post] for [reason], which also hides it: at once on screen,
-  /// then on the server. On failure the post comes back and the error is
-  /// rethrown.
-  Future<void> report(FeedPost post, ReportReason reason) => _takeOut(
-    (p) => p.id == post.id,
-    () async {
-      await ref.read(friendsRepositoryProvider).reportPost(post.id, reason);
-      _track(AnalyticsEvent.postReported, {'reason': reason.name});
-    },
-  );
-
-  /// Blocks [author]: their posts leave the feed at once, then the block
-  /// is saved and the feed reloads. On failure their posts come back and
-  /// the error is rethrown.
-  Future<void> block(PublicProfile author) async {
-    final user = ref.read(signedInUserProvider);
-    if (user == null) return;
-    await _takeOut((p) => p.author.userId == author.userId, () async {
-      await ref
-          .read(friendsRepositoryProvider)
-          .block(author.userId, viewerId: user.userId);
-      _track(AnalyticsEvent.userBlocked);
-    });
-    if (!ref.mounted) return;
-    ref
-      ..invalidate(friendViewProvider(author.username))
-      ..invalidate(userSearchProvider)
-      ..invalidate(blockedPeopleProvider);
-    await refresh();
-  }
-
-  void _track(String event, [Map<String, Object> properties = const {}]) =>
-      unawaited(ref.read(analyticsProvider).capture(event, properties));
-
-  /// Takes the posts [which] picks out of the feed, then runs [save]. If
-  /// [save] fails they go back where they were and its error is rethrown.
-  Future<void> _takeOut(
-    bool Function(FeedPost post) which,
-    Future<void> Function() save,
-  ) async {
-    final before = state.value;
-    if (before == null) return;
-    state = AsyncData(
-      before.copyWith(posts: [...before.posts.where((p) => !which(p))]),
-    );
-    try {
-      await save();
-    } on Object catch (error) {
-      debugPrint('Feed change failed: $error');
-      final now = state.value;
-      if (ref.mounted && now != null) {
-        // Put back what was taken out, in the feed's order, keeping
-        // whatever else changed meanwhile (e.g. a groove).
-        final kept = {for (final p in now.posts) p.id: p};
-        state = AsyncData(
-          now.copyWith(
-            posts: [
-              for (final p in before.posts)
-                if (which(p) || kept.containsKey(p.id)) kept[p.id] ?? p,
-            ],
-          ),
-        );
-      }
-      rethrow;
-    }
-  }
-
-  void _update(String postId, {required bool on}) {
-    final page = state.value;
-    if (page == null) return;
-    state = AsyncData(
-      page.copyWith(
-        posts: [
-          for (final p in page.posts) p.id == postId ? p.withGroove(on: on) : p,
-        ],
-      ),
-    );
-  }
+  @override
+  void afterBlock() => ref.invalidate(communityProvider);
 }
 
 /// The people the signed-in user blocked, the latest first (Settings ›
@@ -327,6 +216,7 @@ class BlockedPeopleController extends AsyncNotifier<List<PublicProfile>> {
     ref
       ..invalidate(friendViewProvider(profile.username))
       ..invalidate(feedProvider)
+      ..invalidate(communityProvider)
       ..invalidate(userSearchProvider);
   }
 }

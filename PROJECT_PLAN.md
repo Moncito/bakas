@@ -209,6 +209,15 @@ to the private `shared-photos` bucket and reaches the same people who can see th
 private grid hides posts too); undoing the check-in hides the post. Followers react with a
 groove. "Save" waits for a design; report / block (the card's ⋯) comes with its own task.
 
+Communities (decided Dec 2026): public groups about one kind of habit. We seed the list (migration
+`…_create_communities`); users only join and leave, and only member counts show, never who
+joined. Friends gets a "Following · Communities" switch. With "Share this photo with friends" on,
+the check-in sheet offers "Also share to" the communities the user joined; members then see the
+post (and that habit's check-in days, for "DAY n" and the strip) even without following, while the
+author is still a member, their grid is shared and neither blocked the other. Hide, report,
+auto-hide and grooves work as in the feed. Starter list and copy are placeholders until Sainty
+sends the real ones.
+
 ### 5.2 Offline-first sync
 
 - All writes go to Drift first, then a sync queue pushes to Supabase when online.
@@ -413,7 +422,7 @@ Each task needs acceptance criteria written as Given / When / Then before coding
 - [ ] Feed of friends' shared check-ins; groove reaction (decided Dec 2026, §5.1); save — waits for a design
 - [ ] Low-data mode setting + Wi-Fi-only upload of shared photos (§6.3) — from M4
 - [ ] Report / block / hide + moderation queue + community guidelines (§6.2)
-- [ ] Communities (join, feed)
+- [ ] Communities (join, feed) — decided Dec 2026, see §5.1
 - [ ] Voice notes (record / play), private storage
 - [ ] Day context: sunrise/sunset computed locally, weather via API (cached in `day_context`)
 - [ ] Real-light background + glow / wear-in shaders with low-end fallback

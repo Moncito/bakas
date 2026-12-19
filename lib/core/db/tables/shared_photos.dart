@@ -26,6 +26,10 @@ class SharedPhotos extends Table {
   /// When the user shared it (UTC).
   DateTimeColumn get createdAt => dateTime()();
 
+  /// The communities it also goes to, by server id, comma-separated; empty
+  /// for followers only (see [communityIdsOf]).
+  TextColumn get communityIds => text().withDefault(const Constant(''))();
+
   /// When sync uploaded it (UTC); null while it waits.
   DateTimeColumn get uploadedAt => dateTime().nullable()();
 
@@ -37,3 +41,10 @@ class SharedPhotos extends Table {
     {habitId, date},
   ];
 }
+
+/// [SharedPhotos.communityIds] as a list.
+List<String> communityIdsOf(String stored) =>
+    stored.isEmpty ? const [] : stored.split(',');
+
+/// A list of community ids as [SharedPhotos.communityIds] stores them.
+String storeCommunityIds(Iterable<String> ids) => ids.join(',');

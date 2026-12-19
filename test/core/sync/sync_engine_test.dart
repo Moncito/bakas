@@ -527,6 +527,7 @@ void main() {
       String habitId, {
       String photo = 'photos/a.jpg',
       int minute = 1,
+      List<String> communityIds = const [],
     }) async {
       files[photo] = bytes;
       await db.checkInsDao.checkIn(
@@ -542,6 +543,7 @@ void main() {
         habitId: habitId,
         date: _day,
         photoPath: photo,
+        communityIds: communityIds,
         now: at(minute),
       );
     }
@@ -562,6 +564,31 @@ void main() {
       expect(await phoneA.sharedPhotosDao.pending(_user), isEmpty);
       final row = await phoneA.select(phoneA.sharedPhotos).getSingle();
       expect(row.uploadedAt, at(30));
+    });
+
+    test('sends the post to the chosen communities too', () async {
+      final habit = await addHabit(phoneA);
+      final id = await checkInWithPhoto(
+        phoneA,
+        habit,
+        communityIds: ['gym', 'lakad'],
+      );
+
+      expect(await sync(phoneA), SyncOutcome.synced);
+
+      expect(server.posts, contains(id));
+      expect(server.communityPosts[id], {'gym', 'lakad'});
+      expect(await phoneA.sharedPhotosDao.pending(_user), isEmpty);
+    });
+
+    test('followers only: no community shares', () async {
+      final habit = await addHabit(phoneA);
+      await checkInWithPhoto(phoneA, habit);
+
+      expect(await sync(phoneA), SyncOutcome.synced);
+
+      expect(server.posts, hasLength(1));
+      expect(server.communityPosts, isEmpty);
     });
 
     test('waits while its check-in is not on the server yet', () async {

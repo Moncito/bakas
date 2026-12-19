@@ -5,6 +5,8 @@ import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/auth/presentation/splash_screen.dart';
+import 'package:bakas/features/community/data/communities_providers.dart';
+import 'package:bakas/features/community/domain/community.dart';
 import 'package:bakas/features/community/domain/feed.dart';
 import 'package:bakas/features/community/domain/friend.dart';
 import 'package:flutter/material.dart';
@@ -78,6 +80,19 @@ final List<_Screen> _screens = [
   // The feed with posts (see [_friends]); 'Feed' is EmptyFeed.
   (name: 'FeedPosts', location: '/feed', status: signedInStatus),
   (name: 'FindFriends', location: '/feed/find', status: signedInStatus),
+  // Friends › Communities (see [_communitiesScreen]).
+  (name: 'Communities', location: '/feed', status: signedInStatus),
+  (
+    name: 'Community',
+    location: '/feed/communities/gym-rats-ph',
+    status: signedInStatus,
+  ),
+  // Not joined: EmptyCommunity.
+  (
+    name: 'EmptyCommunity',
+    location: '/feed/communities/daily-readers',
+    status: signedInStatus,
+  ),
   (name: 'Profile', location: '/profile', status: signedInStatus),
   (name: 'Settings', location: '/profile/settings', status: signedInStatus),
   (
@@ -104,8 +119,12 @@ final List<_Screen> _screens = [
   ),
 ];
 
+/// The screen shown on Friends › Communities rather than Following.
+const String _communitiesScreen = 'Communities';
+
 /// A followed friend with a shared grid, for FriendProfile, and with
-/// [posts] two of their posts in the feed (one grooved).
+/// [posts] two of their posts in the feed (one grooved). Two communities,
+/// one joined with the friend's posts.
 FakeFriendsRepository _friends({bool posts = false}) {
   const bea = PublicProfile(
     userId: 'bea',
@@ -128,7 +147,33 @@ FakeFriendsRepository _friends({bool posts = false}) {
         grooveCount: grooved ? 12 : 7,
         grooved: grooved,
       );
+  final feedPosts = [
+    post('p1', hoursAgo: 2),
+    post('p2', hoursAgo: 5, grooved: true),
+  ];
   return FakeFriendsRepository(
+    communities: const [
+      Community(
+        id: 'c-gym',
+        slug: 'gym-rats-ph',
+        name: 'Gym rats PH',
+        description: 'Show up, lift, leave a bakas. Any gym, any level.',
+        topic: 'gym',
+        color: '#3CCF6E',
+        memberCount: 1204,
+        joined: true,
+      ),
+      Community(
+        id: 'c-read',
+        slug: 'daily-readers',
+        name: 'Daily readers',
+        description: 'A few pages a day counts.',
+        topic: 'read',
+        color: '#FBC433',
+        memberCount: 842,
+      ),
+    ],
+    communityPosts: {'gym-rats-ph': feedPosts},
     people: const [
       bea,
       // Blocked, for BlockedPeople.
@@ -136,12 +181,7 @@ FakeFriendsRepository _friends({bool posts = false}) {
     ],
     blockedIds: ['jun'],
     following: {bea.userId},
-    posts: [
-      if (posts) ...[
-        post('p1', hoursAgo: 2),
-        post('p2', hoursAgo: 5, grooved: true),
-      ],
-    ],
+    posts: [if (posts) ...feedPosts],
     grids: {
       bea.userId: SharedGrid(
         habits: const [
@@ -214,6 +254,11 @@ void main() {
           if (splash) {
             await tester.pump(_splashAtRest);
           } else {
+            if (screen.name == _communitiesScreen) {
+              container
+                  .read(friendsSectionProvider.notifier)
+                  .select(FriendsSection.communities);
+            }
             container
                 .read(appRouterProvider)
                 .go(screen.location.replaceAll('{habit}', habit));

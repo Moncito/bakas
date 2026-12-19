@@ -50,6 +50,16 @@ abstract final class AnalyticsEvent {
 
   /// "Retry now" on Upload failed, with whether it `uploaded`.
   static const String uploadRetried = 'upload_retried';
+
+  /// The user joined a community (`community`: its slug).
+  static const String communityJoined = 'community_joined';
+
+  /// The user left a community (`community`: its slug).
+  static const String communityLeft = 'community_left';
+
+  /// A shared check-in photo also went to communities (`count`).
+  static const String checkInSharedToCommunities =
+      'check_in_shared_to_communities';
 }
 
 /// Usage analytics. [NoAnalytics] when PostHog isn't configured (and in

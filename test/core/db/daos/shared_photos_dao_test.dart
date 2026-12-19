@@ -1,4 +1,5 @@
 import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/db/tables/shared_photos.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,11 +20,13 @@ void main() {
     String photoPath = 'photos/a.jpg',
     String id = 'p1',
     int minute = 0,
+    List<String> communityIds = const [],
   }) => db.sharedPhotosDao.share(
     userId: userId,
     habitId: habitId,
     date: date ?? day,
     photoPath: photoPath,
+    communityIds: communityIds,
     id: () => id,
     now: at(minute),
   );
@@ -53,6 +56,17 @@ void main() {
     expect(rows.single.id, 'p1');
     expect(rows.single.photoPath, 'photos/b.jpg');
     expect(rows.single.uploadedAt, isNull);
+  });
+
+  test('share keeps the communities it also goes to', () async {
+    await share(communityIds: ['c1', 'c2']);
+    var row = (await db.sharedPhotosDao.pending('u1')).single;
+    expect(communityIdsOf(row.communityIds), ['c1', 'c2']);
+
+    // Sharing again replaces them.
+    await share();
+    row = (await db.sharedPhotosDao.pending('u1')).single;
+    expect(communityIdsOf(row.communityIds), isEmpty);
   });
 
   test(

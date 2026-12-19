@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'generated/schema.dart';
 import 'generated/schema_v1.dart' as v1;
+import 'generated/schema_v10.dart' as v10;
+import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
@@ -421,4 +423,37 @@ void main() {
       },
     );
   });
+
+  // v10 → v11 adds `shared_photos.community_ids`: a photo already waiting
+  // keeps its place in the outbox and goes to followers only.
+  test(
+    'migration from v10 to v11 keeps queued photos, no communities',
+    () async {
+      const queued = v10.SharedPhotosData(
+        id: 's1',
+        userId: 'u1',
+        habitId: 'h1',
+        date: '2026-12-18',
+        photoPath: 'photos/a.jpg',
+        createdAt: '2026-12-18T07:00:00.000Z',
+      );
+
+      await verifier.testWithDataIntegrity(
+        oldVersion: 10,
+        newVersion: 11,
+        createOld: v10.DatabaseAtV10.new,
+        createNew: v11.DatabaseAtV11.new,
+        openTestedDatabase: AppDatabase.new,
+        createItems: (batch, oldDb) {
+          batch.insertAll(oldDb.sharedPhotos, [queued]);
+        },
+        validateItems: (newDb) async {
+          final s = (await newDb.select(newDb.sharedPhotos).get()).single;
+          expect(s.photoPath, 'photos/a.jpg');
+          expect(s.uploadedAt, isNull);
+          expect(s.communityIds, '');
+        },
+      );
+    },
+  );
 }

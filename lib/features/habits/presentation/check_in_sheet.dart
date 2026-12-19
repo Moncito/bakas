@@ -13,6 +13,7 @@ import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/theme/typography.dart';
 import 'package:bakas/core/utils/hex_color.dart';
 import 'package:bakas/core/utils/today.dart';
+import 'package:bakas/features/community/data/communities_providers.dart';
 import 'package:bakas/features/community/data/friends_providers.dart';
 import 'package:bakas/features/habits/presentation/home_providers.dart';
 import 'package:bakas/l10n/l10n.dart';
@@ -32,7 +33,8 @@ import 'package:intl/intl.dart';
 ///
 /// Pick a habit, write a private line, pick a private mood, light up today.
 /// With a photo, and a grid friends can see, the photo can be shared with
-/// followers ("Share with friends", off by default). [initialHabitId]
+/// followers ("Share with friends", off by default), and then also with
+/// communities the user joined ("Also share to"). [initialHabitId]
 /// preselects a habit (route `?habit=`); otherwise the first one not done
 /// today is chosen.
 class CheckInSheet extends ConsumerStatefulWidget {
@@ -55,6 +57,9 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
 
   /// "Share this photo with friends" (off until the user turns it on).
   bool _share = false;
+
+  /// Communities picked under "Also share to", by id.
+  final Set<String> _communities = {};
 
   @override
   void dispose() {
@@ -199,13 +204,23 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
     // Wi-Fi); sync uploads it otherwise.
     String? sharedId;
     if (photo != null && _share && ref.read(myGridPublicProvider) == true) {
+      final communities = [
+        for (final c in ref.read(joinedCommunitiesProvider))
+          if (_communities.contains(c.id)) c.id,
+      ];
       sharedId = await db.sharedPhotosDao.share(
         userId: habit.userId,
         habitId: habitId,
         date: date,
         photoPath: photo,
+        communityIds: communities,
       );
       ref.track(AnalyticsEvent.checkInShared);
+      if (communities.isNotEmpty) {
+        ref.track(AnalyticsEvent.checkInSharedToCommunities, {
+          'count': communities.length,
+        });
+      }
     }
     if (!mounted) return;
     final uploads = ref.read(sharedPhotoUploadsProvider);
@@ -240,6 +255,8 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
     final habitId = _habitId ?? _defaultHabit(data);
     final now = ref.watch(clockProvider)();
     final canShare = _photo != null && ref.watch(myGridPublicProvider) == true;
+    // Online: none while they load or when offline, and the row stays away.
+    final joined = ref.watch(joinedCommunitiesProvider);
 
     return SingleChildScrollView(
       child: Column(
@@ -309,6 +326,44 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
                 setState(() => _share = on);
               },
             ),
+            if (_share && joined.isNotEmpty) ...[
+              const SizedBox(height: Spacing.smd),
+              Text(
+                l10n.checkInAlsoShareTo,
+                style: textTheme.labelSmall!.mono.copyWith(
+                  color: p.inkSecondary,
+                ),
+              ),
+              const SizedBox(height: Spacing.sm),
+              Wrap(
+                spacing: Spacing.sm,
+                runSpacing: Spacing.sm,
+                children: [
+                  for (final c in joined)
+                    _HabitChip(
+                      label: c.name,
+                      color: colorFromHex(c.color, fallback: p.accent),
+                      selected: _communities.contains(c.id),
+                      onTap: () {
+                        unawaited(HapticFeedback.selectionClick());
+                        setState(() {
+                          if (!_communities.remove(c.id)) {
+                            _communities.add(c.id);
+                          }
+                        });
+                      },
+                    ),
+                ],
+              ),
+              const SizedBox(height: Spacing.sm),
+              Text(
+                l10n.checkInAlsoShareToDetail,
+                style: textTheme.labelMedium!.copyWith(
+                  color: p.inkBody,
+                  letterSpacing: 0,
+                ),
+              ),
+            ],
           ],
           const SizedBox(height: Spacing.md),
           Text(l10n.checkInNoteLabel, style: label),

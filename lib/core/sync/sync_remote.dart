@@ -56,6 +56,10 @@ abstract interface class SyncRemote {
   /// `photo_path`). A post already there (same id or habit and day) counts
   /// as done.
   Future<void> insertPost(RemoteRow row);
+
+  /// Sends the post [postId] to the communities [communityIds] too. One
+  /// already there counts as done; one the user left is skipped.
+  Future<void> shareToCommunities(String postId, List<String> communityIds);
 }
 
 /// The `shared-photos` Storage bucket (migration
@@ -119,6 +123,25 @@ class SupabaseSyncRemote implements SyncRemote {
     } on PostgrestException catch (e) {
       // unique_violation: posted on an earlier run (or another phone).
       if (e.code != '23505') rethrow;
+    }
+  }
+
+  @override
+  Future<void> shareToCommunities(
+    String postId,
+    List<String> communityIds,
+  ) async {
+    for (final id in communityIds) {
+      try {
+        await _client.from('community_posts').insert({
+          'post_id': postId,
+          'community_id': id,
+        });
+      } on PostgrestException catch (e) {
+        // unique_violation: shared on an earlier run. RLS refusal
+        // (insufficient_privilege): no longer a member.
+        if (e.code != '23505' && e.code != '42501') rethrow;
+      }
     }
   }
 

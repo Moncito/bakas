@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/habits.dart';
 import 'package:bakas/core/db/tables/profiles.dart';
+import 'package:bakas/core/db/tables/shared_photos.dart' show communityIdsOf;
 import 'package:bakas/core/sync/sync_remote.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter/foundation.dart';
@@ -244,6 +245,10 @@ class SyncEngine {
       'checked_date': shared.date,
       'photo_path': objectPath,
     });
+    final communities = communityIdsOf(shared.communityIds);
+    if (communities.isNotEmpty) {
+      await remote.shareToCommunities(shared.id, communities);
+    }
     await db.sharedPhotosDao.markUploaded(shared.id, clock());
     return _Upload.uploaded;
   }

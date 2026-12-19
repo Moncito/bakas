@@ -1,5 +1,6 @@
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/community/data/friends_repository.dart';
+import 'package:bakas/features/community/domain/community.dart';
 import 'package:bakas/features/community/domain/feed.dart';
 import 'package:bakas/features/community/domain/friend.dart';
 import 'package:bakas/features/community/domain/moderation.dart';
@@ -16,13 +17,32 @@ class FakeFriendsRepository implements FriendsRepository {
     Map<String, SharedGrid> grids = const {},
     List<FeedPost> posts = const [],
     List<String> blockedIds = const [],
-  }) : people = [...people],
+    List<Community> communities = const [],
+    Map<String, List<FeedPost>> communityPosts = const {},
+  }) : communityList = [...communities],
+       communityPosts = {...communityPosts},
+       people = [...people],
        following = {...following},
        grids = {...grids},
        posts = [...posts],
        blockedIds = [...blockedIds];
 
   final List<PublicProfile> people;
+
+  /// Every community, in order; `joined` says whether the viewer joined.
+  final List<Community> communityList;
+
+  /// What members see in each community, by slug, newest first.
+  final Map<String, List<FeedPost>> communityPosts;
+
+  /// Every join (true) and leave (false), in order, by community id.
+  final List<(String, bool)> memberships = [];
+
+  /// Makes joining and leaving throw it.
+  Exception? joinFailWith;
+
+  /// How many times a community page was loaded.
+  int communityLoads = 0;
 
   /// User ids the viewer follows.
   final Set<String> following;
@@ -193,5 +213,57 @@ class FakeFriendsRepository implements FriendsRepository {
       for (final id in blockedIds.reversed)
         ...people.where((p) => p.userId == id),
     ];
+  }
+
+  @override
+  Future<List<Community>> communities({required String viewerId}) async {
+    _check();
+    return [...communityList];
+  }
+
+  @override
+  Future<CommunityPage?> communityPage(
+    String slug, {
+    required String viewerId,
+  }) async {
+    _check();
+    communityLoads++;
+    final found = communityList.where((c) => c.slug == slug);
+    if (found.isEmpty) return null;
+    final community = found.first;
+    if (!community.joined) return CommunityPage(community: community);
+    return CommunityPage(
+      community: community,
+      posts: [
+        for (final p in communityPosts[slug] ?? const <FeedPost>[])
+          if (!hidden.contains(p.id) && !blockedIds.contains(p.author.userId))
+            p,
+      ],
+    );
+  }
+
+  @override
+  Future<void> joinCommunity(String communityId) async {
+    _check();
+    if (joinFailWith case final error?) throw error;
+    memberships.add((communityId, true));
+    _setJoined(communityId, on: true);
+  }
+
+  @override
+  Future<void> leaveCommunity(
+    String communityId, {
+    required String viewerId,
+  }) async {
+    _check();
+    if (joinFailWith case final error?) throw error;
+    memberships.add((communityId, false));
+    _setJoined(communityId, on: false);
+  }
+
+  void _setJoined(String communityId, {required bool on}) {
+    for (final (i, c) in communityList.indexed) {
+      if (c.id == communityId) communityList[i] = c.withJoined(on: on);
+    }
   }
 }

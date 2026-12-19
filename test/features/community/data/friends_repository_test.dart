@@ -377,5 +377,91 @@ void main() {
       // Follows don't come back.
       expect(bea.access, GridAccess.notFollowing);
     });
+
+    test('communities: the seeded list, two joined', () async {
+      final list = await demo.communities(viewerId: 'me');
+      expect(list.map((c) => c.slug), [
+        'gym-rats-ph',
+        'daily-readers',
+        'morning-runners',
+        'lakad-lang',
+        'ipon-gang',
+        'language-learners',
+      ]);
+      expect(
+        [
+          for (final c in list)
+            if (c.joined) c.slug,
+        ],
+        [
+          'gym-rats-ph',
+          'lakad-lang',
+        ],
+      );
+    });
+
+    test('a joined community shows members’ posts, people not followed '
+        'too, newest first', () async {
+      final page = (await demo.communityPage('gym-rats-ph', viewerId: 'me'))!;
+      expect(page.community.name, 'Gym rats PH');
+      expect(page.posts.map((p) => p.author.username), [
+        'paolocruz',
+        'beasantos',
+      ]);
+      // Paolo isn't followed: he stays out of the friends feed.
+      final feed = await demo.feed(viewerId: 'me');
+      expect(
+        feed.posts.map((p) => p.author.username),
+        isNot(contains('paolocruz')),
+      );
+    });
+
+    test('a community not joined shows no posts until joined', () async {
+      var page = (await demo.communityPage('daily-readers', viewerId: 'me'))!;
+      expect(page.community.joined, isFalse);
+      expect(page.posts, isEmpty);
+
+      await demo.joinCommunity(page.community.id);
+      page = (await demo.communityPage('daily-readers', viewerId: 'me'))!;
+      expect(page.community.joined, isTrue);
+      expect(page.community.memberCount, 843);
+      expect(page.posts.map((p) => p.author.username), ['migoreyes']);
+
+      await demo.leaveCommunity(page.community.id, viewerId: 'me');
+      page = (await demo.communityPage('daily-readers', viewerId: 'me'))!;
+      expect(page.community.joined, isFalse);
+    });
+
+    test('hidden posts and blocked people leave a community', () async {
+      await demo.hidePost('demo-post-paolo');
+      await demo.block('demo-bea', viewerId: 'me');
+      final page = (await demo.communityPage('gym-rats-ph', viewerId: 'me'))!;
+      expect(page.posts, isEmpty);
+    });
+
+    test('no community at an unknown slug', () async {
+      expect(await demo.communityPage('nope', viewerId: 'me'), isNull);
+    });
+  });
+
+  test('communityFromRemote reads a communities row', () {
+    final c = communityFromRemote(
+      const {
+        'id': 'c1',
+        'slug': 'gym-rats-ph',
+        'name': 'Gym rats PH',
+        'description': 'Lift.',
+        'topic': 'GYM',
+        'color': '#3CCF6E',
+        'member_count': 12,
+      },
+      joined: {'c1'},
+    );
+    expect(c.slug, 'gym-rats-ph');
+    expect(c.topic, 'GYM');
+    expect(c.memberCount, 12);
+    expect(c.joined, isTrue);
+    expect(c.initial, 'G');
+    expect(c.withJoined(on: false).memberCount, 11);
   });
 }
