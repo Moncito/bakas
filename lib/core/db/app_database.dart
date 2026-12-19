@@ -54,7 +54,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump when a table changes, then run
   /// `dart run drift_dev make-migrations` and write the migration step.
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -96,6 +96,13 @@ class AppDatabase extends _$AppDatabase {
       // v10: check-in photos shared with friends, waiting to upload.
       from9To10: (m, schema) async {
         await m.createTable(schema.sharedPhotos);
+      },
+      // v11: shared photos can also go to communities.
+      from10To11: (m, schema) async {
+        await m.addColumn(
+          schema.sharedPhotos,
+          schema.sharedPhotos.communityIds,
+        );
       },
     ),
     beforeOpen: (details) async {

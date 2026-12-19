@@ -14,14 +14,16 @@ class SharedPhotosDao extends DatabaseAccessor<AppDatabase>
   SharedPhotosDao(super.attachedDatabase);
 
   /// Queues [photoPath] (the check-in's photo) to be shared for [habitId]
-  /// on [date]. Sharing the same habit and day again replaces the photo
-  /// and queues it again, keeping the id (the server post's). Returns the
-  /// row's id.
+  /// on [date], with followers and the [communityIds] (server ids) too.
+  /// Sharing the same habit and day again replaces the photo and the
+  /// communities and queues it again, keeping the id (the server post's).
+  /// Returns the row's id.
   Future<String> share({
     required String userId,
     required String habitId,
     required LocalDate date,
     required String photoPath,
+    List<String> communityIds = const [],
     String Function()? id,
     DateTime? now,
   }) => transaction(() async {
@@ -36,6 +38,7 @@ class SharedPhotosDao extends DatabaseAccessor<AppDatabase>
       )..where((s) => s.id.equals(existing.id))).write(
         SharedPhotosCompanion(
           photoPath: Value(photoPath),
+          communityIds: Value(storeCommunityIds(communityIds)),
           uploadedAt: const Value(null),
         ),
       );
@@ -50,6 +53,7 @@ class SharedPhotosDao extends DatabaseAccessor<AppDatabase>
         date: date.iso,
         photoPath: photoPath,
         createdAt: (now ?? DateTime.now()).toUtc(),
+        communityIds: Value(storeCommunityIds(communityIds)),
       ),
     );
     return rowId;

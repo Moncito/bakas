@@ -192,4 +192,19 @@ class FakeSyncServer implements SyncRemote {
     }
     posts[row['id'] as String] = {...row, 'created_at': _tick()};
   }
+
+  /// Community shares by post id: the community ids it was sent to.
+  final Map<String, Set<String>> communityPosts = {};
+
+  @override
+  Future<void> shareToCommunities(
+    String postId,
+    List<String> communityIds,
+  ) async {
+    _check();
+    if (!posts.containsKey(postId)) {
+      throw StateError('row-level security: no such post');
+    }
+    (communityPosts[postId] ??= {}).addAll(communityIds);
+  }
 }
