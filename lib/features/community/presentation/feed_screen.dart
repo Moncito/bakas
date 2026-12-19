@@ -1,11 +1,14 @@
 import 'dart:async';
+import 'dart:ui' show SemanticsRole;
 
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/sync/sync_engine.dart' show isOfflineError;
 import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/tokens.dart';
+import 'package:bakas/features/community/data/communities_providers.dart';
 import 'package:bakas/features/community/data/friends_providers.dart';
 import 'package:bakas/features/community/domain/feed.dart';
+import 'package:bakas/features/community/presentation/communities_view.dart';
 import 'package:bakas/features/community/presentation/load_error.dart';
 import 'package:bakas/features/community/presentation/post_card.dart';
 import 'package:bakas/l10n/l10n.dart';
@@ -13,6 +16,7 @@ import 'package:bakas/shared/widgets/bakas_button.dart';
 import 'package:bakas/shared/widgets/bakas_icon_button.dart';
 import 'package:bakas/shared/widgets/empty_state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -25,9 +29,14 @@ const int _previewCells = 16;
 /// The cell both little grids light up: the shared day.
 const int _sharedDay = 10;
 
-/// The Friends tab (v1 prototype Feed and EmptyFeed): friends' shared
-/// check-in photos, newest first, each with a groove; EmptyFeed when there
-/// are none.
+/// Following · Communities (prototype: 14 px semibold).
+const double _segmentFontSize = 14;
+
+/// The Friends tab (v1 prototype Feed and EmptyFeed, v1.1 Communities):
+/// under the title, a switch between Following — friends' shared check-in
+/// photos, newest first, each with a groove; EmptyFeed when there are none
+/// — and Communities ([CommunitiesView]). The switch remembers its side
+/// while the app runs.
 ///
 /// The prototype's "Share my invite link" and "Scan QR" wait for the
 /// domain (invite links need it), so "Find by username" is EmptyFeed's one
@@ -39,34 +48,42 @@ class FeedScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final async = ref.watch(feedProvider);
-    final controller = ref.read(feedProvider.notifier);
+    final section = ref.watch(friendsSectionProvider);
     final Widget body;
-    var findFriends = false;
+    // EmptyFeed has its own Find by username: no Find friends over it.
+    var findFriends = true;
 
-    if (async.hasValue && !async.hasError) {
-      final page = async.requireValue;
-      if (page.posts.isEmpty) {
-        body = _EmptyFeed(
-          message: page.followsAnyone
-              ? l10n.feedNoPostsBody
-              : l10n.feedEmptyBody,
-          onRefresh: controller.refresh,
+    if (section == FriendsSection.communities) {
+      body = const CommunitiesView();
+    } else {
+      final async = ref.watch(feedProvider);
+      final controller = ref.read(feedProvider.notifier);
+      if (async.hasValue && !async.hasError) {
+        final page = async.requireValue;
+        if (page.posts.isEmpty) {
+          findFriends = false;
+          body = _EmptyFeed(
+            message: page.followsAnyone
+                ? l10n.feedNoPostsBody
+                : l10n.feedEmptyBody,
+            onRefresh: controller.refresh,
+          );
+        } else {
+          body = _PostList(posts: page.posts, onRefresh: controller.refresh);
+        }
+      } else if (async.hasError && !async.isLoading) {
+        findFriends = false;
+        body = LoadError(
+          message: isOfflineError(async.error!)
+              ? l10n.feedOffline
+              : l10n.feedLoadFailed,
+          onRetry: () => unawaited(controller.refresh()),
         );
       } else {
-        findFriends = true;
-        body = _PostList(posts: page.posts, onRefresh: controller.refresh);
+        // Loading: quiet, just the title.
+        findFriends = false;
+        body = const SizedBox.shrink();
       }
-    } else if (async.hasError && !async.isLoading) {
-      body = LoadError(
-        message: isOfflineError(async.error!)
-            ? l10n.feedOffline
-            : l10n.feedLoadFailed,
-        onRetry: () => unawaited(controller.refresh()),
-      );
-    } else {
-      // Loading: quiet, just the title.
-      body = const SizedBox.shrink();
     }
 
     return Scaffold(
@@ -103,8 +120,123 @@ class FeedScreen extends ConsumerWidget {
                 ],
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Spacing.md,
+                Spacing.md,
+                Spacing.md,
+                0,
+              ),
+              child: _SectionSwitch(
+                selected: section,
+                onSelected: (value) {
+                  if (value == section) return;
+                  unawaited(HapticFeedback.selectionClick());
+                  ref.read(friendsSectionProvider.notifier).select(value);
+                },
+              ),
+            ),
             Expanded(child: body),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Following · Communities (prototype Communities): a pill track in the
+/// muted surface, the selected side raised. Tabs for screen readers.
+class _SectionSwitch extends StatelessWidget {
+  const _SectionSwitch({required this.selected, required this.onSelected});
+
+  final FriendsSection selected;
+  final ValueChanged<FriendsSection> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return Semantics(
+      role: SemanticsRole.tabBar,
+      container: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: context.palette.surface,
+          borderRadius: BorderRadius.circular(Radii.xl),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(Spacing.xs),
+          child: Row(
+            children: [
+              for (final (i, (section, label)) in [
+                (FriendsSection.following, l10n.friendsFollowing),
+                (FriendsSection.communities, l10n.friendsCommunities),
+              ].indexed) ...[
+                if (i > 0) const SizedBox(width: Spacing.xs),
+                Expanded(
+                  child: _Segment(
+                    label: label,
+                    selected: section == selected,
+                    onTap: () => onSelected(section),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Segment extends StatelessWidget {
+  const _Segment({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    const shape = StadiumBorder();
+    return Semantics(
+      role: SemanticsRole.tab,
+      container: true,
+      selected: selected,
+      button: true,
+      label: label,
+      onTap: onTap,
+      excludeSemantics: true,
+      child: Material(
+        color: selected ? p.surfaceRaised : p.surface,
+        shape: shape,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: shape,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: ControlSizes.touch),
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Spacing.sm,
+                  vertical: Spacing.xs,
+                ),
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: Theme.of(context).textTheme.titleSmall!.copyWith(
+                    fontSize: _segmentFontSize,
+                    color: selected ? p.ink : p.inkBody,
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
