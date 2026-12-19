@@ -20,7 +20,7 @@ class Community {
   /// Server id (what shares are sent to).
   final String id;
 
-  /// Its address in the app (`/friends/communities/:slug`).
+  /// Its address in the app (`/feed/communities/:slug`).
   final String slug;
 
   final String name;

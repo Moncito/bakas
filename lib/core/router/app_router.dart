@@ -14,6 +14,7 @@ import 'package:bakas/features/auth/presentation/email_entry_screen.dart';
 import 'package:bakas/features/auth/presentation/splash_screen.dart';
 import 'package:bakas/features/auth/presentation/welcome_screen.dart';
 import 'package:bakas/features/community/presentation/blocked_people_screen.dart';
+import 'package:bakas/features/community/presentation/community_screen.dart';
 import 'package:bakas/features/community/presentation/feed_screen.dart';
 import 'package:bakas/features/community/presentation/find_friends_screen.dart';
 import 'package:bakas/features/community/presentation/friend_profile_screen.dart';
@@ -338,6 +339,14 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
                 parentNavigatorKey: rootKey,
                 builder: (context, state) => FriendProfileScreen(
                   username: state.pathParameters[RouteParams.username]!,
+                ),
+              ),
+              GoRoute(
+                path: 'communities/:${RouteParams.slug}',
+                name: AppRoute.community.name,
+                parentNavigatorKey: rootKey,
+                builder: (context, state) => CommunityScreen(
+                  slug: state.pathParameters[RouteParams.slug]!,
                 ),
               ),
             ],

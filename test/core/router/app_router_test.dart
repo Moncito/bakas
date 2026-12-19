@@ -6,6 +6,7 @@ import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/auth/presentation/email_entry_screen.dart';
 import 'package:bakas/features/auth/presentation/welcome_screen.dart';
 import 'package:bakas/features/community/presentation/blocked_people_screen.dart';
+import 'package:bakas/features/community/presentation/community_screen.dart';
 import 'package:bakas/features/community/presentation/feed_screen.dart';
 import 'package:bakas/features/community/presentation/find_friends_screen.dart';
 import 'package:bakas/features/community/presentation/friend_profile_screen.dart';
@@ -70,6 +71,7 @@ const Map<AppRoute, String> _locations = {
   AppRoute.feed: '/feed',
   AppRoute.findFriends: '/feed/find',
   AppRoute.friendProfile: '/feed/u/sainty',
+  AppRoute.community: '/feed/communities/gym-rats-ph',
 };
 
 const Map<String, String> _params = {
@@ -77,6 +79,7 @@ const Map<String, String> _params = {
   RouteParams.date: '2026-12-05',
   RouteParams.username: 'sainty',
   RouteParams.sharedPhotoId: 'p1',
+  RouteParams.slug: 'gym-rats-ph',
 };
 
 void main() {
@@ -171,6 +174,7 @@ void main() {
             AppRoute.findFriends => find.byType(FindFriendsScreen),
             AppRoute.blockedPeople => find.byType(BlockedPeopleScreen),
             AppRoute.friendProfile => find.byType(FriendProfileScreen),
+            AppRoute.community => find.byType(CommunityScreen),
             _ => stubFor(route),
           },
           findsOneWidget,
