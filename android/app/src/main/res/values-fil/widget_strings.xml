@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Ang grid mo</string>
+    <string name="widget_description">Ang mga parisukat at streak mo.</string>
+    <string name="widget_empty">Iwan ang una mong bakas</string>
+</resources>

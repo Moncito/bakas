@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NightColors and GridColors.emptyNight; the lit squares stay the same. -->
+<resources>
+    <color name="widget_background">#12110D</color>
+    <color name="widget_ink">#F7F4EF</color>
+    <color name="widget_ink_body">#C9C1B5</color>
+    <color name="widget_empty_square">#3B372E</color>
+</resources>

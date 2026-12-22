@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shown by the phone, outside the app: the widget picker, and the widget
+     before Bakas was opened. Everything else on it comes from the ARB files. -->
+<resources>
+    <string name="widget_name">Your grid</string>
+    <string name="widget_description">Your squares and your streak.</string>
+    <string name="widget_empty">Leave your first bakas</string>
+</resources>
