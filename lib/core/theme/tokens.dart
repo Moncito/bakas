@@ -1,3 +1,5 @@
+import 'dart:ui' show Brightness;
+
 import 'package:flutter/painting.dart';
 
 /// Raw design tokens (PROJECT_PLAN.md §3, ported from Groove `theme/tokens.ts`).
@@ -125,6 +127,51 @@ abstract final class NightColors {
   /// Placeholder.
   static const Color onMemoryCard = ink;
 }
+
+/// The light a past day had, at the top of the Day screen (decided Dec 2026,
+/// no artboard). Every one, mixed in any way, keeps the theme's ink readable.
+enum DayLightColors {
+  day(
+    morning: Color(0xFFFBDFAE),
+    midday: Color(0xFFF7EBCB),
+    golden: Color(0xFFEFA574),
+    night: Color(0xFFA9AFCB),
+    cloudy: Color(0xFFCBCFCF),
+    wet: Color(0xFF9FB0B9),
+  ),
+
+  dark(
+    morning: Color(0xFF4A3A20),
+    midday: Color(0xFF3D3726),
+    golden: Color(0xFF5A3420),
+    night: Color(0xFF2A2F49),
+    cloudy: Color(0xFF34393B),
+    wet: Color(0xFF2F3E47),
+  )
+  ;
+
+  const DayLightColors({
+    required this.morning,
+    required this.midday,
+    required this.golden,
+    required this.night,
+    required this.cloudy,
+    required this.wet,
+  });
+
+  static DayLightColors of(Brightness brightness) =>
+      brightness == Brightness.dark ? dark : day;
+
+  final Color morning;
+  final Color midday;
+  final Color golden;
+  final Color night;
+  final Color cloudy;
+  final Color wet;
+}
+
+/// How long a day's light takes to fade in.
+const Duration dayLightFade = Duration(milliseconds: 600);
 
 /// Contribution grid "light" scale (§3.2) — squares glow like lit windows.
 /// The profile square's five lights (prototype EditProfile): a radial

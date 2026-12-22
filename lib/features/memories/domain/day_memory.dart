@@ -3,6 +3,7 @@ import 'package:bakas/core/db/daos/imported_photos_dao.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/media/voice_note.dart';
 import 'package:bakas/core/place/weather.dart';
+import 'package:bakas/features/memories/domain/day_light.dart';
 import 'package:flutter/foundation.dart';
 
 /// When in the day something happened, for the Day title ("A Thursday
@@ -157,6 +158,13 @@ class DayMemory {
   Sky? get titleSky => switch (place) {
     final place? when PartOfDay.of(place.time) == partOfDay => place.sky,
     _ => null,
+  };
+
+  /// The light the day had when its title says it was: around the real
+  /// [sunset] when the place is known. Null on an empty day.
+  DayLight? light({DateTime? sunset}) => switch (lastTime) {
+    final time? => (sun: SunLight.at(time, sunset: sunset), sky: titleSky),
+    null => null,
   };
 
   /// Nothing was checked in on this day and no photo imported for it.

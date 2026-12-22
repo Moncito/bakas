@@ -97,6 +97,10 @@ flutter:
     - assets/fonts/instrument_serif/OFL.txt
     - assets/fonts/space_mono/OFL.txt
 
+  # A past day's light (Day screen).
+  shaders:
+    - shaders/day_light.frag
+
   fonts:
     - family: Inter
       fonts:

@@ -14,6 +14,7 @@ import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/core/utils/today.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/memories/domain/day_memory.dart';
+import 'package:bakas/features/memories/presentation/day_light_background.dart';
 import 'package:bakas/features/memories/presentation/day_providers.dart';
 import 'package:bakas/features/nightly/data/nightly_providers.dart';
 import 'package:bakas/l10n/l10n.dart';
@@ -32,7 +33,8 @@ const double dayPhotoHeight = 236;
 
 /// Step into a day: what was left on it — photos, voice notes, notes, moods,
 /// the night's "How was today?" and the habits checked in — and, when a
-/// place was added, where it was, its weather and sunset (v1 prototype Day).
+/// place was added, where it was, its weather and sunset (v1 prototype Day),
+/// in the light the day had.
 ///
 /// Not built yet, waiting on a later milestone: sharing a day.
 class DayScreen extends ConsumerWidget {
@@ -45,31 +47,50 @@ class DayScreen extends ConsumerWidget {
     final p = context.palette;
     final memory = ref.watch(dayMemoryProvider(date.iso));
     final entry = ref.watch(dayEntryProvider(date.iso)).value;
+    final sunset = memory.value == null
+        ? null
+        : _sunsetOf(date, memory.value!.place);
     final screen = Scaffold(
       backgroundColor: p.memoryBackground,
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _TopBar(date: date),
-            Expanded(
-              child: switch (memory) {
-                AsyncData(:final value) => _DayBody(
-                  date: date,
-                  memory: value,
-                  entry: entry,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          DayLightBackground(light: memory.value?.light(sunset: sunset)),
+          SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _TopBar(date: date),
+                Expanded(
+                  child: switch (memory) {
+                    AsyncData(:final value) => _DayBody(
+                      date: date,
+                      memory: value,
+                      sunset: sunset,
+                      entry: entry,
+                    ),
+                    _ => const SizedBox.expand(),
+                  },
                 ),
-                _ => const SizedBox.expand(),
-              },
+                _DayNav(date: date),
+              ],
             ),
-            _DayNav(date: date),
-          ],
-        ),
+          ),
+        ],
       ),
     );
     return TrackOnOpen(event: AnalyticsEvent.dayOpened, child: screen);
   }
 }
+
+/// When the sun set on [date] at [place] (local), or null without a place.
+DateTime? _sunsetOf(LocalDate date, DayPlace? place) => place == null
+    ? null
+    : sunsetOn(
+        date,
+        latitude: place.latitude,
+        longitude: place.longitude,
+      )?.toLocal();
 
 class _TopBar extends StatelessWidget {
   const _TopBar({required this.date});
@@ -100,7 +121,7 @@ class _TopBar extends StatelessWidget {
               textAlign: TextAlign.center,
               style: Theme.of(
                 context,
-              ).textTheme.labelMedium!.mono.copyWith(color: p.inkBody),
+              ).textTheme.labelMedium!.mono.copyWith(color: p.ink),
             ),
           ),
           // Balances the back button (Share comes with Social).
@@ -112,10 +133,18 @@ class _TopBar extends StatelessWidget {
 }
 
 class _DayBody extends StatelessWidget {
-  const _DayBody({required this.date, required this.memory, this.entry});
+  const _DayBody({
+    required this.date,
+    required this.memory,
+    this.sunset,
+    this.entry,
+  });
 
   final LocalDate date;
   final DayMemory memory;
+
+  /// When the sun set (local), if the place is known.
+  final DateTime? sunset;
 
   /// How the day felt, from the nightly "How was today?", if answered.
   final DayEntryRow? entry;
@@ -139,13 +168,7 @@ class _DayBody extends StatelessWidget {
     final place = memory.place;
     final sky = place?.sky;
     final celsius = place?.celsius;
-    final sunset = place == null
-        ? null
-        : sunsetOn(
-            date,
-            latitude: place.latitude,
-            longitude: place.longitude,
-          )?.toLocal();
+    final sunset = this.sunset;
 
     String title;
     String emphasis;

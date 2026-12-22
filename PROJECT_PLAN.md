@@ -233,6 +233,13 @@ nothing else; offline check-ins fill in later (up to 60 days). Sunset is worked 
 Open-Meteo's licence needs its linked credit next to the weather. **Its free tier is
 non-commercial only: get a paid plan before launching Pro or ads.**
 
+Real light (decided Dec 2026): the Day screen's background gets the light the day had, falling
+from the top and fading into the usual background: morning, midday, around sunset or night, from
+the last check-in's time and the real sunset (6 PM without a place), dulled by clouds, with faint
+streaks in rain. It stands still and fades in once. `shaders/day_light.frag` draws it one time
+into a picture; a phone that can't run it gets a gradient in the same colors. Empty days stay
+plain. The grid's wear-in waits for a design, after launch.
+
 ### 5.2 Offline-first sync
 
 - All writes go to Drift first, then a sync queue pushes to Supabase when online.
@@ -440,7 +447,7 @@ Each task needs acceptance criteria written as Given / When / Then before coding
 - [ ] Communities (join, feed) — decided Dec 2026, see §5.1
 - [ ] Voice notes (record / play), private storage — decided Dec 2026, see §5.1
 - [ ] Day context: sunset computed locally, place, weather via API — decided Dec 2026, see §5.1
-- [ ] Real-light background + glow / wear-in shaders with low-end fallback
+- [ ] Real-light background with low-end fallback — decided Dec 2026, see §5.1 (wear-in deferred)
 - [ ] Home-screen widget showing the grid (Android + iOS)
 - [ ] Push notifications via FCM
 

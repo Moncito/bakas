@@ -16,6 +16,7 @@ import 'package:bakas/features/auth/presentation/splash_screen.dart';
 import 'package:bakas/features/community/data/friends_repository.dart';
 import 'package:bakas/features/habits/data/freeze_providers.dart';
 import 'package:bakas/features/memories/data/gallery_import.dart';
+import 'package:bakas/features/memories/presentation/day_light_background.dart';
 import 'package:bakas/features/nightly/data/nightly_providers.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -108,6 +109,9 @@ Future<ProviderContainer> pumpBakasApp(
         weatherLookupProvider.overrideWithValue(
           (weather ?? FakeWeather()).lookUp,
         ),
+        // Loading a shader takes real time; DayLightBackground has its own
+        // tests.
+        dayLightProgramProvider.overrideWith((ref) => null),
         // Never PostHog in tests.
         analyticsProvider.overrideWithValue(analytics ?? FakeAnalytics()),
         // Never the phone's notifications in tests.
