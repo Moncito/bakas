@@ -11,13 +11,11 @@ import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_button.dart';
 import 'package:bakas/shared/widgets/bakas_icon_button.dart';
 import 'package:bakas/shared/widgets/emphasized_text.dart';
+import 'package:bakas/shared/widgets/promises_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-
-/// Size of a promise's icon tile.
-const double _tileSize = 40;
 
 /// "Fill your grid with past days?" (v1 prototype Permissions;
 /// PROJECT_PLAN §6.1): what gallery import does, then the system photo
@@ -136,7 +134,7 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                     ),
                   ),
                   const SizedBox(height: Spacing.lg),
-                  _Promises(
+                  PromisesCard(
                     promises: [
                       (
                         icon: Icons.image_outlined,
@@ -192,98 +190,6 @@ class _PermissionsScreenState extends ConsumerState<PermissionsScreen> {
                 ],
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-typedef _Promise = ({
-  IconData icon,
-  Color tile,
-  Color color,
-  String title,
-  String body,
-});
-
-/// The card of what importing means: each promise with its icon tile.
-class _Promises extends StatelessWidget {
-  const _Promises({required this.promises});
-
-  final List<_Promise> promises;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = context.palette;
-    final textTheme = Theme.of(context).textTheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: p.surfaceRaised,
-        borderRadius: BorderRadius.circular(Radii.card),
-        border: Border.all(color: p.border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Spacing.md,
-          vertical: 6,
-        ),
-        child: Column(
-          children: [
-            for (final (i, promise) in promises.indexed) ...[
-              if (i > 0) Divider(height: 1, thickness: 1, color: p.surface),
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                child: MergeSemantics(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox.square(
-                        dimension: _tileSize,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: promise.tile,
-                            borderRadius: BorderRadius.circular(Radii.smd),
-                          ),
-                          child: ExcludeSemantics(
-                            child: Icon(
-                              promise.icon,
-                              size: 20,
-                              color: promise.color,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              promise.title,
-                              style: textTheme.bodyMedium!.copyWith(
-                                fontWeight: FontWeight.w600,
-                                fontVariations: const [
-                                  FontVariation.weight(600),
-                                ],
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              promise.body,
-                              style: textTheme.labelMedium!.copyWith(
-                                color: p.inkBody,
-                                letterSpacing: 0,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
           ],
         ),
       ),
