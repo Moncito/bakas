@@ -19,6 +19,7 @@
   "homeStatStreak": "araw na sunod-sunod",
   "homeStatDaysLit": "araw na may ilaw",
   "homeStatDoneToday": "tapos ngayon",
+  "homeWidgetDone": "{done} sa {total} ang tapos ngayon",
   "homeTodayHeading": "Ngayon",
   "homeHabitsHeading": "Mga habit mo",
   "homeCheckInCta": "Iwan ang bakas mo ngayon",

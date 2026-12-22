@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The home-screen widget's colors, from lib/core/theme/tokens.dart
+     (DayColors, GridColors, FreezeColors). -->
+<resources>
+    <color name="widget_background">#F7F4EF</color>
+    <color name="widget_ink">#111008</color>
+    <color name="widget_ink_body">#4F4A40</color>
+    <color name="widget_empty_square">#DDD8D0</color>
+    <color name="widget_glow1">#F3DDB5</color>
+    <color name="widget_glow2">#EDB868</color>
+    <color name="widget_glow3">#E0892F</color>
+    <color name="widget_glow4">#B4531B</color>
+    <color name="widget_ice">#DCEBF7</color>
+    <color name="widget_ice_ink">#1D4ED8</color>
+</resources>

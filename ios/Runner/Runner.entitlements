@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- What the app and its home-screen widget share (PhoneHomeWidget). -->
+	<key>com.apple.security.application-groups</key>
+	<array>
+		<string>group.com.blacksaint.bakas</string>
+	</array>
+</dict>
+</plist>

@@ -171,6 +171,7 @@ Full spec: **Motion spec** board on the design canvas (§2A) — follow it for t
 | Data export | `archive` (zip), `share_plus` (share sheet) — approved Dec 2026 for M4 export |
 | Links | `url_launcher` (Privacy / Terms pages, the app's Settings page) — approved Dec 2026 |
 | Audio | `record` (voice notes), `just_audio` (playback) |
+| Home-screen widget | `home_widget` (shares data with the native widgets and refreshes them) — approved Dec 2026 |
 | Location | `geolocator` · `geocoding` (place names from the phone's own lookup; added Dec 2026) |
 | Haptics | `HapticFeedback`; platform channel for custom patterns (Core Haptics / Android vibrator) — later |
 | Notifications | `flutter_local_notifications` (+ its `timezone` package for scheduling) + Firebase Cloud Messaging |
@@ -239,6 +240,15 @@ the last check-in's time and the real sunset (6 PM without a place), dulled by c
 streaks in rain. It stands still and fades in once. `shaders/day_light.frag` draws it one time
 into a picture; a phone that can't run it gets a gradient in the same colors. Empty days stay
 plain. The grid's wear-in waits for a design, after launch.
+
+Home-screen widget (decided Dec 2026): small and medium, native (SwiftUI in `ios/BakasWidget`,
+iOS 17+; `BakasWidgetProvider.kt`). It shows the last weeks of the grid, today outlined, and the
+streak; medium adds "2 of 3 done today". No habit names, notes, photos or moods, as anyone who sees
+the screen sees it. A tap opens Today (not over an open check-in); checking in from the widget is a
+later roadmap item. The app works out the next 31 days in Dart and shares them on the phone only
+(App Group `group.com.blacksaint.bakas` on iOS), so the widget moves on at midnight while Bakas is
+closed; Android may take up to an hour. Signing out empties it. `home_widget` needs iOS 14, so
+that is the app's minimum.
 
 ### 5.2 Offline-first sync
 
@@ -448,7 +458,7 @@ Each task needs acceptance criteria written as Given / When / Then before coding
 - [ ] Voice notes (record / play), private storage — decided Dec 2026, see §5.1
 - [ ] Day context: sunset computed locally, place, weather via API — decided Dec 2026, see §5.1
 - [ ] Real-light background with low-end fallback — decided Dec 2026, see §5.1 (wear-in deferred)
-- [ ] Home-screen widget showing the grid (Android + iOS)
+- [ ] Home-screen widget showing the grid (Android + iOS) — decided Dec 2026, see §5.1
 - [ ] Push notifications via FCM
 
 ### M6 — v2 AI & growth
