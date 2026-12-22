@@ -1,0 +1,5 @@
+/* Shown by the phone, outside the app: the widget gallery, and the widget
+   before Bakas was opened. Everything else on it comes from the ARB files. */
+"widget_name" = "Your grid";
+"widget_description" = "Your squares and your streak.";
+"widget_empty" = "Leave your first bakas";
