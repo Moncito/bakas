@@ -89,6 +89,14 @@
   "@homeStatDoneToday": {
     "description": "Stat tile under 'done/total'."
   },
+  "homeWidgetDone": "{done} of {total} done today",
+  "@homeWidgetDone": {
+    "description": "Home-screen widget (medium): habits done today out of all habits.",
+    "placeholders": {
+      "done": {"type": "int"},
+      "total": {"type": "int"}
+    }
+  },
   "homeTodayHeading": "Today",
   "@homeTodayHeading": {
     "description": "Heading above today's habits."

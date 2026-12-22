@@ -7,6 +7,7 @@ import 'package:bakas/core/sync/sync_controller.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
 import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/system_bars.dart';
+import 'package:bakas/features/home_widget/data/home_widget_sync.dart';
 import 'package:bakas/features/reminders/data/reminders.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -35,6 +36,9 @@ class BakasApp extends ConsumerWidget {
       ..watch(dayContextProvider)
       // Keeps the daily reminder scheduled to match the setting.
       ..watch(reminderSchedulerProvider)
+      // Keeps the home-screen widget up to date; a tap on it opens Today.
+      ..watch(homeWidgetSyncProvider)
+      ..watch(homeWidgetTapsProvider)
       // Analytics and crash reports follow "Share anonymous usage".
       ..watch(analyticsSyncProvider);
     return MaterialApp.router(

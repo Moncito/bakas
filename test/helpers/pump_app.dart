@@ -15,6 +15,7 @@ import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/auth/presentation/splash_screen.dart';
 import 'package:bakas/features/community/data/friends_repository.dart';
 import 'package:bakas/features/habits/data/freeze_providers.dart';
+import 'package:bakas/features/home_widget/data/phone_home_widget.dart';
 import 'package:bakas/features/memories/data/gallery_import.dart';
 import 'package:bakas/features/memories/presentation/day_light_background.dart';
 import 'package:bakas/features/nightly/data/nightly_providers.dart';
@@ -27,6 +28,7 @@ import '../core/db/test_database.dart';
 import 'fake_analytics.dart';
 import 'fake_auth_repository.dart';
 import 'fake_friends_repository.dart';
+import 'fake_home_widget.dart';
 import 'fake_network_status.dart';
 import 'fake_notifications.dart';
 import 'fake_place.dart';
@@ -59,6 +61,7 @@ Future<ProviderContainer> pumpBakasApp(
   FakeVoice? voice,
   FakeLocator? locator,
   FakeWeather? weather,
+  FakeHomeWidget? homeWidget,
   bool splash = false,
   bool settle = true,
   List<Override> overrides = const [],
@@ -117,6 +120,10 @@ Future<ProviderContainer> pumpBakasApp(
         // Never the phone's notifications in tests.
         localNotificationsProvider.overrideWithValue(
           notifications ?? FakeNotifications(),
+        ),
+        // Never the phone's home screen in tests.
+        phoneHomeWidgetProvider.overrideWithValue(
+          homeWidget ?? FakeHomeWidget(),
         ),
         // Midday by default, so tests get the day theme unless they ask.
         clockProvider.overrideWithValue(
