@@ -15,6 +15,7 @@ import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
 import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
+import 'package:bakas/features/habits/presentation/place_intro_screen.dart';
 import 'package:bakas/features/habits/presentation/streak_broken_screen.dart';
 import 'package:bakas/features/habits/presentation/upload_failed_screen.dart';
 import 'package:bakas/features/habits/presentation/voice_record_screen.dart';
@@ -53,6 +54,7 @@ const Map<AppRoute, String> _locations = {
   AppRoute.checkIn: '/check-in',
   AppRoute.camera: '/check-in/camera',
   AppRoute.voiceRecord: '/check-in/voice',
+  AppRoute.placeIntro: '/check-in/place',
   AppRoute.checkInDone: '/check-in/done',
   AppRoute.uploadFailed: '/upload-failed/p1',
   AppRoute.streakBroken: '/habits/h1/streak-broken',
@@ -148,6 +150,7 @@ void main() {
             AppRoute.checkInDone => find.byType(HomeScreen),
             AppRoute.checkIn => find.byType(CheckInSheet),
             AppRoute.voiceRecord => find.byType(VoiceRecordScreen),
+            AppRoute.placeIntro => find.byType(PlaceIntroScreen),
             AppRoute.createHabit ||
             AppRoute.editHabit => find.byType(HabitFormScreen),
             AppRoute.habitDetail => find.byType(HabitDetailScreen),

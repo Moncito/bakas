@@ -10,6 +10,9 @@ abstract final class BakasLinks {
   );
   static final Uri terms = Uri.parse('https://moncito.github.io/bakas/terms/');
 
+  /// The weather service, credited next to its data.
+  static final Uri openMeteo = Uri.parse('https://open-meteo.com/');
+
   /// This app's page in the iOS Settings app (camera access and so on).
   static final Uri appSettings = Uri.parse('app-settings:');
 }

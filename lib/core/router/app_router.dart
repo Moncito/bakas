@@ -23,6 +23,7 @@ import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
 import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
+import 'package:bakas/features/habits/presentation/place_intro_screen.dart';
 import 'package:bakas/features/habits/presentation/streak_broken_screen.dart';
 import 'package:bakas/features/habits/presentation/upload_failed_screen.dart';
 import 'package:bakas/features/habits/presentation/voice_record_screen.dart';
@@ -246,6 +247,13 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
                     name: AppRoute.voiceRecord.name,
                     parentNavigatorKey: rootKey,
                     builder: (context, state) => const VoiceRecordScreen(),
+                  ),
+                  // Before the first place; pops true when answered.
+                  GoRoute(
+                    path: 'place',
+                    name: AppRoute.placeIntro.name,
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) => const PlaceIntroScreen(),
                   ),
                 ],
               ),
