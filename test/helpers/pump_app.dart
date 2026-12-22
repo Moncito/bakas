@@ -1,6 +1,9 @@
 import 'package:bakas/app.dart';
 import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/media/voice_player.dart';
+import 'package:bakas/core/media/voice_recorder.dart';
+import 'package:bakas/core/media/voice_store.dart';
 import 'package:bakas/core/network/network_status.dart';
 import 'package:bakas/core/notifications/local_notifications.dart';
 import 'package:bakas/core/sync/sync_remote.dart';
@@ -23,6 +26,7 @@ import 'fake_auth_repository.dart';
 import 'fake_friends_repository.dart';
 import 'fake_network_status.dart';
 import 'fake_notifications.dart';
+import 'fake_voice.dart';
 
 /// Pumps [BakasApp] with a [FakeAuthRepository] instead of Supabase, an
 /// in-memory database (empty unless [database] is given) and a fixed clock.
@@ -48,6 +52,7 @@ Future<ProviderContainer> pumpBakasApp(
   bool importPrompt = false,
   FakeFriendsRepository? friends,
   FakeNetworkStatus? network,
+  FakeVoice? voice,
   bool splash = false,
   bool settle = true,
   List<Override> overrides = const [],
@@ -59,6 +64,7 @@ Future<ProviderContainer> pumpBakasApp(
         const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
   }
+  final fakeVoice = voice ?? FakeVoice();
   // A ProviderScope (not a container torn down later) is disposed with the
   // widget tree, so provider timers are cancelled before the test ends.
   await tester.pumpWidget(
@@ -88,6 +94,10 @@ Future<ProviderContainer> pumpBakasApp(
         friendsRepositoryProvider.overrideWithValue(
           friends ?? FakeFriendsRepository(),
         ),
+        // Never the real microphone, speaker or voice files in tests.
+        voiceRecorderProvider.overrideWithValue(fakeVoice.toRecorder),
+        voicePlayerProvider.overrideWithValue(fakeVoice.toPlayer),
+        voiceStoreProvider.overrideWith((ref) async => fakeVoice.store),
         // Never PostHog in tests.
         analyticsProvider.overrideWithValue(analytics ?? FakeAnalytics()),
         // Never the phone's notifications in tests.
