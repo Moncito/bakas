@@ -8,6 +8,9 @@
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <!-- Voice notes on a check-in; asked for when the first one is made. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- The place on a check-in; asked for when the first one is added. -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <application
         android:label="bakas"
         android:name="${applicationName}"

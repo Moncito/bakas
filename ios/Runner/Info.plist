@@ -19,6 +19,8 @@
 	<string>6.0</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Bakas uses the camera so you can add a photo to today’s check-in. Photos stay on your phone unless you share them.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Bakas looks up where you are when you tap Place on a check-in, to add the place and its weather. It keeps only the area, on your phone.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Bakas uses the microphone so you can record a voice note for today’s check-in. Voice notes stay on your phone.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
