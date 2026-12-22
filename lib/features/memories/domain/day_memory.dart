@@ -1,6 +1,7 @@
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/daos/imported_photos_dao.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
+import 'package:bakas/core/media/voice_note.dart';
 import 'package:flutter/foundation.dart';
 
 /// When in the day something happened, for the Day title ("A Thursday
@@ -34,18 +35,22 @@ typedef DayPhoto = ({String path, DateTime time});
 /// A note left on a day, with the habit it was left for.
 typedef DayNote = ({String text, String habitName});
 
+/// A voice note left on a day, with the habit it was left for.
+typedef DayVoice = ({VoiceNote note, String habitName});
+
 /// Everything left on one day, merged across habits (prototype Day).
 ///
 /// Several habits can be checked in on one day, each with its own photo,
-/// note and mood; the Day screen shows them as one day: every photo in one
-/// carousel, every note on its own card, each distinct mood once. Photos
-/// imported from the gallery join the carousel, in the order they were
-/// taken.
+/// note, voice note and mood; the Day screen shows them as one day: every
+/// photo in one carousel, every note and voice note on its own card, each
+/// distinct mood once. Photos imported from the gallery join the carousel,
+/// in the order they were taken.
 @immutable
 class DayMemory {
   const DayMemory({
     required this.habits,
     required this.photos,
+    required this.voices,
     required this.notes,
     required this.moods,
     required this.lastTime,
@@ -72,6 +77,16 @@ class DayMemory {
         for (final photo in imported)
           (path: photo.photoPath, time: parseTakenAt(photo.takenAt)),
       ]..sort((a, b) => a.time.compareTo(b.time)),
+      voices: [
+        for (final (checkIn, habit) in entries)
+          if (VoiceNote.fromStored(
+                path: checkIn.voicePath,
+                ms: checkIn.voiceMs,
+                levels: checkIn.voiceLevels,
+              )
+              case final note?)
+            (note: note, habitName: habit.name),
+      ],
       notes: [
         for (final (checkIn, habit) in entries)
           if (checkIn.note?.trim() case final text? when text.isNotEmpty)
@@ -89,6 +104,7 @@ class DayMemory {
   /// The habits checked in, in check-in order.
   final List<HabitRow> habits;
   final List<DayPhoto> photos;
+  final List<DayVoice> voices;
   final List<DayNote> notes;
 
   /// Distinct moods, in check-in order.

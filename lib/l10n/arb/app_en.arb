@@ -205,7 +205,7 @@
   "@moodGreat": {
     "description": "Mood 5 of 5."
   },
-  "checkInPrivacy": "Note and mood stay on your phone.",
+  "checkInPrivacy": "Note, voice and mood stay on your phone.",
   "@checkInPrivacy": {
     "description": "Privacy line above the main button."
   },
@@ -1151,7 +1151,7 @@
   "@deleteServerData": {
     "description": "What deleting removes from the server."
   },
-  "deletePhoneData": "Private notes, photos and moods on this phone are erased.",
+  "deletePhoneData": "Private notes, voice notes, photos and moods on this phone are erased.",
   "@deletePhoneData": {
     "description": "What deleting erases from the phone."
   },
@@ -2379,5 +2379,115 @@
         "type": "String"
       }
     }
+  },
+  "checkInVoiceNote": "Voice note",
+  "@checkInVoiceNote": {
+    "description": "Check-in tile: record a voice note. Also a check-in's line on HabitDetail when it only has a voice note."
+  },
+  "checkInRemoveVoice": "Remove voice note",
+  "@checkInRemoveVoice": {
+    "description": "Screen-reader label: remove the recorded voice note."
+  },
+  "checkInDoneVoice": "+1 voice note",
+  "@checkInDoneVoice": {
+    "description": "CheckInDone: chip when the check-in has a voice note (shown in capitals)."
+  },
+  "voicePlay": "Play voice note",
+  "@voicePlay": {
+    "description": "Screen-reader label: play the recorded voice note."
+  },
+  "voicePlayFrom": "Play voice note from {habit}",
+  "@voicePlayFrom": {
+    "description": "Screen-reader label on Day: play the voice note left for a habit.",
+    "placeholders": {
+      "habit": {
+        "type": "String",
+        "example": "Morning run"
+      }
+    }
+  },
+  "voicePause": "Pause voice note",
+  "@voicePause": {
+    "description": "Screen-reader label: pause the voice note that's playing."
+  },
+  "voicePrivate": "Private · stays on your phone",
+  "@voicePrivate": {
+    "description": "Top of the recording screen."
+  },
+  "voiceCancel": "Cancel recording",
+  "@voiceCancel": {
+    "description": "Screen-reader label: leave the recording screen without saving."
+  },
+  "voiceStart": "Start recording",
+  "@voiceStart": {
+    "description": "Screen-reader label: the record button before recording."
+  },
+  "voiceStop": "Stop recording",
+  "@voiceStop": {
+    "description": "Screen-reader label: the record button while recording."
+  },
+  "voiceAgain": "Record again",
+  "@voiceAgain": {
+    "description": "Screen-reader label: the record button after recording; replaces the recording."
+  },
+  "voiceRestart": "Start over",
+  "@voiceRestart": {
+    "description": "Screen-reader label: throw the recording away and record from the start."
+  },
+  "voiceSave": "Save",
+  "@voiceSave": {
+    "description": "Short label in a small round button: keep the recording."
+  },
+  "voiceFailed": "Couldn’t record. Please try again.",
+  "@voiceFailed": {
+    "description": "Recording didn't start or didn't save."
+  },
+  "voiceIntroTitle": "Record a voice note?",
+  "@voiceIntroTitle": {
+    "description": "Title of the microphone explanation, shown once before the system prompt."
+  },
+  "voiceIntroTitleEmphasis": "voice note",
+  "@voiceIntroTitleEmphasis": {
+    "description": "The part of voiceIntroTitle in italics; must appear in it."
+  },
+  "voiceIntroBody": "Up to a minute, in your own words. Here’s exactly what Bakas does with your microphone.",
+  "@voiceIntroBody": {
+    "description": "Under voiceIntroTitle."
+  },
+  "voicePromiseTapTitle": "Only when you tap record",
+  "@voicePromiseTapTitle": {
+    "description": "Microphone promise 1."
+  },
+  "voicePromiseTapBody": "The microphone is off until you start, and off again when you stop.",
+  "@voicePromiseTapBody": {
+    "description": "Microphone promise 1, detail."
+  },
+  "voicePromisePrivateTitle": "Stays on your phone",
+  "@voicePromisePrivateTitle": {
+    "description": "Microphone promise 2."
+  },
+  "voicePromisePrivateBody": "Your voice notes are private, like your written notes.",
+  "@voicePromisePrivateBody": {
+    "description": "Microphone promise 2, detail."
+  },
+  "voicePromiseNoUploadTitle": "Never uploaded",
+  "@voicePromiseNoUploadTitle": {
+    "description": "Microphone promise 3."
+  },
+  "voicePromiseNoUploadBody": "Sharing a photo doesn’t share the voice note with it.",
+  "@voicePromiseNoUploadBody": {
+    "description": "Microphone promise 3, detail."
+  },
+  "voiceIntroContinue": "Continue",
+  "@voiceIntroContinue": {
+    "description": "Button under the microphone promises; the system prompt follows."
+  },
+  "micDeniedTitle": "Microphone is off for Bakas",
+  "@micDeniedTitle": {
+    "description": "Sheet title when microphone access was refused earlier."
+  },
+  "micDeniedBody": "To record a voice note, turn on Microphone for Bakas in Settings.",
+  "@micDeniedBody": {
+    "description": "Sheet body: how to turn microphone access back on."
   }
 }

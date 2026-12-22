@@ -158,7 +158,7 @@ void main() {
       expect(find.text(mood), findsOneWidget, reason: mood);
     }
     expect(
-      find.text('Note and mood stay on your phone.'),
+      find.text('Note, voice and mood stay on your phone.'),
       findsOneWidget,
     );
     expect(find.text('Light up today'), findsOneWidget);

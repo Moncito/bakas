@@ -106,7 +106,10 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.text('Private notes, photos and moods on this phone are erased.'),
+      find.text(
+        'Private notes, voice notes, photos and moods on this phone '
+        'are erased.',
+      ),
       findsOneWidget,
     );
     expect(find.text('Type @sainty to confirm', findRichText: true), findsOne);

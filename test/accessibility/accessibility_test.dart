@@ -1,4 +1,5 @@
 import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/db/daos/settings_dao.dart';
 import 'package:bakas/core/db/tables/profiles.dart';
 import 'package:bakas/core/demo/demo_seed.dart';
 import 'package:bakas/core/router/app_router.dart';
@@ -15,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../core/db/test_database.dart';
 import '../helpers/fake_auth_repository.dart';
 import '../helpers/fake_friends_repository.dart';
+import '../helpers/fake_voice.dart';
 import '../helpers/pump_app.dart';
 
 /// The accessibility pass (PROJECT_PLAN M4): every built screen, by day and
@@ -54,9 +56,13 @@ final List<_Screen> _screens = [
   ),
   (name: 'Home', location: '/', status: signedInStatus),
   (name: 'CheckIn', location: '/check-in', status: signedInStatus),
+  // The microphone explained, then the recorder (see [_recorderScreen]).
+  (name: 'VoiceIntro', location: '/check-in/voice', status: signedInStatus),
+  (name: 'VoiceRecord', location: '/check-in/voice', status: signedInStatus),
   (
     name: 'CheckInDone',
-    location: '/check-in/done?habit={habit}&photo=true&note=true&mood=good',
+    location:
+        '/check-in/done?habit={habit}&photo=true&voice=true&note=true&mood=good',
     status: signedInStatus,
   ),
   // A shared photo that didn't upload (see setUp), over Home.
@@ -118,6 +124,9 @@ final List<_Screen> _screens = [
     status: signedInStatus,
   ),
 ];
+
+/// The recording screen once the microphone was explained.
+const String _recorderScreen = 'VoiceRecord';
 
 /// The screen shown on Friends › Communities rather than Following.
 const String _communitiesScreen = 'Communities';
@@ -220,6 +229,13 @@ void main() {
     db = openTestDatabase();
     await seedDemoData(db, today: LocalDate.parse('2026-12-06'), userId: 'u1');
     habit = (await db.select(db.habits).get()).first.id;
+    // A voice note on the Day screen.
+    await db.checkInsDao.checkIn(
+      habitId: habit,
+      userId: 'u1',
+      date: LocalDate.parse('2026-12-05'),
+      voice: testVoiceNote('voice/a.m4a'),
+    );
     await db.sharedPhotosDao.share(
       userId: 'u1',
       habitId: habit,
@@ -258,6 +274,12 @@ void main() {
               container
                   .read(friendsSectionProvider.notifier)
                   .select(FriendsSection.communities);
+            }
+            if (screen.name == _recorderScreen) {
+              await db.settingsDao.setValue(
+                SettingsKeys.voiceExplained,
+                'true',
+              );
             }
             container
                 .read(appRouterProvider)
