@@ -5,10 +5,13 @@ import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/links/links.dart';
 import 'package:bakas/core/media/photo_store.dart';
 import 'package:bakas/core/place/sun.dart';
+import 'package:bakas/core/place/weather.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/utils/local_date.dart';
+import 'package:bakas/features/memories/domain/day_light.dart';
+import 'package:bakas/features/memories/presentation/day_light_background.dart';
 import 'package:bakas/features/memories/presentation/day_screen.dart';
 import 'package:bakas/features/memories/presentation/memories_screen.dart';
 import 'package:bakas/features/memories/presentation/time_dial_screen.dart';
@@ -175,6 +178,29 @@ void main() {
       expect(opened, [Uri.parse('https://open-meteo.com/')]);
     });
 
+    DayLight? light(WidgetTester tester) => tester
+        .widget<DayLightBackground>(find.byType(DayLightBackground))
+        .light;
+
+    testWidgets('has the light and weather it had', (tester) async {
+      await leavePlace(at: DateTime(2026, 12, 5, 19));
+      await open(tester, '/memories/2026-12-05');
+      expect(light(tester), (sun: SunLight.night, sky: Sky.rain));
+    });
+
+    testWidgets('without a place, the light follows the last check-in', (
+      tester,
+    ) async {
+      await db.checkInsDao.checkIn(
+        habitId: run,
+        userId: 'u1',
+        date: _day,
+        now: DateTime(2026, 12, 5, 7),
+      );
+      await open(tester, '/memories/2026-12-05');
+      expect(light(tester), (sun: SunLight.morning, sky: null));
+    });
+
     testWidgets('names the place while the weather is unknown', (tester) async {
       await leavePlace(at: DateTime(2026, 12, 5, 19), weather: false);
       await open(
@@ -274,6 +300,7 @@ void main() {
       expect(find.text('A quiet Friday', findRichText: true), findsOneWidget);
       expect(find.text('Nothing left here this day.'), findsOneWidget);
       expect(find.byType(PageView), findsNothing);
+      expect(light(tester), isNull);
     });
 
     testWidgets('steps to the previous and next day', (tester) async {
