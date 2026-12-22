@@ -1,6 +1,7 @@
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/db/tables/habits.dart';
+import 'package:bakas/core/media/voice_note.dart';
 import 'package:bakas/core/utils/ids.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:drift/drift.dart';
@@ -107,6 +108,15 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
+  /// The stored voice note's path of [habitId] on [date], if any — even of
+  /// an undone check-in, whose fields come back when it's checked in again.
+  Future<String?> voicePathOf(String habitId, LocalDate date) =>
+      (select(checkIns)..where(
+            (c) => c.habitId.equals(habitId) & c.checkedDate.equals(date.iso),
+          ))
+          .map((c) => c.voicePath)
+          .getSingleOrNull();
+
   /// Checks in [habitId] on [date] and returns the check-in id.
   ///
   /// Checking in again on the same day updates that day's check-in (and
@@ -119,6 +129,7 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
     required LocalDate date,
     String? note,
     String? photoPath,
+    VoiceNote? voice,
     Mood? mood,
     DateTime? now,
   }) {
@@ -136,6 +147,9 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
           CheckInsCompanion(
             note: Value.absentIfNull(note),
             photoPath: Value.absentIfNull(photoPath),
+            voicePath: Value.absentIfNull(voice?.path),
+            voiceMs: Value.absentIfNull(voice?.length.inMilliseconds),
+            voiceLevels: Value.absentIfNull(voice?.storedLevels),
             mood: Value.absentIfNull(mood),
             deletedAt: const Value(null),
             // A real check-in on a frozen day replaces the freeze.
@@ -155,6 +169,9 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
           checkedDate: date.iso,
           note: Value(note),
           photoPath: Value(photoPath),
+          voicePath: Value(voice?.path),
+          voiceMs: Value(voice?.length.inMilliseconds),
+          voiceLevels: Value(voice?.storedLevels),
           mood: Value(mood),
           createdAt: timestamp,
           updatedAt: timestamp,

@@ -22,6 +22,9 @@ abstract final class SettingsKeys {
   /// Settings › "Low-data mode": `false` lets shared photos upload on mobile
   /// data too (on if unset: Wi-Fi only).
   static const String lowDataMode = 'lowData.enabled';
+
+  /// `true` once voice notes were explained, before the microphone prompt.
+  static const String voiceExplained = 'voice.explained';
 }
 
 /// Reads and writes device-only preferences.

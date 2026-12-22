@@ -10,10 +10,10 @@ enum Mood { rough, meh, okay, good, great }
 
 /// Check-ins — one per habit per day (PROJECT_PLAN.md §5.2).
 ///
-/// `note`, `photoPath` and `mood` are private and stay on the device (§5.1);
-/// only the fact that the day was checked in is synced. The one exception
-/// is a photo the user chooses to share with friends: it's queued in
-/// `SharedPhotos` and uploaded from there.
+/// `note`, `photoPath`, the voice note and `mood` are private and stay on
+/// the device (§5.1); only the fact that the day was checked in is synced.
+/// The one exception is a photo the user chooses to share with friends: it's
+/// queued in `SharedPhotos` and uploaded from there.
 @DataClassName('CheckInRow')
 class CheckIns extends Table with SyncColumns {
   TextColumn get habitId => text().references(Habits, #id)();
@@ -32,6 +32,17 @@ class CheckIns extends Table with SyncColumns {
 
   /// How the day felt. Private, never synced. Added in schema v2.
   IntColumn get mood => intEnum<Mood>().nullable()();
+
+  /// Path of the voice note in app storage (`voice/<uuid>.m4a`). Private,
+  /// never synced. Set together with [voiceMs] and [voiceLevels] (see
+  /// `VoiceNote`). Added in schema v12.
+  TextColumn get voicePath => text().nullable()();
+
+  /// How long the voice note is, in milliseconds. Never synced.
+  IntColumn get voiceMs => integer().nullable()();
+
+  /// The voice note's waveform, one digit (0–9) per bar. Never synced.
+  TextColumn get voiceLevels => text().nullable()();
 
   /// A streak freeze: keeps the habit's streak going but isn't a day lit
   /// (decided Dec 2026: one a month across all habits). Synced.
