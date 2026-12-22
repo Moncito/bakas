@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../core/db/test_database.dart';
 import '../../../helpers/fake_analytics.dart';
 import '../../../helpers/fake_auth_repository.dart';
+import '../../../helpers/fake_voice.dart';
 
 void main() {
   late AppDatabase db;
@@ -47,7 +48,11 @@ void main() {
       userId: 'u1',
       date: LocalDate.parse('2026-12-01'),
       photoPath: 'photos/a.jpg',
+      voice: testVoiceNote('voice/a.m4a'),
     );
+    File('${root.path}/voice/a.m4a')
+      ..createSync(recursive: true)
+      ..writeAsStringSync('m4a');
   });
 
   test('deletes on the server, erases the phone, then signs out', () async {
@@ -57,6 +62,7 @@ void main() {
     expect(await db.select(db.habits).get(), isEmpty);
     expect(await db.select(db.checkIns).get(), isEmpty);
     expect(File('${root.path}/photos/a.jpg').existsSync(), isFalse);
+    expect(File('${root.path}/voice/a.m4a').existsSync(), isFalse);
     expect(auth.signedOut, isTrue);
     expect(analytics.names, [AnalyticsEvent.accountDeleted]);
   });

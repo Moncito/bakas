@@ -23,8 +23,9 @@ class AccountDeletion {
   ///
   /// Order matters: the server goes first, so going offline midway leaves
   /// everything as it was (it throws `NetworkFailure` and nothing changed).
-  /// Then the phone's copy — habits, check-ins, private notes, moods and
-  /// photos — and last the session, which sends the app back to Welcome.
+  /// Then the phone's copy — habits, check-ins, private notes, moods,
+  /// photos and voice notes — and last the session, which sends the app back
+  /// to Welcome.
   Future<void> delete(String userId) async {
     await auth.deleteAccount();
     final paths = await db.accountDao.eraseUser(userId);

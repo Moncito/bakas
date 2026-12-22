@@ -10,6 +10,7 @@ import 'package:bakas/features/profile/data/data_export.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../core/db/test_database.dart';
+import '../../../helpers/fake_voice.dart';
 
 void main() {
   late AppDatabase db;
@@ -50,12 +51,16 @@ void main() {
     File('${photos.path}/photos/a.jpg')
       ..createSync(recursive: true)
       ..writeAsBytesSync([1, 2, 3]);
+    File('${photos.path}/voice/a.m4a')
+      ..createSync(recursive: true)
+      ..writeAsBytesSync([7, 8]);
     await db.checkInsDao.checkIn(
       habitId: habit,
       userId: 'u1',
       date: LocalDate.parse('2026-12-01'),
       note: 'First 5K',
       photoPath: 'photos/a.jpg',
+      voice: testVoiceNote('voice/a.m4a'),
       mood: Mood.great,
     );
     // A photo whose file is gone is listed but not zipped.
@@ -79,7 +84,7 @@ void main() {
     final archive = ZipDecoder().decodeBytes(zip.readAsBytesSync());
     expect(
       archive.files.map((f) => f.name),
-      unorderedEquals(['bakas.json', 'photos/a.jpg']),
+      unorderedEquals(['bakas.json', 'photos/a.jpg', 'voice/a.m4a']),
     );
     expect(archive.findFile('photos/a.jpg')!.content, [1, 2, 3]);
 
@@ -99,6 +104,9 @@ void main() {
     expect(first['note'], 'First 5K');
     expect(first['mood'], 'great');
     expect(first['photo'], 'photos/a.jpg');
+    expect(first['voice'], 'voice/a.m4a');
+    expect(first['voiceSeconds'], 12);
+    expect((checkIns.last as Map)['voice'], isNull);
     expect(json['days'], [
       {'date': '2026-12-01', 'mood': 'good', 'line': 'Long shift.'},
     ]);
