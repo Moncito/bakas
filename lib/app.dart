@@ -1,4 +1,5 @@
 import 'package:bakas/core/analytics/analytics_consent.dart';
+import 'package:bakas/core/place/day_context.dart';
 import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/settings/app_language.dart';
 import 'package:bakas/core/sync/shared_photo_uploads.dart';
@@ -30,6 +31,8 @@ class BakasApp extends ConsumerWidget {
       ..watch(syncControllerProvider)
       // Uploads a shared photo right after its check-in.
       ..watch(sharedPhotoUploadsProvider)
+      // Looks up the weather for check-ins with a place.
+      ..watch(dayContextProvider)
       // Keeps the daily reminder scheduled to match the setting.
       ..watch(reminderSchedulerProvider)
       // Analytics and crash reports follow "Share anonymous usage".
