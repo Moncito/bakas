@@ -17,6 +17,7 @@ import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_icon_button.dart';
 import 'package:bakas/shared/widgets/emphasized_text.dart';
 import 'package:bakas/shared/widgets/local_photo.dart';
+import 'package:bakas/shared/widgets/voice_note_player.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -26,11 +27,11 @@ import 'package:intl/intl.dart';
 /// Height of the photo carousel (prototype Day).
 const double dayPhotoHeight = 236;
 
-/// Step into a day: what was left on it — photos, notes, moods, the
-/// night's "How was today?" and the habits checked in (v1 prototype Day).
+/// Step into a day: what was left on it — photos, voice notes, notes, moods,
+/// the night's "How was today?" and the habits checked in (v1 prototype Day).
 ///
 /// Not built yet, waiting on later milestones: place and weather (title and
-/// chips), sunset, voice notes, and sharing a day.
+/// chips), sunset, and sharing a day.
 class DayScreen extends ConsumerWidget {
   const DayScreen({required this.date, super.key});
 
@@ -201,6 +202,19 @@ class _DayBody extends StatelessWidget {
               0,
             ),
             child: _Photos(photos: memory.photos),
+          ),
+        for (final (i, voice) in memory.voices.indexed)
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              Spacing.md,
+              i == 0 ? Spacing.smd : Spacing.sm,
+              Spacing.md,
+              0,
+            ),
+            child: VoiceNotePlayer(
+              note: voice.note,
+              habitName: voice.habitName,
+            ),
           ),
         if (night?.line case final line?)
           Padding(

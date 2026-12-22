@@ -17,6 +17,7 @@ import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:bakas/features/habits/presentation/streak_broken_screen.dart';
 import 'package:bakas/features/habits/presentation/upload_failed_screen.dart';
+import 'package:bakas/features/habits/presentation/voice_record_screen.dart';
 import 'package:bakas/features/memories/presentation/day_screen.dart';
 import 'package:bakas/features/memories/presentation/memories_screen.dart';
 import 'package:bakas/features/memories/presentation/time_dial_screen.dart';
@@ -146,6 +147,7 @@ void main() {
             // Without `?habit=` there's nothing to celebrate: Home.
             AppRoute.checkInDone => find.byType(HomeScreen),
             AppRoute.checkIn => find.byType(CheckInSheet),
+            AppRoute.voiceRecord => find.byType(VoiceRecordScreen),
             AppRoute.createHabit ||
             AppRoute.editHabit => find.byType(HabitFormScreen),
             AppRoute.habitDetail => find.byType(HabitDetailScreen),
@@ -192,6 +194,20 @@ void main() {
       final state = router.routerDelegate.currentConfiguration;
       expect(state.pathParameters[RouteParams.habitId], 'h1');
       expect(find.byType(HabitFormScreen), findsOneWidget);
+    });
+
+    testWidgets('the voice recorder opens over the check-in sheet', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+
+      router.go('/check-in/voice');
+      await tester.pumpAndSettle();
+      expect(find.byType(VoiceRecordScreen), findsOneWidget);
+
+      router.pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(CheckInSheet), findsOneWidget);
     });
 
     testWidgets('time-dial is not read as a date', (tester) async {

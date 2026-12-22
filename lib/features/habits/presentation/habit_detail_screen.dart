@@ -396,7 +396,7 @@ class _Stats extends StatelessWidget {
   }
 }
 
-/// Thumbnail · date · the note in serif (or the mood).
+/// Thumbnail · date · the note in serif (or "Voice note", or the mood).
 class _RecentRow extends StatelessWidget {
   const _RecentRow({required this.checkIn, required this.today});
 
@@ -422,7 +422,11 @@ class _RecentRow extends StatelessWidget {
     final mood = checkIn.mood;
     final line =
         checkIn.note ??
-        (mood != null ? moodLabel(l10n, mood) : l10n.recentNoNote);
+        (checkIn.voicePath != null
+            ? l10n.checkInVoiceNote
+            : mood != null
+            ? moodLabel(l10n, mood)
+            : l10n.recentNoNote);
 
     return BakasCard(
       radius: Radii.lg,

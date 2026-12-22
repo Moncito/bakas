@@ -15,6 +15,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/db/test_database.dart';
+import '../../../helpers/fake_voice.dart';
 import '../../../helpers/pump_app.dart';
 
 /// A Saturday; the test clock is Sunday 6 Dec 2026, noon (pump_app).
@@ -112,6 +113,24 @@ void main() {
       expect(find.text('Morning run'), findsOneWidget);
       expect(find.text('Read'), findsOneWidget);
       expect(find.textContaining('1 OF 2'), findsOneWidget);
+    });
+
+    testWidgets('plays the voice notes left that day', (tester) async {
+      await db.checkInsDao.checkIn(
+        habitId: run,
+        userId: 'u1',
+        date: _day,
+        voice: testVoiceNote('voice/run.m4a'),
+        now: DateTime(2026, 12, 5, 7),
+      );
+      await open(tester, '/memories/2026-12-05');
+
+      expect(find.text('0:12'), findsOneWidget);
+      await tester.tap(
+        find.bySemanticsLabel('Play voice note from Morning run'),
+      );
+      await tester.pump();
+      expect(find.bySemanticsLabel('Pause voice note'), findsOneWidget);
     });
 
     testWidgets('swiping shows the next photo', (tester) async {

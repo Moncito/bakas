@@ -15,8 +15,8 @@ const int exportFormatVersion = 1;
 /// The user's data as a .zip (PROJECT_PLAN §6.2, RA 10173 data
 /// portability): `bakas.json` with their habits and check-ins — private
 /// notes and moods and "How was today?" included, it's their copy — the
-/// photos they imported from the gallery, and their photos under
-/// `photos/`, at the paths `bakas.json` names.
+/// photos they imported from the gallery, their photos under `photos/` and
+/// their voice notes under `voice/`, at the paths `bakas.json` names.
 ///
 /// Built from this phone's database, so it works offline.
 class DataExport {
@@ -29,7 +29,7 @@ class DataExport {
 
   final AppDatabase db;
 
-  /// Where photo paths are resolved (the app's documents folder).
+  /// Where photo and voice paths are resolved (the app's documents folder).
   final Future<Directory> Function() photosRoot;
 
   /// Where the zip is written (a temporary folder).
@@ -52,9 +52,12 @@ class DataExport {
       shared: data.shared,
     );
     final root = await photosRoot();
-    final photos = <String>[
+    final files = <String>[
       for (final c in data.checkIns)
         if (c.photoPath case final path?)
+          if (resolvePhoto(root, path).existsSync()) path,
+      for (final c in data.checkIns)
+        if (c.voicePath case final path?)
           if (resolvePhoto(root, path).existsSync()) path,
       for (final i in data.imported)
         if (resolvePhoto(root, i.photoPath).existsSync()) i.photoPath,
@@ -62,8 +65,8 @@ class DataExport {
     final out = await outputDir();
     final zipPath = '${out.path}/${exportFileName(now)}';
     final rootPath = root.path;
-    // Zipping photos is slow; keep it off the UI thread.
-    await Isolate.run(() => _writeZip(zipPath, json, rootPath, photos));
+    // Zipping files is slow; keep it off the UI thread.
+    await Isolate.run(() => _writeZip(zipPath, json, rootPath, files));
     return File(zipPath);
   }
 }
@@ -114,6 +117,11 @@ String exportJson({
           'note': c.note,
           'mood': c.mood?.name,
           'photo': c.photoPath,
+          'voice': c.voicePath,
+          'voiceSeconds': switch (c.voiceMs) {
+            final ms? => ms / Duration.millisecondsPerSecond,
+            null => null,
+          },
           // A streak freeze: kept the streak, wasn't a check-in.
           'frozen': c.frozen,
           'createdAt': c.createdAt.toUtc().toIso8601String(),
@@ -151,12 +159,12 @@ Future<void> _writeZip(
   String zipPath,
   String json,
   String rootPath,
-  List<String> photos,
+  List<String> files,
 ) async {
   final encoder = ZipFileEncoder()..create(zipPath);
   final bytes = utf8.encode(json);
   encoder.addArchiveFile(ArchiveFile('bakas.json', bytes.length, bytes));
-  for (final path in photos) {
+  for (final path in files) {
     await encoder.addFile(File('$rootPath/$path'), path);
   }
   await encoder.close();

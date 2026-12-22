@@ -45,8 +45,10 @@ dependencies:
   image_picker: ^1.2.4
   intl: ^0.20.2
   json_annotation: ^4.11.0
+  just_audio: ^0.10.6
   path_provider: ^2.1.6
   posthog_flutter: ^5.61.3
+  record: ^6.2.1
   riverpod_annotation: ^4.0.2
   sentry_flutter: ^9.0.0
   share_plus: ^13.3.1

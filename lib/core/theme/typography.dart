@@ -121,6 +121,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     required this.rescueTitle,
     required this.splashWordmark,
     required this.errorTitle,
+    required this.recorderTime,
   });
 
   factory BakasTextStyles.forInk(Color ink) => BakasTextStyles(
@@ -236,6 +237,12 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       height: 34 / 30,
       color: ink,
     ),
+    recorderTime: TextStyle(
+      fontFamily: FontFamilies.mono,
+      fontWeight: FontWeight.w700,
+      fontSize: 44,
+      color: ink,
+    ),
   );
 
   /// The "bakas" wordmark (Groove `typography.wordmark`).
@@ -293,6 +300,10 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
   /// (prototype ErrorState).
   final TextStyle errorTitle;
 
+  /// Mono bold 44 "0:07" while recording a voice note (prototype
+  /// VoiceRecord).
+  final TextStyle recorderTime;
+
   @override
   BakasTextStyles copyWith({
     TextStyle? wordmark,
@@ -312,6 +323,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     TextStyle? rescueTitle,
     TextStyle? splashWordmark,
     TextStyle? errorTitle,
+    TextStyle? recorderTime,
   }) => BakasTextStyles(
     wordmark: wordmark ?? this.wordmark,
     screenTitle: screenTitle ?? this.screenTitle,
@@ -330,6 +342,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
     rescueTitle: rescueTitle ?? this.rescueTitle,
     splashWordmark: splashWordmark ?? this.splashWordmark,
     errorTitle: errorTitle ?? this.errorTitle,
+    recorderTime: recorderTime ?? this.recorderTime,
   );
 
   @override
@@ -357,6 +370,7 @@ class BakasTextStyles extends ThemeExtension<BakasTextStyles> {
       rescueTitle: TextStyle.lerp(rescueTitle, other.rescueTitle, t)!,
       splashWordmark: TextStyle.lerp(splashWordmark, other.splashWordmark, t)!,
       errorTitle: TextStyle.lerp(errorTitle, other.errorTitle, t)!,
+      recorderTime: TextStyle.lerp(recorderTime, other.recorderTime, t)!,
     );
   }
 }

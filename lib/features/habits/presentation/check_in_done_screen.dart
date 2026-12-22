@@ -45,12 +45,13 @@ const Duration _igniteDuration = Duration(milliseconds: 450);
 /// check-in from the check-in sheet.
 ///
 /// The habit's last four weeks with today igniting, its streak, and what was
-/// added ([photo], [note], [mood]). Always dark, like the prototype. The
-/// prototype's "Share with friends" waits for Friends (v1.1).
+/// added ([photo], [voice], [note], [mood]). Always dark, like the
+/// prototype. The prototype's "Share with friends" waits for Friends (v1.1).
 class CheckInDoneScreen extends ConsumerStatefulWidget {
   const CheckInDoneScreen({
     required this.habitId,
     this.photo = false,
+    this.voice = false,
     this.note = false,
     this.mood,
     super.key,
@@ -58,6 +59,7 @@ class CheckInDoneScreen extends ConsumerStatefulWidget {
 
   final String habitId;
   final bool photo;
+  final bool voice;
   final bool note;
   final Mood? mood;
 
@@ -117,6 +119,7 @@ class _CheckInDoneScreenState extends ConsumerState<CheckInDoneScreen> {
     final offerImport = ref.watch(offerImportProvider).value ?? false;
     final chips = [
       if (widget.photo) l10n.checkInDonePhoto,
+      if (widget.voice) l10n.checkInDoneVoice,
       if (widget.note) l10n.checkInDoneNote,
       if (widget.mood case final mood?) l10n.dayMood(moodLabel(l10n, mood)),
     ];

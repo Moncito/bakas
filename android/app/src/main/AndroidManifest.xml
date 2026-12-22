@@ -6,6 +6,8 @@
          scheduled reminders back after the phone restarts. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Voice notes on a check-in; asked for when the first one is made. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="bakas"
         android:name="${applicationName}"

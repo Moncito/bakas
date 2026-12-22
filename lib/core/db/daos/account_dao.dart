@@ -84,13 +84,19 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
   /// private notes and moods), "How was today?" entries, imported
   /// photos, the shared-photo outbox and per-user
   /// settings (sync bookkeeping, the night prompt) — and returns the
-  /// relative paths of the user's photos so the caller can delete the
-  /// files.
+  /// relative paths of the user's photos and voice notes so the caller can
+  /// delete the files.
   ///
   /// A hard delete, unlike the tombstones used everywhere else: the account
   /// is gone, so there is nothing left to sync. Device-wide settings (the
   /// app language) stay.
   Future<List<String>> eraseUser(String userId) => transaction(() async {
+    final voiceQuery = selectOnly(checkIns)
+      ..addColumns([checkIns.voicePath])
+      ..where(checkIns.userId.equals(userId) & checkIns.voicePath.isNotNull());
+    final voices = await voiceQuery
+        .map((row) => row.read(checkIns.voicePath)!)
+        .get();
     final photoQuery = selectOnly(checkIns)
       ..addColumns([checkIns.photoPath])
       ..where(checkIns.userId.equals(userId) & checkIns.photoPath.isNotNull());
@@ -115,6 +121,6 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
     // Per-user settings end in `.<userId>` (`sync.cursor.<table>.<userId>`,
     // `night.asked.<userId>`).
     await (delete(settings)..where((s) => s.key.like('%.$userId'))).go();
-    return photos;
+    return [...photos, ...voices];
   });
 }

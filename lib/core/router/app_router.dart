@@ -25,6 +25,7 @@ import 'package:bakas/features/habits/presentation/habit_form_screen.dart';
 import 'package:bakas/features/habits/presentation/home_screen.dart';
 import 'package:bakas/features/habits/presentation/streak_broken_screen.dart';
 import 'package:bakas/features/habits/presentation/upload_failed_screen.dart';
+import 'package:bakas/features/habits/presentation/voice_record_screen.dart';
 import 'package:bakas/features/memories/presentation/day_screen.dart';
 import 'package:bakas/features/memories/presentation/memories_screen.dart';
 import 'package:bakas/features/memories/presentation/time_dial_screen.dart';
@@ -185,8 +186,8 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
             routes: [
               // "Today is lit." after saving a check-in: a sibling of the
               // sheet (not its child) so back never reopens the sheet.
-              // Needs `?habit=`; `photo`, `note` (true) and `mood` (a Mood
-              // name) say what was added.
+              // Needs `?habit=`; `photo`, `voice`, `note` (true) and `mood`
+              // (a Mood name) say what was added.
               GoRoute(
                 path: 'check-in/done',
                 name: AppRoute.checkInDone.name,
@@ -200,6 +201,7 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
                   return CheckInDoneScreen(
                     habitId: query['habit']!,
                     photo: query['photo'] == 'true',
+                    voice: query['voice'] == 'true',
                     note: query['note'] == 'true',
                     mood: Mood.values.asNameMap()[query['mood']],
                   );
@@ -238,7 +240,13 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
                 ),
                 routes: [
                   _stub('camera', AppRoute.camera, parent: rootKey),
-                  _stub('voice', AppRoute.voiceRecord, parent: rootKey),
+                  // Hands the recording to the sheet under it (VoiceDraft).
+                  GoRoute(
+                    path: 'voice',
+                    name: AppRoute.voiceRecord.name,
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) => const VoiceRecordScreen(),
+                  ),
                 ],
               ),
               GoRoute(
