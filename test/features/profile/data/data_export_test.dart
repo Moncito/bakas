@@ -10,6 +10,7 @@ import 'package:bakas/features/profile/data/data_export.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../core/db/test_database.dart';
+import '../../../helpers/fake_place.dart';
 import '../../../helpers/fake_voice.dart';
 
 void main() {
@@ -62,6 +63,7 @@ void main() {
       photoPath: 'photos/a.jpg',
       voice: testVoiceNote('voice/a.m4a'),
       mood: Mood.great,
+      place: testPlace,
     );
     // A photo whose file is gone is listed but not zipped.
     await db.checkInsDao.checkIn(
@@ -107,6 +109,14 @@ void main() {
     expect(first['voice'], 'voice/a.m4a');
     expect(first['voiceSeconds'], 12);
     expect((checkIns.last as Map)['voice'], isNull);
+    expect(first['place'], {
+      'name': 'Sampaloc',
+      'latitude': 14.61,
+      'longitude': 121.0,
+      'weather': null,
+      'celsius': null,
+    });
+    expect((checkIns.last as Map)['place'], isNull);
     expect(json['days'], [
       {'date': '2026-12-01', 'mood': 'good', 'line': 'Long shift.'},
     ]);

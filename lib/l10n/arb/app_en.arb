@@ -1151,7 +1151,7 @@
   "@deleteServerData": {
     "description": "What deleting removes from the server."
   },
-  "deletePhoneData": "Private notes, voice notes, photos and moods on this phone are erased.",
+  "deletePhoneData": "Private notes, voice notes, photos, places and moods on this phone are erased.",
   "@deletePhoneData": {
     "description": "What deleting erases from the phone."
   },
@@ -2489,5 +2489,184 @@
   "micDeniedBody": "To record a voice note, turn on Microphone for Bakas in Settings.",
   "@micDeniedBody": {
     "description": "Sheet body: how to turn microphone access back on."
+  },
+  "checkInPlace": "Place",
+  "@checkInPlace": {
+    "description": "Check-in sheet: tile that adds where the user is."
+  },
+  "checkInPlaceFinding": "Finding…",
+  "@checkInPlaceFinding": {
+    "description": "Check-in sheet: the Place tile while the phone looks up where it is. Short."
+  },
+  "checkInPlaceUnnamed": "Place added",
+  "@checkInPlaceUnnamed": {
+    "description": "Check-in sheet: the Place tile when the place has no name yet (offline). Short."
+  },
+  "checkInPlaceFailed": "Couldn’t find where you are. Please try again.",
+  "@checkInPlaceFailed": {
+    "description": "Check-in sheet: under the tiles when the phone couldn't tell its location."
+  },
+  "checkInRemovePlace": "Remove place, {place}",
+  "@checkInRemovePlace": {
+    "description": "Screen reader label of the Place tile once a place was added; a tap removes it.",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "locationOffTitle": "Location is off for Bakas",
+  "@locationOffTitle": {
+    "description": "Sheet title when location access was refused or location is off on the phone."
+  },
+  "locationOffBody": "To add a place, turn on location for Bakas in Settings.",
+  "@locationOffBody": {
+    "description": "Sheet body: how to turn location access back on."
+  },
+  "placeIntroTitle": "Add this place?",
+  "@placeIntroTitle": {
+    "description": "Title shown before the first location prompt. placeIntroTitleEmphasis is in italics."
+  },
+  "placeIntroTitleEmphasis": "place",
+  "@placeIntroTitleEmphasis": {
+    "description": "Word of placeIntroTitle shown in italics; must appear in it."
+  },
+  "placeIntroBody": "So a day can say where it was, with its weather and sunset. Here’s exactly what Bakas does with your location.",
+  "@placeIntroBody": {
+    "description": "Under placeIntroTitle."
+  },
+  "placePromiseTapTitle": "Only when you tap Place",
+  "@placePromiseTapTitle": {
+    "description": "Location promise 1, title."
+  },
+  "placePromiseTapBody": "Bakas looks once, then stops. It never follows you.",
+  "@placePromiseTapBody": {
+    "description": "Location promise 1, detail."
+  },
+  "placePromisePrivateTitle": "Stays on your phone",
+  "@placePromisePrivateTitle": {
+    "description": "Location promise 2, title."
+  },
+  "placePromisePrivateBody": "Bakas keeps the area, about 1 km wide, not the exact spot. Sharing a photo doesn’t share its place.",
+  "@placePromisePrivateBody": {
+    "description": "Location promise 2, detail."
+  },
+  "placePromiseWeatherTitle": "Looked up without your name",
+  "@placePromiseWeatherTitle": {
+    "description": "Location promise 3, title: what goes to other services."
+  },
+  "placePromiseWeatherBody": "Apple’s or Google’s maps may be asked what the place is called. Open-Meteo gets a rough area, about 11 km wide, for the weather.",
+  "@placePromiseWeatherBody": {
+    "description": "Location promise 3, detail: names the services and what they get."
+  },
+  "dayTitleWeather": "A {weather} {part}",
+  "@dayTitleWeather": {
+    "description": "Day heading when the weather is known, e.g. \"A rainy evening\". {weather} is a sky…Adjective, {part} a dayPart….",
+    "placeholders": {
+      "weather": {
+        "type": "String"
+      },
+      "part": {
+        "type": "String"
+      }
+    }
+  },
+  "dayTitleIn": "in {place}",
+  "@dayTitleIn": {
+    "description": "Added after the Day heading, in italics: \"A rainy evening in Sampaloc\".",
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "dayWeather": "{degrees}° · {sky}",
+  "@dayWeather": {
+    "description": "Day: chip with the temperature in °C and the weather (shown in capitals).",
+    "placeholders": {
+      "degrees": {
+        "type": "int"
+      },
+      "sky": {
+        "type": "String"
+      }
+    }
+  },
+  "daySunset": "Sunset {time}",
+  "@daySunset": {
+    "description": "Day: chip with when the sun set that day (shown in capitals).",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "dayWeatherCredit": "Weather data by Open-Meteo.com",
+  "@dayWeatherCredit": {
+    "description": "Day: linked credit the weather service's licence asks for. Keep the name as is."
+  },
+  "skyClear": "Clear",
+  "@skyClear": {
+    "description": "Day: the weather on its chip."
+  },
+  "skyClearAdjective": "clear",
+  "@skyClearAdjective": {
+    "description": "dayTitleWeather {weather}, lowercase. In Filipino it carries its linker (na / -ng)."
+  },
+  "skyPartlyCloudy": "Partly cloudy",
+  "@skyPartlyCloudy": {
+    "description": "Day: the weather on its chip."
+  },
+  "skyPartlyCloudyAdjective": "partly cloudy",
+  "@skyPartlyCloudyAdjective": {
+    "description": "dayTitleWeather {weather}, lowercase. In Filipino it carries its linker (na / -ng)."
+  },
+  "skyCloudy": "Cloudy",
+  "@skyCloudy": {
+    "description": "Day: the weather on its chip."
+  },
+  "skyCloudyAdjective": "cloudy",
+  "@skyCloudyAdjective": {
+    "description": "dayTitleWeather {weather}, lowercase. In Filipino it carries its linker (na / -ng)."
+  },
+  "skyFog": "Fog",
+  "@skyFog": {
+    "description": "Day: the weather on its chip."
+  },
+  "skyFogAdjective": "foggy",
+  "@skyFogAdjective": {
+    "description": "dayTitleWeather {weather}, lowercase. In Filipino it carries its linker (na / -ng)."
+  },
+  "skyDrizzle": "Drizzle",
+  "@skyDrizzle": {
+    "description": "Day: the weather on its chip."
+  },
+  "skyDrizzleAdjective": "drizzly",
+  "@skyDrizzleAdjective": {
+    "description": "dayTitleWeather {weather}, lowercase. In Filipino it carries its linker (na / -ng)."
+  },
+  "skyRain": "Rain",
+  "@skyRain": {
+    "description": "Day: the weather on its chip."
+  },
+  "skyRainAdjective": "rainy",
+  "@skyRainAdjective": {
+    "description": "dayTitleWeather {weather}, lowercase. In Filipino it carries its linker (na / -ng)."
+  },
+  "skySnow": "Snow",
+  "@skySnow": {
+    "description": "Day: the weather on its chip."
+  },
+  "skySnowAdjective": "snowy",
+  "@skySnowAdjective": {
+    "description": "dayTitleWeather {weather}, lowercase. In Filipino it carries its linker (na / -ng)."
+  },
+  "skyStorm": "Storm",
+  "@skyStorm": {
+    "description": "Day: the weather on its chip."
+  },
+  "skyStormAdjective": "stormy",
+  "@skyStormAdjective": {
+    "description": "dayTitleWeather {weather}, lowercase. In Filipino it carries its linker (na / -ng)."
   }
 }

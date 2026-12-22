@@ -11,12 +11,10 @@ import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/palette.dart';
 import 'package:bakas/core/theme/system_bars.dart';
 import 'package:bakas/core/theme/tokens.dart';
+import 'package:bakas/features/habits/presentation/access_intro.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/access_off_sheet.dart';
-import 'package:bakas/shared/widgets/bakas_button.dart';
 import 'package:bakas/shared/widgets/bakas_icon_button.dart';
-import 'package:bakas/shared/widgets/emphasized_text.dart';
-import 'package:bakas/shared/widgets/promises_card.dart';
 import 'package:bakas/shared/widgets/voice_bars.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -95,89 +93,36 @@ class _MicrophoneIntroState extends ConsumerState<_MicrophoneIntro> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final p = context.palette;
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  Spacing.md,
-                  Spacing.xxl,
-                  Spacing.md,
-                  Spacing.md,
-                ),
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Spacing.sm,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Semantics(
-                          header: true,
-                          child: EmphasizedText(
-                            l10n.voiceIntroTitle,
-                            emphasis: l10n.voiceIntroTitleEmphasis,
-                            style: context.bakasText.screenTitle,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          l10n.voiceIntroBody,
-                          style: Theme.of(
-                            context,
-                          ).textTheme.bodyMedium!.copyWith(color: p.inkBody),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: Spacing.lg),
-                  PromisesCard(
-                    promises: [
-                      (
-                        icon: Icons.mic_none_rounded,
-                        tile: p.accentSoft,
-                        color: p.accentInk,
-                        title: l10n.voicePromiseTapTitle,
-                        body: l10n.voicePromiseTapBody,
-                      ),
-                      (
-                        icon: Icons.lock_outline_rounded,
-                        tile: p.surface,
-                        color: p.ink,
-                        title: l10n.voicePromisePrivateTitle,
-                        body: l10n.voicePromisePrivateBody,
-                      ),
-                      (
-                        icon: Icons.cloud_off_rounded,
-                        tile: p.glow1,
-                        color: p.glow4,
-                        title: l10n.voicePromiseNoUploadTitle,
-                        body: l10n.voicePromiseNoUploadBody,
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Spacing.mlg,
-                Spacing.sm,
-                Spacing.mlg,
-                Spacing.md,
-              ),
-              child: BakasButton(
-                label: l10n.voiceIntroContinue,
-                loading: _asking,
-                onPressed: _asking ? null : _continue,
-              ),
-            ),
-          ],
+    return AccessIntro(
+      title: l10n.voiceIntroTitle,
+      titleEmphasis: l10n.voiceIntroTitleEmphasis,
+      body: l10n.voiceIntroBody,
+      promises: [
+        (
+          icon: Icons.mic_none_rounded,
+          tile: p.accentSoft,
+          color: p.accentInk,
+          title: l10n.voicePromiseTapTitle,
+          body: l10n.voicePromiseTapBody,
         ),
-      ),
+        (
+          icon: Icons.lock_outline_rounded,
+          tile: p.surface,
+          color: p.ink,
+          title: l10n.voicePromisePrivateTitle,
+          body: l10n.voicePromisePrivateBody,
+        ),
+        (
+          icon: Icons.cloud_off_rounded,
+          tile: p.glow1,
+          color: p.glow4,
+          title: l10n.voicePromiseNoUploadTitle,
+          body: l10n.voicePromiseNoUploadBody,
+        ),
+      ],
+      continueLabel: l10n.voiceIntroContinue,
+      asking: _asking,
+      onContinue: _continue,
     );
   }
 }

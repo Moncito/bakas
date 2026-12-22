@@ -64,7 +64,7 @@ Start from Groove's `supabase/schema.sql` + `rls.sql`: `users`, `habits`, `check
 Additions (draft):
 - `check_ins.updated_at timestamptz`
 - `check_ins.mood smallint` (only if shared)
-- `day_context` (date, rounded lat/lng, weather code, temp, sunrise, sunset)
+- ~~`day_context`~~: place and weather are on-device only (PROJECT_PLAN.md §5.1)
 - `memory_embeddings` (pgvector) — M6 only
 
 All schema changes are SQL migrations in `supabase/migrations/`.

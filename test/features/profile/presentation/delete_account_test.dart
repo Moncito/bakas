@@ -107,7 +107,7 @@ void main() {
     );
     expect(
       find.text(
-        'Private notes, voice notes, photos and moods on this phone '
+        'Private notes, voice notes, photos, places and moods on this phone '
         'are erased.',
       ),
       findsOneWidget,

@@ -14,7 +14,8 @@ Philippines ("we").
 
 ## The short version
 
-- **Your notes, photos and moods stay on your phone.** They are never uploaded.
+- **Your notes, voice notes, places and moods stay on your phone.** So do your
+  photos, unless you choose to share one with friends.
 - **What we keep on our servers is small:** your email, your username and
   name, your habits, and which days you checked in.
 - **No ads, no selling, no tracking across other apps.** Anonymous usage
@@ -30,18 +31,28 @@ Philippines ("we").
 | Username, display name | Our servers | To show who you are; other signed-in Bakas users can see them |
 | Habits (name, icon, color, which days) | Our servers | To keep your habits on every phone you sign in on |
 | Check-in days and times | Our servers | To light up your grid and keep it backed up |
-| Private notes, photos, moods | **Only on your phone** | They're yours; they never leave the device |
+| Private notes, voice notes, moods | **Only on your phone** | They're yours; they never leave the device |
+| Photos | **Only on your phone**, unless you share one | A photo you share goes to our servers so friends can see it |
+| Places you add to a check-in, and their weather | **Only on your phone** | To show where a day was. We keep the area (about 1 km wide), not the exact spot |
 | App language | Only on your phone | To show Bakas in English or Filipino |
 
-We don't collect your location, contacts, or anything from the rest of your
-photo library. When you add a photo, the phone's own picker shares only the
+**Location** is optional and used only when you tap Place on a check-in, never
+in the background, and we never receive it. To name the place, your phone may
+ask Apple's or Google's maps service. To get the weather, the app asks
+Open-Meteo, sending only an area about 11 km wide and the hour, without your
+name or account.
+
+**The microphone** is used only while you record a voice note.
+
+We don't collect your contacts, or anything from the rest of your photo
+library. When you add a photo, the phone's own picker shares only the
 photo you choose. The camera is used only when you tap to take a photo.
 
 ## Usage analytics and crash reports
 
 To learn whether Bakas helps people keep showing up, the app sends a few
 **anonymous usage events**: for example that a check-in happened (and whether
-it had a photo, note or mood, as yes/no), that a habit was made, or that a day
+it had a photo, note, place or mood, as yes/no), that a habit was made, or that a day
 was opened. Each event carries only its name, your account's random id and
 yes/no or count details. **Never** your notes, photos, moods, habit names,
 email or anything you type. If the app crashes, it sends a **crash report**:
@@ -62,6 +73,8 @@ service to us:
 - **PostHog** receives the anonymous usage events, in the EU.
 - **Sentry** receives crash reports. [FILL IN / CHECK: the Sentry data region
   you pick when creating the project, EU or US.]
+- **Open-Meteo** provides the weather for places you add, as described above.
+  Like any website, it sees your internet (IP) address when the app asks.
 - **Apple and Google** distribute the app through their stores, under their
   own privacy policies.
 
@@ -79,7 +92,7 @@ how long, e.g. "Copies in our host's backups are gone within 7 days."]
 Under the Data Privacy Act of 2012 (Republic Act No. 10173) you can:
 
 - **Get a copy** of your data: You › Settings › Export my data (a .zip with
-  your habits, check-ins, notes, moods and photos).
+  your habits, check-ins, notes, voice notes, places, moods and photos).
 - **Correct it:** edit your habits and check-ins in the app.
 - **Delete it:** You › Settings › Delete account.
 - **Ask us anything, or object** to how we use your data: email us at

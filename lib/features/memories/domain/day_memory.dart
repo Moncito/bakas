@@ -2,6 +2,7 @@ import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/daos/imported_photos_dao.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/media/voice_note.dart';
+import 'package:bakas/core/place/weather.dart';
 import 'package:flutter/foundation.dart';
 
 /// When in the day something happened, for the Day title ("A Thursday
@@ -38,6 +39,17 @@ typedef DayNote = ({String text, String habitName});
 /// A voice note left on a day, with the habit it was left for.
 typedef DayVoice = ({VoiceNote note, String habitName});
 
+/// Where a day was and what the weather was like, from the last check-in
+/// with a place. The name and the weather are null until they're looked up.
+typedef DayPlace = ({
+  String? name,
+  double latitude,
+  double longitude,
+  DateTime time,
+  Sky? sky,
+  double? celsius,
+});
+
 /// Everything left on one day, merged across habits (prototype Day).
 ///
 /// Several habits can be checked in on one day, each with its own photo,
@@ -54,6 +66,7 @@ class DayMemory {
     required this.notes,
     required this.moods,
     required this.lastTime,
+    this.place,
   });
 
   /// Merges a day's check-ins (oldest first, each with its habit) and the
@@ -93,12 +106,34 @@ class DayMemory {
             (text: text, habitName: habit.name),
       ],
       moods: moods,
+      place: _placeOf(entries),
       lastTime: entries.isNotEmpty
           ? entries.last.$1.createdAt.toLocal()
           : imported.isNotEmpty
           ? parseTakenAt(imported.last.takenAt)
           : null,
     );
+  }
+
+  static DayPlace? _placeOf(List<(CheckInRow, HabitRow)> entries) {
+    DayPlace? last;
+    for (final (c, _) in entries) {
+      if ((c.placeLat, c.placeLng, c.placeAt) case (
+        final latitude?,
+        final longitude?,
+        final at?,
+      ) when last == null || at.isAfter(last.time)) {
+        last = (
+          name: c.placeName,
+          latitude: latitude,
+          longitude: longitude,
+          time: at.toLocal(),
+          sky: c.weatherCode == null ? null : Sky.fromCode(c.weatherCode!),
+          celsius: c.weatherTemp,
+        );
+      }
+    }
+    return last;
   }
 
   /// The habits checked in, in check-in order.
@@ -113,6 +148,16 @@ class DayMemory {
   /// When the last check-in was made (local) — on a day with only imported
   /// photos, when the last was taken — or null on an empty day.
   final DateTime? lastTime;
+
+  /// Where the day was, if a place was added.
+  final DayPlace? place;
+
+  /// The sky for the title ("A rainy evening"): only when its weather is
+  /// from the part of the day the title names.
+  Sky? get titleSky => switch (place) {
+    final place? when PartOfDay.of(place.time) == partOfDay => place.sky,
+    _ => null,
+  };
 
   /// Nothing was checked in on this day and no photo imported for it.
   bool get isEmpty => habits.isEmpty && photos.isEmpty;

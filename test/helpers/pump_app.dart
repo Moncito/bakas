@@ -6,6 +6,8 @@ import 'package:bakas/core/media/voice_recorder.dart';
 import 'package:bakas/core/media/voice_store.dart';
 import 'package:bakas/core/network/network_status.dart';
 import 'package:bakas/core/notifications/local_notifications.dart';
+import 'package:bakas/core/place/locator.dart';
+import 'package:bakas/core/place/weather.dart';
 import 'package:bakas/core/sync/sync_remote.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
 import 'package:bakas/features/auth/data/auth_repository.dart';
@@ -26,6 +28,7 @@ import 'fake_auth_repository.dart';
 import 'fake_friends_repository.dart';
 import 'fake_network_status.dart';
 import 'fake_notifications.dart';
+import 'fake_place.dart';
 import 'fake_voice.dart';
 
 /// Pumps [BakasApp] with a [FakeAuthRepository] instead of Supabase, an
@@ -53,6 +56,8 @@ Future<ProviderContainer> pumpBakasApp(
   FakeFriendsRepository? friends,
   FakeNetworkStatus? network,
   FakeVoice? voice,
+  FakeLocator? locator,
+  FakeWeather? weather,
   bool splash = false,
   bool settle = true,
   List<Override> overrides = const [],
@@ -98,6 +103,11 @@ Future<ProviderContainer> pumpBakasApp(
         voiceRecorderProvider.overrideWithValue(fakeVoice.toRecorder),
         voicePlayerProvider.overrideWithValue(fakeVoice.toPlayer),
         voiceStoreProvider.overrideWith((ref) async => fakeVoice.store),
+        // Never the phone's location or the weather service in tests.
+        locatorProvider.overrideWithValue(locator ?? FakeLocator()),
+        weatherLookupProvider.overrideWithValue(
+          (weather ?? FakeWeather()).lookUp,
+        ),
         // Never PostHog in tests.
         analyticsProvider.overrideWithValue(analytics ?? FakeAnalytics()),
         // Never the phone's notifications in tests.

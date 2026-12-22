@@ -2,6 +2,8 @@ import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/db/tables/habits.dart';
 import 'package:bakas/core/media/voice_note.dart';
+import 'package:bakas/core/place/place.dart';
+import 'package:bakas/core/place/weather.dart';
 import 'package:bakas/core/utils/ids.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:drift/drift.dart';
@@ -131,6 +133,7 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
     String? photoPath,
     VoiceNote? voice,
     Mood? mood,
+    CheckInPlace? place,
     DateTime? now,
   }) {
     final timestamp = (now ?? DateTime.now()).toUtc();
@@ -157,6 +160,7 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
             updatedAt: Value(timestamp),
           ),
         );
+        if (place != null) await setPlace(existing.id, place, now: timestamp);
         return existing.id;
       }
 
@@ -177,9 +181,64 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
           updatedAt: timestamp,
         ),
       );
+      if (place != null) await setPlace(id, place, now: timestamp);
       return id;
     });
   }
+
+  /// Sets where the check-in [id] was made, replacing an earlier place and
+  /// its weather. Device-only, so it isn't a change to sync.
+  Future<void> setPlace(String id, CheckInPlace place, {DateTime? now}) =>
+      (update(checkIns)..where((c) => c.id.equals(id))).write(
+        CheckInsCompanion(
+          placeName: Value(place.name),
+          placeLat: Value(place.latitude),
+          placeLng: Value(place.longitude),
+          placeAt: Value((now ?? DateTime.now()).toUtc()),
+          weatherCode: const Value(null),
+          weatherTemp: const Value(null),
+        ),
+      );
+
+  /// The user's live check-ins with a place added after [since] whose name
+  /// or weather is still to be looked up, newest first.
+  Future<List<CheckInRow>> missingContext(
+    String userId, {
+    required DateTime since,
+  }) =>
+      (select(checkIns)
+            ..where(
+              (c) =>
+                  c.userId.equals(userId) &
+                  c.deletedAt.isNull() &
+                  c.placeLat.isNotNull() &
+                  c.placeLng.isNotNull() &
+                  c.placeAt.isBiggerOrEqualValue(since.toUtc()) &
+                  (c.placeName.isNull() | c.weatherCode.isNull()),
+            )
+            ..orderBy([(c) => OrderingTerm.desc(c.placeAt)]))
+          .get();
+
+  /// Names the place added to [id] at [at] (a newer place is left alone).
+  Future<void> setPlaceName(
+    String id, {
+    required DateTime at,
+    required String name,
+  }) => (update(checkIns)..where((c) => c.id.equals(id) & c.placeAt.equals(at)))
+      .write(CheckInsCompanion(placeName: Value(name)));
+
+  /// Saves the weather for the place added to [id] at [at].
+  Future<void> setWeather(
+    String id, {
+    required DateTime at,
+    required Weather weather,
+  }) => (update(checkIns)..where((c) => c.id.equals(id) & c.placeAt.equals(at)))
+      .write(
+        CheckInsCompanion(
+          weatherCode: Value(weather.code),
+          weatherTemp: Value(weather.celsius),
+        ),
+      );
 
   /// The user's live streak freezes between [from] and [to] (inclusive) —
   /// days that keep a streak going without being lit.

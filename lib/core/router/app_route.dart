@@ -23,6 +23,10 @@ enum AppRoute {
   checkIn,
   camera,
   voiceRecord,
+
+  /// What the phone's location is for, before the system prompt; no
+  /// artboard of its own (it uses the layout of Permissions).
+  placeIntro,
   checkInDone,
 
   /// A shared photo that didn't upload (prototype ErrorState, "Upload

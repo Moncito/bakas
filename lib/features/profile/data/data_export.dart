@@ -5,6 +5,7 @@ import 'dart:isolate';
 import 'package:archive/archive_io.dart';
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/media/photo_store.dart';
+import 'package:bakas/core/place/weather.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
@@ -14,7 +15,7 @@ const int exportFormatVersion = 1;
 
 /// The user's data as a .zip (PROJECT_PLAN §6.2, RA 10173 data
 /// portability): `bakas.json` with their habits and check-ins — private
-/// notes and moods and "How was today?" included, it's their copy — the
+/// notes, moods, places and "How was today?" included, it's their copy — the
 /// photos they imported from the gallery, their photos under `photos/` and
 /// their voice notes under `voice/`, at the paths `bakas.json` names.
 ///
@@ -121,6 +122,19 @@ String exportJson({
           'voiceSeconds': switch (c.voiceMs) {
             final ms? => ms / Duration.millisecondsPerSecond,
             null => null,
+          },
+          'place': switch ((c.placeLat, c.placeLng)) {
+            (final latitude?, final longitude?) => {
+              'name': c.placeName,
+              // Rounded to about 1 km, as the app keeps it.
+              'latitude': latitude,
+              'longitude': longitude,
+              'weather': c.weatherCode == null
+                  ? null
+                  : Sky.fromCode(c.weatherCode!)?.name,
+              'celsius': c.weatherTemp,
+            },
+            _ => null,
           },
           // A streak freeze: kept the streak, wasn't a check-in.
           'frozen': c.frozen,

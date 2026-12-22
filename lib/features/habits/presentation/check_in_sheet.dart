@@ -2,9 +2,13 @@ import 'dart:async';
 
 import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/db/daos/settings_dao.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/media/photo_store.dart';
 import 'package:bakas/core/media/voice_store.dart';
+import 'package:bakas/core/place/day_context.dart';
+import 'package:bakas/core/place/locator.dart';
+import 'package:bakas/core/place/place.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/sync/shared_photo_uploads.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
@@ -31,10 +35,19 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+/// Whether the phone's location was explained on this phone.
+final StreamProvider<bool> _placeExplainedProvider = StreamProvider.autoDispose(
+  (ref) => ref
+      .watch(appDatabaseProvider)
+      .settingsDao
+      .watchValue(SettingsKeys.placeExplained)
+      .map((value) => value == 'true'),
+);
+
 /// "Leave today's *bakas*" — the check-in sheet from the v1 prototype.
 ///
-/// Pick a habit, write a private line, record a private voice note, pick a
-/// private mood, light up today.
+/// Pick a habit, write a private line, record a private voice note, add the
+/// place, pick a private mood, light up today.
 /// With a photo, and a grid friends can see, the photo can be shared with
 /// followers ("Share with friends", off by default), and then also with
 /// communities the user joined ("Also share to"). [initialHabitId]
@@ -57,6 +70,15 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
 
   /// The chosen photo's relative path in the private photo folder.
   String? _photo;
+
+  /// Where the user is, once they tapped Place.
+  CheckInPlace? _place;
+
+  /// The place being looked up, if it is.
+  Future<CheckInPlace?>? _findingPlace;
+
+  /// The last try to find the place failed.
+  bool _placeFailed = false;
 
   /// "Share this photo with friends" (off until the user turns it on).
   bool _share = false;
@@ -142,6 +164,45 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
     await (await ref.read(photoStoreProvider.future)).remove(path);
   }
 
+  /// Adds where the user is, asked only on this tap. The first time, what
+  /// the location is for comes before the system prompt.
+  Future<void> _addPlace() async {
+    if (ref.read(_placeExplainedProvider).value != true) {
+      final answered = await context.pushNamed<bool>(AppRoute.placeIntro.name);
+      if (answered != true || !mounted) return;
+    }
+    final finding = _findPlace(ref.read(locatorProvider));
+    setState(() {
+      _placeFailed = false;
+      _findingPlace = finding;
+    });
+    final place = await finding;
+    if (!mounted) return;
+    setState(() {
+      _findingPlace = null;
+      _place = place;
+    });
+  }
+
+  Future<CheckInPlace?> _findPlace(Locator locator) async {
+    try {
+      return await locator.find();
+    } on LocationOff {
+      if (mounted) {
+        unawaited(
+          showAccessOffSheet(
+            context: context,
+            title: context.l10n.locationOffTitle,
+            body: context.l10n.locationOffBody,
+          ),
+        );
+      }
+    } on Object {
+      if (mounted) setState(() => _placeFailed = true);
+    }
+    return null;
+  }
+
   /// Leaving without saving: don't keep a photo nobody will see (an unsaved
   /// voice note goes by itself, see [VoiceDraft]).
   Future<void> _close() async {
@@ -162,7 +223,10 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
     final replacedVoice = voice == null
         ? null
         : await db.checkInsDao.voicePathOf(habitId, date);
-    await db.checkInsDao.checkIn(
+    final place = _place;
+    final findingPlace = _findingPlace;
+    final dayContext = ref.read(dayContextProvider);
+    final checkInId = await db.checkInsDao.checkIn(
       habitId: habitId,
       userId: habit.userId,
       date: date,
@@ -170,8 +234,21 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
       photoPath: photo,
       voice: voice,
       mood: _mood,
+      place: place,
     );
     draft.markSaved();
+    if (place != null) {
+      unawaited(dayContext?.fill());
+    } else if (findingPlace != null) {
+      // Lit up before the place was found: it's added when it is.
+      unawaited(
+        findingPlace.then((found) async {
+          if (found == null) return;
+          await db.checkInsDao.setPlace(checkInId, found);
+          await dayContext?.fill();
+        }),
+      );
+    }
     if (replacedVoice != null) {
       await (await ref.read(voiceStoreProvider.future)).remove(replacedVoice);
     }
@@ -179,6 +256,7 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
       'quick': false,
       'has_photo': photo != null,
       'has_voice': voice != null,
+      'has_place': place != null || findingPlace != null,
       'has_note': note.isNotEmpty,
       'has_mood': _mood != null,
     });
@@ -238,6 +316,8 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
     final habitId = _habitId ?? _defaultHabit(data);
     final now = ref.watch(clockProvider)();
     final voice = ref.watch(voiceDraftProvider);
+    // Kept ready for a tap on Place.
+    ref.watch(_placeExplainedProvider);
     final canShare = _photo != null && ref.watch(myGridPublicProvider) == true;
     // Online: none while they load or when offline, and the row stays away.
     final joined = ref.watch(joinedCommunitiesProvider);
@@ -358,32 +438,55 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
               outlined: true,
               onRemove: ref.read(voiceDraftProvider.notifier).remove,
             ),
-          if (_photo == null || voice == null) ...[
-            if (_photo != null || voice != null)
-              const SizedBox(height: Spacing.sm),
-            Row(
-              children: [
-                if (_photo == null)
-                  Expanded(
-                    child: _AddTile(
-                      icon: Icons.photo_camera_outlined,
-                      label: l10n.checkInPhoto,
-                      onTap: _addPhoto,
-                    ),
+          if (_photo != null || voice != null)
+            const SizedBox(height: Spacing.sm),
+          _Tiles(
+            children: [
+              if (_photo == null)
+                _AddTile(
+                  icon: Icons.photo_camera_outlined,
+                  label: l10n.checkInPhoto,
+                  onTap: _addPhoto,
+                ),
+              if (voice == null)
+                _AddTile(
+                  icon: Icons.mic_none_rounded,
+                  label: l10n.checkInVoiceNote,
+                  onTap: () => unawaited(
+                    context.pushNamed(AppRoute.voiceRecord.name),
                   ),
-                if (_photo == null && voice == null)
-                  const SizedBox(width: Spacing.sm),
-                if (voice == null)
-                  Expanded(
-                    child: _AddTile(
-                      icon: Icons.mic_none_rounded,
-                      label: l10n.checkInVoiceNote,
-                      onTap: () => unawaited(
-                        context.pushNamed(AppRoute.voiceRecord.name),
-                      ),
-                    ),
+                ),
+              if (_place case final place?)
+                _AddTile(
+                  icon: Icons.place_rounded,
+                  label: place.name ?? l10n.checkInPlaceUnnamed,
+                  semanticLabel: l10n.checkInRemovePlace(
+                    place.name ?? l10n.checkInPlaceUnnamed,
                   ),
-              ],
+                  removes: true,
+                  onTap: () => setState(() => _place = null),
+                )
+              else
+                _AddTile(
+                  icon: Icons.place_outlined,
+                  label: _findingPlace == null
+                      ? l10n.checkInPlace
+                      : l10n.checkInPlaceFinding,
+                  onTap: _findingPlace == null ? _addPlace : null,
+                ),
+            ],
+          ),
+          if (_placeFailed) ...[
+            const SizedBox(height: Spacing.sm),
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                l10n.checkInPlaceFailed,
+                style: textTheme.labelMedium!.copyWith(
+                  color: p.inkBody,
+                  letterSpacing: 0,
+                ),
+              ),
             ),
           ],
           const SizedBox(height: Spacing.md),
@@ -469,44 +572,98 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
 /// Height of a [_AddTile] (prototype CheckIn).
 const double _tileHeight = 92;
 
-/// "Photo" and "Voice note" tiles (prototype CheckIn).
+/// The tiles side by side, or under each other at large text sizes, where
+/// a third of the width can't hold their labels.
+class _Tiles extends StatelessWidget {
+  const _Tiles({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final largeText = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    if (largeText) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: Spacing.sm,
+        children: children,
+      );
+    }
+    return Row(
+      spacing: Spacing.sm,
+      children: [for (final child in children) Expanded(child: child)],
+    );
+  }
+}
+
+/// "Photo", "Voice note" and "Place" tiles (prototype CheckIn).
 class _AddTile extends StatelessWidget {
   const _AddTile({
     required this.icon,
     required this.label,
     required this.onTap,
+    this.semanticLabel,
+    this.removes = false,
   });
 
   final IconData icon;
   final String label;
-  final VoidCallback onTap;
+
+  /// Null while it's busy.
+  final VoidCallback? onTap;
+
+  /// What a tap does, when [label] doesn't say.
+  final String? semanticLabel;
+
+  /// Already added: a tap takes it off, marked with a small ×.
+  final bool removes;
 
   @override
   Widget build(BuildContext context) {
+    final p = context.palette;
     return Semantics(
       container: true,
       button: true,
+      enabled: onTap != null,
+      label: semanticLabel,
       child: SizedBox(
         height: _tileHeight,
         child: BakasCard(
           radius: Radii.lg,
           padding: const EdgeInsets.symmetric(horizontal: Spacing.xs),
           onTap: onTap,
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+          child: ExcludeSemantics(
+            excluding: semanticLabel != null,
+            child: Stack(
               children: [
-                Icon(icon, size: 22, color: context.palette.ink),
-                const SizedBox(height: 6),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(
-                    context,
-                  ).textTheme.labelMedium!.copyWith(letterSpacing: 0),
+                Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, size: 22, color: p.ink),
+                      const SizedBox(height: 6),
+                      Text(
+                        label,
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(
+                          context,
+                        ).textTheme.labelMedium!.copyWith(letterSpacing: 0),
+                      ),
+                    ],
+                  ),
                 ),
+                if (removes)
+                  Positioned(
+                    top: Spacing.sm,
+                    right: Spacing.xs,
+                    child: Icon(
+                      Icons.close_rounded,
+                      size: 16,
+                      color: p.inkSecondary,
+                    ),
+                  ),
               ],
             ),
           ),

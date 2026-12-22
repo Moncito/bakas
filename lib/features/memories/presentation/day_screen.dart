@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/links/links.dart';
+import 'package:bakas/core/place/sun.dart';
+import 'package:bakas/core/place/weather.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/tokens.dart';
@@ -28,10 +31,10 @@ import 'package:intl/intl.dart';
 const double dayPhotoHeight = 236;
 
 /// Step into a day: what was left on it — photos, voice notes, notes, moods,
-/// the night's "How was today?" and the habits checked in (v1 prototype Day).
+/// the night's "How was today?" and the habits checked in — and, when a
+/// place was added, where it was, its weather and sunset (v1 prototype Day).
 ///
-/// Not built yet, waiting on later milestones: place and weather (title and
-/// chips), sunset, and sharing a day.
+/// Not built yet, waiting on a later milestone: sharing a day.
 class DayScreen extends ConsumerWidget {
   const DayScreen({required this.date, super.key});
 
@@ -133,11 +136,29 @@ class _DayBody extends StatelessWidget {
       l10n.localeName,
     ).format(date.toDateTime());
 
-    final String title;
-    final String emphasis;
+    final place = memory.place;
+    final sky = place?.sky;
+    final celsius = place?.celsius;
+    final sunset = place == null
+        ? null
+        : sunsetOn(
+            date,
+            latitude: place.latitude,
+            longitude: place.longitude,
+          )?.toLocal();
+
+    String title;
+    String emphasis;
     if (memory.partOfDay case final part?) {
       emphasis = partOfDayLabel(l10n, part);
-      title = l10n.dayTitle(weekday, emphasis);
+      title = switch (memory.titleSky) {
+        final sky? => l10n.dayTitleWeather(skyAdjective(l10n, sky), emphasis),
+        null => l10n.dayTitle(weekday, emphasis),
+      };
+      if (place?.name case final name?) {
+        emphasis = l10n.dayTitleIn(name);
+        title = '$title $emphasis';
+      }
     } else {
       emphasis = l10n.dayEmptyQuiet;
       title = l10n.dayEmptyTitle(weekday);
@@ -174,7 +195,7 @@ class _DayBody extends StatelessWidget {
               ).textTheme.bodyMedium!.copyWith(color: p.inkBody),
             ),
           ),
-        if (moods.isNotEmpty)
+        if (moods.isNotEmpty || sunset != null || sky != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(
               Spacing.lg,
@@ -186,6 +207,20 @@ class _DayBody extends StatelessWidget {
               spacing: 6,
               runSpacing: 6,
               children: [
+                if (sky != null && celsius != null)
+                  _Chip(
+                    l10n
+                        .dayWeather(celsius.round(), skyLabel(l10n, sky))
+                        .toUpperCase(),
+                  ),
+                if (sunset != null)
+                  _Chip(
+                    l10n
+                        .daySunset(
+                          DateFormat.jm(l10n.localeName).format(sunset),
+                        )
+                        .toUpperCase(),
+                  ),
                 for (final mood in moods)
                   _Chip(
                     l10n.dayMood(moodLabel(l10n, mood)).toUpperCase(),
@@ -193,6 +228,7 @@ class _DayBody extends StatelessWidget {
               ],
             ),
           ),
+        if (sky != null) const _WeatherCredit(),
         if (memory.photos.isNotEmpty)
           Padding(
             padding: const EdgeInsets.fromLTRB(
@@ -263,6 +299,75 @@ class _DayBody extends StatelessWidget {
     );
   }
 }
+
+/// "Weather data by Open-Meteo.com", which its licence (CC BY 4.0) wants
+/// linked next to the weather.
+class _WeatherCredit extends ConsumerWidget {
+  const _WeatherCredit();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final p = context.palette;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Spacing.lg),
+        child: Semantics(
+          container: true,
+          link: true,
+          child: InkWell(
+            onTap: () => unawaited(
+              ref.read(openLinkProvider)(BakasLinks.openMeteo),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                minHeight: ControlSizes.touch,
+              ),
+              child: Align(
+                widthFactor: 1,
+                heightFactor: 1,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  context.l10n.dayWeatherCredit,
+                  style: Theme.of(context).textTheme.labelSmall!.copyWith(
+                    color: p.inkBody,
+                    letterSpacing: 0,
+                    decoration: TextDecoration.underline,
+                    decorationColor: p.inkBody,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The weather's name on its chip ("Rain").
+String skyLabel(AppLocalizations l10n, Sky sky) => switch (sky) {
+  Sky.clear => l10n.skyClear,
+  Sky.partlyCloudy => l10n.skyPartlyCloudy,
+  Sky.cloudy => l10n.skyCloudy,
+  Sky.fog => l10n.skyFog,
+  Sky.drizzle => l10n.skyDrizzle,
+  Sky.rain => l10n.skyRain,
+  Sky.snow => l10n.skySnow,
+  Sky.storm => l10n.skyStorm,
+};
+
+/// The weather's word in the title ("rainy").
+String skyAdjective(AppLocalizations l10n, Sky sky) => switch (sky) {
+  Sky.clear => l10n.skyClearAdjective,
+  Sky.partlyCloudy => l10n.skyPartlyCloudyAdjective,
+  Sky.cloudy => l10n.skyCloudyAdjective,
+  Sky.fog => l10n.skyFogAdjective,
+  Sky.drizzle => l10n.skyDrizzleAdjective,
+  Sky.rain => l10n.skyRainAdjective,
+  Sky.snow => l10n.skySnowAdjective,
+  Sky.storm => l10n.skyStormAdjective,
+};
 
 /// The localized word for a [PartOfDay] ("evening").
 String partOfDayLabel(AppLocalizations l10n, PartOfDay part) => switch (part) {

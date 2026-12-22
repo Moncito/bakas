@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../core/db/test_database.dart';
 import '../helpers/fake_auth_repository.dart';
 import '../helpers/fake_friends_repository.dart';
+import '../helpers/fake_place.dart';
 import '../helpers/fake_voice.dart';
 import '../helpers/pump_app.dart';
 
@@ -59,6 +60,7 @@ final List<_Screen> _screens = [
   // The microphone explained, then the recorder (see [_recorderScreen]).
   (name: 'VoiceIntro', location: '/check-in/voice', status: signedInStatus),
   (name: 'VoiceRecord', location: '/check-in/voice', status: signedInStatus),
+  (name: 'PlaceIntro', location: '/check-in/place', status: signedInStatus),
   (
     name: 'CheckInDone',
     location:
@@ -229,12 +231,20 @@ void main() {
     db = openTestDatabase();
     await seedDemoData(db, today: LocalDate.parse('2026-12-06'), userId: 'u1');
     habit = (await db.select(db.habits).get()).first.id;
-    // A voice note on the Day screen.
-    await db.checkInsDao.checkIn(
+    // A voice note, a place and its weather on the Day screen.
+    final placedAt = DateTime.utc(2026, 12, 5, 10);
+    final placed = await db.checkInsDao.checkIn(
       habitId: habit,
       userId: 'u1',
       date: LocalDate.parse('2026-12-05'),
       voice: testVoiceNote('voice/a.m4a'),
+      place: testPlace,
+      now: placedAt,
+    );
+    await db.checkInsDao.setWeather(
+      placed,
+      at: placedAt,
+      weather: (code: 61, celsius: 24.4),
     );
     await db.sharedPhotosDao.share(
       userId: 'u1',

@@ -25,6 +25,9 @@ abstract final class SettingsKeys {
 
   /// `true` once voice notes were explained, before the microphone prompt.
   static const String voiceExplained = 'voice.explained';
+
+  /// `true` once places were explained, before the location prompt.
+  static const String placeExplained = 'place.explained';
 }
 
 /// Reads and writes device-only preferences.

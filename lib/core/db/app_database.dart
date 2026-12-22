@@ -54,7 +54,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump when a table changes, then run
   /// `dart run drift_dev make-migrations` and write the migration step.
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -109,6 +109,15 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(schema.checkIns, schema.checkIns.voicePath);
         await m.addColumn(schema.checkIns, schema.checkIns.voiceMs);
         await m.addColumn(schema.checkIns, schema.checkIns.voiceLevels);
+      },
+      // v13: where a check-in was made, and its weather (device-only).
+      from12To13: (m, schema) async {
+        await m.addColumn(schema.checkIns, schema.checkIns.placeName);
+        await m.addColumn(schema.checkIns, schema.checkIns.placeLat);
+        await m.addColumn(schema.checkIns, schema.checkIns.placeLng);
+        await m.addColumn(schema.checkIns, schema.checkIns.placeAt);
+        await m.addColumn(schema.checkIns, schema.checkIns.weatherCode);
+        await m.addColumn(schema.checkIns, schema.checkIns.weatherTemp);
       },
     ),
     beforeOpen: (details) async {

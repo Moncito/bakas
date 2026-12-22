@@ -9,6 +9,7 @@ import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v10.dart' as v10;
 import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v12.dart' as v12;
+import 'generated/schema_v13.dart' as v13;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
@@ -506,6 +507,58 @@ void main() {
         expect(c.voicePath, isNull);
         expect(c.voiceMs, isNull);
         expect(c.voiceLevels, isNull);
+      },
+    );
+  });
+
+  // v13 → v13 adds the place and weather columns: check-ins keep their
+  // private note and photo, with no place.
+  test('migration from v12 to v13 keeps check-ins, no place', () async {
+    const at = '2026-12-18T07:00:00.000Z';
+    await verifier.testWithDataIntegrity(
+      oldVersion: 12,
+      newVersion: 13,
+      createOld: v12.DatabaseAtV12.new,
+      createNew: v13.DatabaseAtV13.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch
+          ..insert(
+            oldDb.habits,
+            const v12.HabitsData(
+              id: 'h1',
+              userId: 'u1',
+              name: 'Read',
+              icon: 'book',
+              color: '#2AA8E8',
+              frequency: 'daily',
+              isActive: 1,
+              createdAt: at,
+              updatedAt: at,
+            ),
+          )
+          ..insert(
+            oldDb.checkIns,
+            const v12.CheckInsData(
+              id: 'c1',
+              habitId: 'h1',
+              userId: 'u1',
+              checkedDate: '2026-12-18',
+              note: 'Ulan pero tuloy.',
+              photoPath: 'photos/a.jpg',
+              frozen: 0,
+              createdAt: at,
+              updatedAt: at,
+            ),
+          );
+      },
+      validateItems: (newDb) async {
+        final c = (await newDb.select(newDb.checkIns).get()).single;
+        expect(c.note, 'Ulan pero tuloy.');
+        expect(c.photoPath, 'photos/a.jpg');
+        expect(c.placeName, isNull);
+        expect(c.placeAt, isNull);
+        expect(c.weatherCode, isNull);
       },
     );
   });

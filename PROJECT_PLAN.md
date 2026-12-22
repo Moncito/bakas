@@ -171,7 +171,7 @@ Full spec: **Motion spec** board on the design canvas (§2A) — follow it for t
 | Data export | `archive` (zip), `share_plus` (share sheet) — approved Dec 2026 for M4 export |
 | Links | `url_launcher` (Privacy / Terms pages, the app's Settings page) — approved Dec 2026 |
 | Audio | `record` (voice notes), `just_audio` (playback) |
-| Location | `geolocator` |
+| Location | `geolocator` · `geocoding` (place names from the phone's own lookup; added Dec 2026) |
 | Haptics | `HapticFeedback`; platform channel for custom patterns (Core Haptics / Android vibrator) — later |
 | Notifications | `flutter_local_notifications` (+ its `timezone` package for scheduling) + Firebase Cloud Messaging |
 | Monitoring | `sentry_flutter`, `posthog_flutter` |
@@ -224,6 +224,15 @@ in Drift and never sync. They play on the check-in sheet before saving and on th
 go into the data export. The first time, an explainer in the Permissions layout comes before the
 system microphone prompt. VoiceRecord's live transcript card waits for M6 (transcription).
 
+Day context (decided Dec 2026): place, weather and sunset come only from a tap on "Place" on the
+check-in sheet, never automatically; the first tap shows an explainer before the system prompt.
+The place (rounded to ≈1 km), its name and its weather sit on the check-in in Drift, never sync
+and go into the data export. The name comes from the phone's own lookup (Apple / Google). The
+weather comes from Open-Meteo's free API, which gets the area rounded to ≈11 km and the hour,
+nothing else; offline check-ins fill in later (up to 60 days). Sunset is worked out on the phone.
+Open-Meteo's licence needs its linked credit next to the weather. **Its free tier is
+non-commercial only: get a paid plan before launching Pro or ads.**
+
 ### 5.2 Offline-first sync
 
 - All writes go to Drift first, then a sync queue pushes to Supabase when online.
@@ -270,7 +279,7 @@ plus edge function `calculate-streaks`.
 Additions (draft):
 - `check_ins.updated_at timestamptz` (sync)
 - `check_ins.mood smallint` (only if user shares it)
-- `day_context` (date, lat/lng rounded, weather code, temp, sunrise, sunset) — cache for "real light"
+- ~~`day_context`~~ — place and weather are on-device only, columns on the Drift check-in (§5.1)
 - `memory_embeddings` (pgvector) — Milestone 5 only
 
 Keep all schema changes as SQL migrations in `supabase/migrations/` (Supabase CLI). **No ORM** — see §2 rule 11.
@@ -430,7 +439,7 @@ Each task needs acceptance criteria written as Given / When / Then before coding
 - [ ] Report / block / hide + moderation queue + community guidelines (§6.2)
 - [ ] Communities (join, feed) — decided Dec 2026, see §5.1
 - [ ] Voice notes (record / play), private storage — decided Dec 2026, see §5.1
-- [ ] Day context: sunrise/sunset computed locally, weather via API (cached in `day_context`)
+- [ ] Day context: sunset computed locally, place, weather via API — decided Dec 2026, see §5.1
 - [ ] Real-light background + glow / wear-in shaders with low-end fallback
 - [ ] Home-screen widget showing the grid (Android + iOS)
 - [ ] Push notifications via FCM

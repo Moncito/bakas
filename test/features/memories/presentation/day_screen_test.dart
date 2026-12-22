@@ -2,7 +2,9 @@ import 'dart:io';
 
 import 'package:bakas/core/db/app_database.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
+import 'package:bakas/core/links/links.dart';
 import 'package:bakas/core/media/photo_store.dart';
+import 'package:bakas/core/place/sun.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/router/app_router.dart';
 import 'package:bakas/core/theme/tokens.dart';
@@ -11,10 +13,13 @@ import 'package:bakas/features/memories/presentation/day_screen.dart';
 import 'package:bakas/features/memories/presentation/memories_screen.dart';
 import 'package:bakas/features/memories/presentation/time_dial_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' hide TextDirection;
 
 import '../../../core/db/test_database.dart';
+import '../../../helpers/fake_place.dart';
 import '../../../helpers/fake_voice.dart';
 import '../../../helpers/pump_app.dart';
 
@@ -68,6 +73,8 @@ void main() {
     WidgetTester tester,
     String location, {
     Locale? locale,
+    FakeWeather? weather,
+    List<Override> overrides = const [],
   }) async {
     tester.view
       ..physicalSize = const Size(1170, 2532)
@@ -77,11 +84,13 @@ void main() {
       tester,
       database: db,
       locale: locale,
+      weather: weather,
       overrides: [
         // Photo files are missing in tests: their placeholder shows.
         documentsDirectoryProvider.overrideWith(
           (ref) async => Directory.systemTemp,
         ),
+        ...overrides,
       ],
     );
     final router = container.read(appRouterProvider)..go(location);
@@ -113,6 +122,98 @@ void main() {
       expect(find.text('Morning run'), findsOneWidget);
       expect(find.text('Read'), findsOneWidget);
       expect(find.textContaining('1 OF 2'), findsOneWidget);
+    });
+
+    // 5 Dec 2026 in Sampaloc: sunset is worked out on the phone.
+    Future<void> leavePlace({
+      required DateTime at,
+      bool weather = true,
+    }) async {
+      final id = await db.checkInsDao.checkIn(
+        habitId: run,
+        userId: 'u1',
+        date: _day,
+        place: testPlace,
+        now: at,
+      );
+      if (!weather) return;
+      await db.checkInsDao.setWeather(
+        id,
+        at: at.toUtc(),
+        weather: (code: 61, celsius: 24.4),
+      );
+    }
+
+    testWidgets('says where it was, with weather and sunset', (tester) async {
+      await leavePlace(at: DateTime(2026, 12, 5, 19));
+      final opened = <Uri>[];
+      await open(
+        tester,
+        '/memories/2026-12-05',
+        overrides: [
+          openLinkProvider.overrideWithValue((uri) async {
+            opened.add(uri);
+            return true;
+          }),
+        ],
+      );
+      expect(
+        find.text('A rainy evening in Sampaloc', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.text('24° · RAIN'), findsOneWidget);
+      final sunset = sunsetOn(
+        _day,
+        latitude: 14.61,
+        longitude: 121,
+      )!.toLocal();
+      expect(
+        find.text('SUNSET ${DateFormat.jm('en').format(sunset)}'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Weather data by Open-Meteo.com'));
+      expect(opened, [Uri.parse('https://open-meteo.com/')]);
+    });
+
+    testWidgets('names the place while the weather is unknown', (tester) async {
+      await leavePlace(at: DateTime(2026, 12, 5, 19), weather: false);
+      await open(
+        tester,
+        '/memories/2026-12-05',
+        weather: FakeWeather()..offline = true,
+      );
+      expect(
+        find.text('A Saturday evening in Sampaloc', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.textContaining('SUNSET'), findsOneWidget);
+      expect(find.textContaining('Open-Meteo'), findsNothing);
+    });
+
+    testWidgets("a morning's rain does not name the evening", (tester) async {
+      await leavePlace(at: DateTime(2026, 12, 5, 7));
+      await db.checkInsDao.checkIn(
+        habitId: read,
+        userId: 'u1',
+        date: _day,
+        now: DateTime(2026, 12, 5, 19),
+      );
+      await open(tester, '/memories/2026-12-05');
+      expect(
+        find.text('A Saturday evening in Sampaloc', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.text('24° · RAIN'), findsOneWidget);
+    });
+
+    testWidgets('reads in Filipino', (tester) async {
+      await leavePlace(at: DateTime(2026, 12, 5, 19));
+      await open(tester, '/memories/2026-12-05', locale: const Locale('fil'));
+      expect(
+        find.text('Isang maulang gabi sa Sampaloc', findRichText: true),
+        findsOneWidget,
+      );
+      expect(find.text('24° · ULAN'), findsOneWidget);
     });
 
     testWidgets('plays the voice notes left that day', (tester) async {
