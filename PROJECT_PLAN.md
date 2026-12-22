@@ -218,6 +218,12 @@ author is still a member, their grid is shared and neither blocked the other. Hi
 auto-hide and grooves work as in the feed. Starter list and copy are placeholders until Sainty
 sends the real ones.
 
+Voice notes (decided Dec 2026): one per check-in, up to 60 seconds (recording stops by itself),
+AAC mono under `voice/` in the app's private folder; path, length and waveform sit on the check-in
+in Drift and never sync. They play on the check-in sheet before saving and on the Day screen, and
+go into the data export. The first time, an explainer in the Permissions layout comes before the
+system microphone prompt. VoiceRecord's live transcript card waits for M6 (transcription).
+
 ### 5.2 Offline-first sync
 
 - All writes go to Drift first, then a sync queue pushes to Supabase when online.
@@ -423,7 +429,7 @@ Each task needs acceptance criteria written as Given / When / Then before coding
 - [ ] Low-data mode setting + Wi-Fi-only upload of shared photos (§6.3) — from M4
 - [ ] Report / block / hide + moderation queue + community guidelines (§6.2)
 - [ ] Communities (join, feed) — decided Dec 2026, see §5.1
-- [ ] Voice notes (record / play), private storage
+- [ ] Voice notes (record / play), private storage — decided Dec 2026, see §5.1
 - [ ] Day context: sunrise/sunset computed locally, weather via API (cached in `day_context`)
 - [ ] Real-light background + glow / wear-in shaders with low-end fallback
 - [ ] Home-screen widget showing the grid (Android + iOS)
