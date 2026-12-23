@@ -51,6 +51,10 @@ app.*.map.json
 *.env.json
 !env.example.json
 
+# The Firebase projects' files (push); see README.
+google-services.json
+GoogleService-Info.plist
+
 # Generated localizations (rebuilt by `flutter gen-l10n` / `flutter pub get`)
 /lib/l10n/gen/
 
