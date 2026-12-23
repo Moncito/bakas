@@ -44,6 +44,15 @@
             android:value="2" />
         <!-- PostHog is set up from Dart (main.dart), only when a key is set. -->
         <meta-data android:name="com.posthog.posthog.AUTO_INIT" android:value="false" />
+        <!-- Push: no Firebase address until "Friends' activity" is on. -->
+        <meta-data android:name="firebase_messaging_auto_init_enabled" android:value="false" />
+        <meta-data android:name="firebase_messaging_installation_id_enabled" android:value="true" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_icon"
+            android:resource="@mipmap/ic_launcher_monochrome" />
+        <meta-data
+            android:name="com.google.firebase.messaging.default_notification_channel_id"
+            android:value="friends" />
         <!-- flutter_local_notifications: show scheduled reminders, and
              reschedule them after a reboot or app update. -->
         <receiver android:exported="false" android:name="com.dexterous.flutterlocalnotifications.ScheduledNotificationReceiver" />

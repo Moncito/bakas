@@ -5,6 +5,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Push needs the Firebase project's file, which isn't in git (README).
+// Without it the app builds and runs, only without push.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 android {
     namespace = "com.blacksaint.bakas"
     compileSdk = flutter.compileSdkVersion

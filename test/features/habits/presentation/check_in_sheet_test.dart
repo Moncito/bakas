@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/db/app_database.dart';
+import 'package:bakas/core/db/daos/settings_dao.dart';
 import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/db/tables/profiles.dart';
 import 'package:bakas/core/db/tables/shared_photos.dart';
@@ -467,6 +468,12 @@ void main() {
       expect(row.photoPath, 'photos/test-0.jpg');
       expect(row.uploadedAt, isNull);
       expect(analytics.names, contains(AnalyticsEvent.checkInShared));
+      // "Friends' activity" is offered once Today is back.
+      final prompt = await tester.runAsync(
+        () =>
+            db.settingsDao.watchValue(SettingsKeys.friendsActivityPrompt).first,
+      );
+      expect(prompt, 'due');
     });
 
     testWidgets('on: a real upload failure opens Upload failed over '

@@ -74,6 +74,20 @@ git add 'test/**/goldens/ci/*.png' && git commit -m "test: update CI goldens"
 Don't commit `goldens/ci` images generated on macOS — Linux anti-aliases differently, so CI
 would fail.
 
+## Push notifications (Firebase)
+
+Android only for now (PROJECT_PLAN.md §5.1). Without these the app runs, just without push.
+
+1. Firebase project `bakas-dev` → Android app `com.blacksaint.bakas` → put its
+   `google-services.json` in `android/app/` (gitignored).
+2. Project settings → Service accounts → *Generate new private key*. Paste the file's contents into
+   Supabase `bakas-dev` → Edge Functions → Secrets as `FIREBASE_SERVICE_ACCOUNT`. Never commit it.
+3. Once per Supabase project, tell the trigger where the function is:
+   `select vault.create_secret('https://<ref>.supabase.co', 'project_url');`
+
+The function is `supabase/functions/push`, deployed without JWT checks (each call needs an event's
+one-time id). Its tests: `node --test supabase/functions/push/push_test.ts` (Node 24+).
+
 ## Supabase (bakas-dev)
 
 Schema lives in [`supabase/migrations/`](supabase/migrations/) — the single source of truth, no ORM.

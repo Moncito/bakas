@@ -17,6 +17,7 @@ import '../core/db/test_database.dart';
 import '../helpers/fake_auth_repository.dart';
 import '../helpers/fake_friends_repository.dart';
 import '../helpers/fake_place.dart';
+import '../helpers/fake_push.dart';
 import '../helpers/fake_voice.dart';
 import '../helpers/pump_app.dart';
 
@@ -273,6 +274,8 @@ void main() {
             database: db,
             friends: _friends(posts: screen.name == 'FeedPosts'),
             clock: () => DateTime(2026, 12, 6, variant.hour),
+            // With Settings › "Friends' activity".
+            push: FakePush(),
             splash: splash,
             reduceMotion: !splash,
             settle: !splash,

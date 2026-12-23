@@ -2,7 +2,8 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:timezone/timezone.dart' as tz;
 
-/// The phone's notifications, for the daily reminder. Faked in tests.
+/// The phone's notifications: the daily reminder, and the Android channels
+/// push notifications arrive on. Faked in tests.
 abstract interface class LocalNotifications {
   /// Asks to show notifications (the system prompt the first time). Returns
   /// whether they're allowed.
@@ -19,6 +20,14 @@ abstract interface class LocalNotifications {
 
   /// Cancels every scheduled reminder.
   Future<void> cancelReminders();
+
+  /// Makes the Android channels for friends' activity, or renames them: one
+  /// with sound, and one without for the night. The `push` Edge Function
+  /// picks between them by id.
+  Future<void> createFriendsChannels({
+    required String name,
+    required String quietName,
+  });
 }
 
 /// Reminder ids: one per day ahead, so replacing them is a fixed range.
@@ -96,6 +105,29 @@ class PluginNotifications implements LocalNotifications {
     for (var i = 0; i < _maxReminders; i++) {
       await _plugin.cancel(id: _firstReminderId + i);
     }
+  }
+
+  @override
+  Future<void> createFriendsChannels({
+    required String name,
+    required String quietName,
+  }) async {
+    final android = _plugin
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+    await android?.createNotificationChannel(
+      AndroidNotificationChannel('friends', name),
+    );
+    await android?.createNotificationChannel(
+      AndroidNotificationChannel(
+        'friends_quiet',
+        quietName,
+        importance: Importance.low,
+        playSound: false,
+        enableVibration: false,
+      ),
+    );
   }
 }
 

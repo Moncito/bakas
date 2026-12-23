@@ -12,6 +12,9 @@ class FakeNotifications implements LocalNotifications {
   String? body;
   int cancels = 0;
 
+  /// The Android channels for friends' activity, with and without sound.
+  List<String> friendsChannels = [];
+
   @override
   Future<bool> requestPermission() async {
     permissionRequests++;
@@ -28,6 +31,14 @@ class FakeNotifications implements LocalNotifications {
     scheduled = [...times];
     this.title = title;
     this.body = body;
+  }
+
+  @override
+  Future<void> createFriendsChannels({
+    required String name,
+    required String quietName,
+  }) async {
+    friendsChannels = [name, quietName];
   }
 
   @override

@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/router/app_router.dart';
+import 'package:bakas/core/router/stays_open.dart';
 import 'package:bakas/core/settings/app_language.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/core/utils/today.dart';
@@ -57,30 +58,11 @@ final Provider<void> homeWidgetSyncProvider = Provider<void>((ref) {
   );
 });
 
-/// Screens a tap on the widget doesn't close: something unsaved may be on
-/// them, or they lead to Today by themselves.
-const Set<AppRoute> _staysOpen = {
-  AppRoute.splash,
-  AppRoute.username,
-  AppRoute.firstHabit,
-  AppRoute.firstSquare,
-  AppRoute.permissions,
-  AppRoute.checkIn,
-  AppRoute.camera,
-  AppRoute.voiceRecord,
-  AppRoute.placeIntro,
-  AppRoute.night,
-  AppRoute.createHabit,
-  AppRoute.editHabit,
-  AppRoute.editProfile,
-};
-
 /// Opens Today when the widget is tapped. Watched by the app root.
 final Provider<void> homeWidgetTapsProvider = Provider<void>((ref) {
   final taps = ref.watch(phoneHomeWidgetProvider).taps.listen((_) {
     final router = ref.read(appRouterProvider);
-    final open = AppRoute.values.asNameMap()[router.state.topRoute?.name];
-    if (_staysOpen.contains(open)) return;
+    if (router.staysOpen) return;
     router.goNamed(AppRoute.home.name);
   });
   ref.onDispose(taps.cancel);
