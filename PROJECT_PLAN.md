@@ -247,8 +247,19 @@ streak; medium adds "2 of 3 done today". No habit names, notes, photos or moods,
 the screen sees it. A tap opens Today (not over an open check-in); checking in from the widget is a
 later roadmap item. The app works out the next 31 days in Dart and shares them on the phone only
 (App Group `group.com.blacksaint.bakas` on iOS), so the widget moves on at midnight while Bakas is
-closed; Android may take up to an hour. Signing out empties it. `home_widget` needs iOS 14, so
-that is the app's minimum.
+closed; Android may take up to an hour. Signing out empties it. `home_widget` needs iOS 14 (push
+has since raised the app's minimum to 15).
+
+Push (decided Dec 2026): two notifications, both things people do toward you: "Ana grooved your
+photo" (later grooves on that photo update it: "Ana and 2 others…") and "Ana started following
+you". Each person tells you once per photo or follow. Not for friends' new photos. The phone's
+permission prompt appears once, on Today after the first photo shared with friends; Settings ›
+"Friends' activity" turns it on or off. No sound from 10 PM to 7 AM where the phone is. They carry
+the person's name and nothing about habits, notes, moods or photos. A database trigger calls the
+`push` Edge Function, which sends through Firebase; `push_devices` holds each phone's Firebase
+Installation ID, language and UTC offset. Nothing shows while Bakas is open. **Android only until
+Sainty joins the paid Apple Developer Program**; then iOS needs the push entitlement, an APNs key in
+Firebase and `GoogleService-Info.plist`. The privacy policy must mention Google (and Apple).
 
 ### 5.2 Offline-first sync
 
@@ -459,7 +470,7 @@ Each task needs acceptance criteria written as Given / When / Then before coding
 - [ ] Day context: sunset computed locally, place, weather via API — decided Dec 2026, see §5.1
 - [ ] Real-light background with low-end fallback — decided Dec 2026, see §5.1 (wear-in deferred)
 - [ ] Home-screen widget showing the grid (Android + iOS) — decided Dec 2026, see §5.1
-- [ ] Push notifications via FCM
+- [ ] Push notifications via FCM — decided Dec 2026, see §5.1 (iPhone waits for the paid Apple account)
 
 ### M6 — v2 AI & growth
 - [ ] Voice → Taglish transcript (Edge Function)
