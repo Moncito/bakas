@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bakas/core/analytics/analytics.dart';
 import 'package:bakas/core/analytics/analytics_consent.dart';
+import 'package:bakas/core/notifications/push_messaging.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/settings/low_data_mode.dart';
 import 'package:bakas/core/theme/app_theme.dart';
@@ -9,6 +10,7 @@ import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/theme/typography.dart';
 import 'package:bakas/features/auth/data/auth_repository.dart';
 import 'package:bakas/features/auth/presentation/auth_messages.dart';
+import 'package:bakas/features/community/data/friends_activity.dart';
 import 'package:bakas/features/community/data/friends_providers.dart';
 import 'package:bakas/features/profile/presentation/export_data.dart';
 import 'package:bakas/features/reminders/data/reminders.dart';
@@ -22,10 +24,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Settings (v1 prototype): low-data mode, importing past photos, the daily
-/// reminder, "Friends can see my grid", sharing anonymous usage, the
-/// ACCOUNT section and ABOUT (community guidelines); PRIVACY also opens
-/// Blocked people. The prototype's other rows (night mode, language) arrive
-/// with their features.
+/// reminder, friends' activity, "Friends can see my grid", sharing anonymous
+/// usage, the ACCOUNT section and ABOUT (community guidelines); PRIVACY also
+/// opens Blocked people. The prototype's other rows (night mode, language)
+/// arrive with their features.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -79,7 +81,11 @@ class SettingsScreen extends ConsumerWidget {
             const SizedBox(height: 14),
             SettingsGroup(
               title: l10n.settingsReminders,
-              rows: const [DailyReminderRow()],
+              rows: [
+                const DailyReminderRow(),
+                if (ref.watch(pushAvailableProvider).value ?? false)
+                  const FriendsActivityRow(),
+              ],
             ),
             const SizedBox(height: 14),
             SettingsGroup(
@@ -349,6 +355,94 @@ class _DailyReminderRowState extends ConsumerState<DailyReminderRow> {
                   ],
                 ),
               ),
+            ),
+          ),
+        ),
+        if (_denied)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, Spacing.smd),
+            child: AuthErrorText(l10n.settingsReminderOffDenied),
+          ),
+      ],
+    );
+  }
+}
+
+/// "Friends' activity": notifications when someone grooves the user's photo
+/// or follows them. Turning it on asks the phone for notifications. Not in
+/// the prototype (decided Dec 2026); only where push works.
+class FriendsActivityRow extends ConsumerStatefulWidget {
+  const FriendsActivityRow({super.key});
+
+  @override
+  ConsumerState<FriendsActivityRow> createState() => _FriendsActivityRowState();
+}
+
+class _FriendsActivityRowState extends ConsumerState<FriendsActivityRow> {
+  bool _denied = false;
+
+  Future<void> _toggle(bool on) async {
+    unawaited(HapticFeedback.selectionClick());
+    final activity = ref.read(friendsActivityProvider);
+    var denied = false;
+    if (on) {
+      denied = !await activity.turnOn();
+    } else {
+      await activity.turnOff();
+    }
+    if (mounted) setState(() => _denied = denied);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final p = context.palette;
+    final textTheme = Theme.of(context).textTheme;
+    final enabled = ref.watch(friendsActivityEnabledProvider);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        MergeSemantics(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        l10n.settingsFriendsActivity,
+                        style: textTheme.bodyMedium!.copyWith(
+                          fontWeight: FontWeight.w500,
+                          fontVariations: const [FontVariation.weight(500)],
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        l10n.settingsFriendsActivityDetail,
+                        style: textTheme.labelMedium!.copyWith(
+                          color: p.inkBody,
+                          letterSpacing: 0,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: Spacing.sm),
+                Switch(
+                  value: enabled ?? false,
+                  onChanged: enabled == null ? null : _toggle,
+                  activeTrackColor: p.success,
+                  activeThumbColor: p.switchThumb,
+                  inactiveTrackColor: p.handle,
+                  inactiveThumbColor: p.switchThumb,
+                  trackOutlineColor: const WidgetStatePropertyAll(
+                    Colors.transparent,
+                  ),
+                ),
+              ],
             ),
           ),
         ),

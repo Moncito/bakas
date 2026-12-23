@@ -1271,6 +1271,22 @@
   "@settingsReminderOffDenied": {
     "description": "Shown when the phone doesn't allow notifications."
   },
+  "settingsFriendsActivity": "Friends’ activity",
+  "@settingsFriendsActivity": {
+    "description": "Settings row: the switch for notifications about grooves and new followers."
+  },
+  "settingsFriendsActivityDetail": "When someone grooves your photo or follows you",
+  "@settingsFriendsActivityDetail": {
+    "description": "Line under the Friends' activity switch."
+  },
+  "friendsActivityChannel": "Friends’ activity",
+  "@friendsActivityChannel": {
+    "description": "Name of the grooves-and-followers notification category in Android settings."
+  },
+  "friendsActivityQuietChannel": "Friends’ activity at night",
+  "@friendsActivityQuietChannel": {
+    "description": "Name of the silent, 10 PM to 7 AM version of that category in Android settings."
+  },
   "settingsReminderChangeTime": "Change reminder time",
   "@settingsReminderChangeTime": {
     "description": "Screen-reader hint: tapping the row changes the time."

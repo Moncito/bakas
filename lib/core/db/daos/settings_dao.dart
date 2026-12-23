@@ -23,6 +23,17 @@ abstract final class SettingsKeys {
   /// data too (on if unset: Wi-Fi only).
   static const String lowDataMode = 'lowData.enabled';
 
+  /// Settings › "Friends' activity": `true` or `false` (off if unset).
+  static const String friendsActivity = 'friendsActivity.enabled';
+
+  /// The one-time offer of "Friends' activity": `due` after the first
+  /// shared photo, `done` once made.
+  static const String friendsActivityPrompt = 'friendsActivity.prompt';
+
+  /// This phone's Firebase Installation ID while the server may have it;
+  /// empty otherwise.
+  static const String pushFid = 'push.fid';
+
   /// `true` once voice notes were explained, before the microphone prompt.
   static const String voiceExplained = 'voice.explained';
 
@@ -41,6 +52,12 @@ class SettingsDao extends DatabaseAccessor<AppDatabase>
     final query = select(settings)..where((s) => s.key.equals(key));
     return query.watchSingleOrNull().map((row) => row?.value);
   }
+
+  /// Stores [value] under [key] unless it already has one.
+  Future<void> setIfUnset(String key, String value) => into(settings).insert(
+    SettingsCompanion.insert(key: key, value: value),
+    mode: InsertMode.insertOrIgnore,
+  );
 
   /// Stores [value] under [key], replacing any earlier value.
   Future<void> setValue(String key, String value) => into(

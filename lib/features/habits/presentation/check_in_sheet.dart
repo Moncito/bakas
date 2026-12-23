@@ -18,6 +18,7 @@ import 'package:bakas/core/theme/typography.dart';
 import 'package:bakas/core/utils/hex_color.dart';
 import 'package:bakas/core/utils/today.dart';
 import 'package:bakas/features/community/data/communities_providers.dart';
+import 'package:bakas/features/community/data/friends_activity.dart';
 import 'package:bakas/features/community/data/friends_providers.dart';
 import 'package:bakas/features/habits/presentation/home_providers.dart';
 import 'package:bakas/l10n/l10n.dart';
@@ -276,6 +277,7 @@ class _CheckInSheetState extends ConsumerState<CheckInSheet> {
         communityIds: communities,
       );
       ref.track(AnalyticsEvent.checkInShared);
+      unawaited(ref.read(friendsActivityProvider).photoShared());
       if (communities.isNotEmpty) {
         ref.track(AnalyticsEvent.checkInSharedToCommunities, {
           'count': communities.length,
