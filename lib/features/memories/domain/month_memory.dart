@@ -72,29 +72,39 @@ class MonthMemory {
 /// How far back an "On this day" card looks.
 enum OnThisDayGap { year, month, week }
 
-/// The day an "On this day" card shows: the same day a year, a month or a
-/// week ago, in that order — the first one with something left on it.
+/// The day an "On this day" card shows: the same day in a past year (the
+/// most recent first), a month or a week ago, in that order — the first one
+/// with something left on it.
 @immutable
 class OnThisDay {
   const OnThisDay({
     required this.gap,
     required this.date,
     required this.memory,
+    this.years = 0,
   });
 
   final OnThisDayGap gap;
+
+  /// How many years ago, for [OnThisDayGap.year].
+  final int years;
   final LocalDate date;
   final DayMemory memory;
 
-  /// The days to look at for [today], most wanted first.
-  static List<(OnThisDayGap, LocalDate)> candidates(LocalDate today) => [
-    (OnThisDayGap.year, monthsBefore(today, 12)),
+  /// The days to look at for [today], most wanted first, back to the year
+  /// of the [first] memory.
+  static List<(OnThisDayGap, LocalDate)> candidates(
+    LocalDate today, {
+    required LocalDate first,
+  }) => [
+    for (var years = 1; years <= today.year - first.year; years++)
+      (OnThisDayGap.year, monthsBefore(today, 12 * years)),
     (OnThisDayGap.month, monthsBefore(today, 1)),
     (OnThisDayGap.week, today.addDays(-7)),
   ];
 
   /// The card's line: the day's first note, or else its habits
-  /// ("Morning run · Read").
+  /// ("Morning run · Read"). Empty on a day with only imported photos.
   String get line => memory.notes.isNotEmpty
       ? memory.notes.first.text
       : memory.habits.map((h) => h.name).join(' · ');

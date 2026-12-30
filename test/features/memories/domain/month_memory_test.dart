@@ -84,13 +84,21 @@ void main() {
   });
 
   group('OnThisDay.candidates', () {
-    test('a year, a month, then a week ago', () {
+    test('past years from the most recent, a month, then a week ago', () {
       expect(
         [
-          for (final (gap, date) in OnThisDay.candidates(_d('2026-12-06')))
+          for (final (gap, date) in OnThisDay.candidates(
+            _d('2026-12-06'),
+            first: _d('2024-12-31'),
+          ))
             '${gap.name} ${date.iso}',
         ],
-        ['year 2025-12-06', 'month 2026-11-06', 'week 2026-11-29'],
+        [
+          'year 2025-12-06',
+          'year 2024-12-06',
+          'month 2026-11-06',
+          'week 2026-11-29',
+        ],
       );
     });
   });

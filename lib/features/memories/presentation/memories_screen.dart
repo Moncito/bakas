@@ -6,8 +6,10 @@ import 'package:bakas/core/theme/tokens.dart';
 import 'package:bakas/core/theme/typography.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/core/utils/today.dart';
+import 'package:bakas/features/memories/data/on_this_day_notices.dart';
 import 'package:bakas/features/memories/domain/month_memory.dart';
 import 'package:bakas/features/memories/presentation/memories_providers.dart';
+import 'package:bakas/features/memories/presentation/on_this_day_offer.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:bakas/shared/widgets/bakas_button.dart';
 import 'package:bakas/shared/widgets/bakas_card.dart';
@@ -45,7 +47,9 @@ class MemoriesScreen extends ConsumerWidget {
       body: SafeArea(
         bottom: false,
         child: switch (first) {
-          AsyncData(value: final first?) => _Memories(first: first),
+          AsyncData(value: final first?) => OnThisDayOffer(
+            child: _Memories(first: first),
+          ),
           AsyncData() => const _EmptyMemories(),
           _ => const SizedBox.expand(),
         },
@@ -143,7 +147,10 @@ class _MemoriesState extends ConsumerState<_Memories> {
               Spacing.md,
               0,
             ),
-            child: _OnThisDayCard(day: onThisDay),
+            child: _OnThisDayCard(
+              day: onThisDay,
+              onOpened: ref.read(onThisDayNoticesProvider).memoryOpened,
+            ),
           ),
         Padding(
           padding: const EdgeInsets.fromLTRB(
@@ -202,9 +209,10 @@ void _openDay(BuildContext context, LocalDate day) {
 }
 
 class _OnThisDayCard extends StatelessWidget {
-  const _OnThisDayCard({required this.day});
+  const _OnThisDayCard({required this.day, required this.onOpened});
 
   final OnThisDay day;
+  final VoidCallback onOpened;
 
   @override
   Widget build(BuildContext context) {
@@ -215,14 +223,14 @@ class _OnThisDayCard extends StatelessWidget {
       l10n.localeName,
     ).format(day.date.toDateTime());
     final label = switch (day.gap) {
-      OnThisDayGap.year => l10n.memoriesYearAgo,
+      OnThisDayGap.year => l10n.memoriesYearsAgo(day.years),
       OnThisDayGap.month => l10n.memoriesMonthAgo,
       OnThisDayGap.week => l10n.memoriesWeekAgo,
     };
     // "Your first 5K" → "Your first 5K." before the date.
     var line = day.line.trim();
     if (line.endsWith('.')) line = line.substring(0, line.length - 1);
-    if (!RegExp(r'[!?…]$').hasMatch(line)) line = '$line.';
+    if (line.isNotEmpty && !RegExp(r'[!?…]$').hasMatch(line)) line = '$line.';
 
     return Semantics(
       container: true,
@@ -233,7 +241,10 @@ class _OnThisDayCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(Radii.card),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => _openDay(context, day.date),
+          onTap: () {
+            _openDay(context, day.date);
+            onOpened();
+          },
           // At least the prototype's height; taller with large text.
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: onThisDayHeight),
@@ -256,7 +267,9 @@ class _OnThisDayCard extends StatelessWidget {
                           ),
                           const SizedBox(height: Spacing.xs),
                           Text(
-                            l10n.memoriesCardLine(line, date),
+                            line.isEmpty
+                                ? '$date.'
+                                : l10n.memoriesCardLine(line, date),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                             style: context.bakasText.memoryNote.copyWith(

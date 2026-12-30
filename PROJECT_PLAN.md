@@ -261,6 +261,14 @@ Installation ID, language and UTC offset. Nothing shows while Bakas is open. **A
 Sainty joins the paid Apple Developer Program**; then iOS needs the push entitlement, an APNs key in
 Firebase and `GoogleService-Info.plist`. The privacy policy must mention Google (and Apple).
 
+"On this day" (decided Dec 2026): the Memories card looks back to any past year, then a month, then a
+week. Notifications, made on the phone (offline, both platforms), bring back the same date in a past
+year, or last month if that day has a photo or note (at most one of those a week); never last week,
+and never a day marked Rough. They come at 9 AM and never say what was left ("A year ago today, you
+left a bakas. Step back in."); a tap opens the day. Off until turned on: offered once, back in
+Memories after a day is first opened from the card, and in Settings › "On this day". Scheduled 30 days
+ahead and refreshed whenever Bakas opens. No card on Today (not designed).
+
 ### 5.2 Offline-first sync
 
 - All writes go to Drift first, then a sync queue pushes to Supabase when online.
@@ -475,7 +483,7 @@ Each task needs acceptance criteria written as Given / When / Then before coding
 ### M6 — v2 AI & growth
 - [ ] Voice → Taglish transcript (Edge Function)
 - [ ] Ask-your-past (embeddings + LLM via Edge Function), with privacy rules from §5.1
-- [ ] "On this day" resurfacing
+- [ ] "On this day" resurfacing — decided Dec 2026, see §5.1
 - [ ] Bakas Wrapped (year-in-review, shareable to IG / TikTok)
 - [ ] Bakas Pro entitlement + store billing
 

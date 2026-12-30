@@ -886,9 +886,35 @@
   "@memoriesTitle": {
     "description": "Memories tab heading."
   },
-  "memoriesYearAgo": "On this day · 1 year ago",
-  "@memoriesYearAgo": {
-    "description": "Label on the On-this-day card (shown in capitals)."
+  "memoriesYearsAgo": "On this day · {years, plural, =1{1 year} other{{years} years}} ago",
+  "@memoriesYearsAgo": {
+    "description": "Label on the On-this-day card (shown in capitals).",
+    "placeholders": {"years": {"type": "int"}}
+  },
+  "onThisDayNoticeTitle": "On this day",
+  "@onThisDayNoticeTitle": {
+    "description": "Title of the notification about a memory from the same date, and its category in Android settings."
+  },
+  "onThisDayNoticeYears": "{years, plural, =1{A year} other{{years} years}} ago today, you left a bakas. Step back in.",
+  "@onThisDayNoticeYears": {
+    "description": "Notification about the same date in a past year. Never says what was left: it shows on the lock screen.",
+    "placeholders": {"years": {"type": "int"}}
+  },
+  "onThisDayNoticeMonth": "A month ago today, you left a bakas. Step back in.",
+  "@onThisDayNoticeMonth": {
+    "description": "Notification about the same date last month."
+  },
+  "onThisDayTurnedOn": "Bakas will tell you when there’s a day to step back into. Change it in Settings.",
+  "@onThisDayTurnedOn": {
+    "description": "Message in Memories after On-this-day notifications were turned on by the one-time offer."
+  },
+  "settingsOnThisDay": "On this day",
+  "@settingsOnThisDay": {
+    "description": "Settings row: the switch for notifications about memories from the same date."
+  },
+  "settingsOnThisDayDetail": "When there’s a memory to step back into",
+  "@settingsOnThisDayDetail": {
+    "description": "Line under the On this day switch."
   },
   "memoriesMonthAgo": "On this day · 1 month ago",
   "@memoriesMonthAgo": {

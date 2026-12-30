@@ -9,6 +9,7 @@ import 'package:bakas/core/notifications/push_devices.dart';
 import 'package:bakas/core/notifications/push_messaging.dart';
 import 'package:bakas/core/router/app_route.dart';
 import 'package:bakas/core/router/app_router.dart';
+import 'package:bakas/core/router/outside_opener.dart';
 import 'package:bakas/core/router/stays_open.dart';
 import 'package:bakas/core/settings/app_language.dart';
 import 'package:bakas/core/theme/ambient_mode.dart';
@@ -214,42 +215,11 @@ final Provider<void> pushRegistrationProvider = Provider<void>((ref) {
 
 /// Opens what a tapped notification is about. Watched by the app root.
 final Provider<void> pushTapsProvider = Provider<void>((ref) {
-  VoidCallback? stopWaiting;
-
-  void open(PushTarget target) {
-    stopWaiting?.call();
-    stopWaiting = null;
-    final router = ref.read(appRouterProvider);
-    void go() => router.goNamed(
-      target.route.name,
-      pathParameters: target.pathParameters,
-    );
-    // The tap started the app: after Splash.
-    if (router.openRoute case null || AppRoute.splash) {
-      final delegate = router.routerDelegate;
-      void listener() {
-        if (router.openRoute case null || AppRoute.splash) return;
-        stopWaiting?.call();
-        stopWaiting = null;
-        // Not while the router is still telling its listeners.
-        scheduleMicrotask(() {
-          if (!router.staysOpen) go();
-        });
-      }
-
-      delegate.addListener(listener);
-      stopWaiting = () => delegate.removeListener(listener);
-    } else if (!router.staysOpen) {
-      go();
-    }
-  }
-
+  final opener = OutsideOpener(ref);
   final taps = ref.watch(pushMessagingProvider).taps.listen((data) {
     final target = pushTarget(data);
-    if (target != null) open(target);
+    if (target == null) return;
+    opener.open(target.route, pathParameters: target.pathParameters);
   });
-  ref.onDispose(() {
-    unawaited(taps.cancel());
-    stopWaiting?.call();
-  });
+  ref.onDispose(taps.cancel);
 });

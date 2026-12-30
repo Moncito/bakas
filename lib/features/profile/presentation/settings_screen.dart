@@ -12,6 +12,7 @@ import 'package:bakas/features/auth/data/auth_repository.dart';
 import 'package:bakas/features/auth/presentation/auth_messages.dart';
 import 'package:bakas/features/community/data/friends_activity.dart';
 import 'package:bakas/features/community/data/friends_providers.dart';
+import 'package:bakas/features/memories/data/on_this_day_notices.dart';
 import 'package:bakas/features/profile/presentation/export_data.dart';
 import 'package:bakas/features/reminders/data/reminders.dart';
 import 'package:bakas/features/reminders/domain/reminder_schedule.dart';
@@ -24,10 +25,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 /// Settings (v1 prototype): low-data mode, importing past photos, the daily
-/// reminder, friends' activity, "Friends can see my grid", sharing anonymous
-/// usage, the ACCOUNT section and ABOUT (community guidelines); PRIVACY also
-/// opens Blocked people. The prototype's other rows (night mode, language)
-/// arrive with their features.
+/// reminder, "On this day", friends' activity, "Friends can see my grid",
+/// sharing anonymous usage, the ACCOUNT section and ABOUT (community
+/// guidelines); PRIVACY also opens Blocked people. The prototype's other
+/// rows (night mode, language) arrive with their features.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -83,6 +84,7 @@ class SettingsScreen extends ConsumerWidget {
               title: l10n.settingsReminders,
               rows: [
                 const DailyReminderRow(),
+                const OnThisDayRow(),
                 if (ref.watch(pushAvailableProvider).value ?? false)
                   const FriendsActivityRow(),
               ],
@@ -371,24 +373,75 @@ class _DailyReminderRowState extends ConsumerState<DailyReminderRow> {
 /// "Friends' activity": notifications when someone grooves the user's photo
 /// or follows them. Turning it on asks the phone for notifications. Not in
 /// the prototype (decided Dec 2026); only where push works.
-class FriendsActivityRow extends ConsumerStatefulWidget {
+class FriendsActivityRow extends ConsumerWidget {
   const FriendsActivityRow({super.key});
 
   @override
-  ConsumerState<FriendsActivityRow> createState() => _FriendsActivityRowState();
+  Widget build(BuildContext context, WidgetRef ref) {
+    final activity = ref.watch(friendsActivityProvider);
+    return _NotificationSwitchRow(
+      label: context.l10n.settingsFriendsActivity,
+      detail: context.l10n.settingsFriendsActivityDetail,
+      enabled: ref.watch(friendsActivityEnabledProvider),
+      turnOn: activity.turnOn,
+      turnOff: activity.turnOff,
+    );
+  }
 }
 
-class _FriendsActivityRowState extends ConsumerState<FriendsActivityRow> {
+/// "On this day": notifications when there's a memory from the same date to
+/// step back into (off until turned on).
+class OnThisDayRow extends ConsumerWidget {
+  const OnThisDayRow({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final notices = ref.watch(onThisDayNoticesProvider);
+    return _NotificationSwitchRow(
+      label: context.l10n.settingsOnThisDay,
+      detail: context.l10n.settingsOnThisDayDetail,
+      enabled: ref.watch(onThisDayEnabledProvider),
+      turnOn: notices.turnOn,
+      turnOff: notices.turnOff,
+    );
+  }
+}
+
+/// A labelled switch for one kind of notification. Turning it on asks the
+/// phone first, and says so under the row when it isn't allowed.
+class _NotificationSwitchRow extends StatefulWidget {
+  const _NotificationSwitchRow({
+    required this.label,
+    required this.detail,
+    required this.enabled,
+    required this.turnOn,
+    required this.turnOff,
+  });
+
+  final String label;
+  final String detail;
+
+  /// Null while loading.
+  final bool? enabled;
+
+  /// Returns false if the phone doesn't allow notifications.
+  final Future<bool> Function() turnOn;
+  final Future<void> Function() turnOff;
+
+  @override
+  State<_NotificationSwitchRow> createState() => _NotificationSwitchRowState();
+}
+
+class _NotificationSwitchRowState extends State<_NotificationSwitchRow> {
   bool _denied = false;
 
   Future<void> _toggle(bool on) async {
     unawaited(HapticFeedback.selectionClick());
-    final activity = ref.read(friendsActivityProvider);
     var denied = false;
     if (on) {
-      denied = !await activity.turnOn();
+      denied = !await widget.turnOn();
     } else {
-      await activity.turnOff();
+      await widget.turnOff();
     }
     if (mounted) setState(() => _denied = denied);
   }
@@ -398,7 +451,7 @@ class _FriendsActivityRowState extends ConsumerState<FriendsActivityRow> {
     final l10n = context.l10n;
     final p = context.palette;
     final textTheme = Theme.of(context).textTheme;
-    final enabled = ref.watch(friendsActivityEnabledProvider);
+    final enabled = widget.enabled;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -413,7 +466,7 @@ class _FriendsActivityRowState extends ConsumerState<FriendsActivityRow> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        l10n.settingsFriendsActivity,
+                        widget.label,
                         style: textTheme.bodyMedium!.copyWith(
                           fontWeight: FontWeight.w500,
                           fontVariations: const [FontVariation.weight(500)],
@@ -421,7 +474,7 @@ class _FriendsActivityRowState extends ConsumerState<FriendsActivityRow> {
                       ),
                       const SizedBox(height: 2),
                       Text(
-                        l10n.settingsFriendsActivityDetail,
+                        widget.detail,
                         style: textTheme.labelMedium!.copyWith(
                           color: p.inkBody,
                           letterSpacing: 0,

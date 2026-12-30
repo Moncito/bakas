@@ -55,15 +55,26 @@ final StreamProviderFamily<MonthMemory, String> monthMemoryProvider =
       );
     });
 
-/// The "On this day" card: a year, a month or a week ago, whichever comes
-/// first with something left on it; null when none has.
+/// The "On this day" card: the same day in a past year, a month or a week
+/// ago, whichever comes first with something left on it; null when none has.
 final Provider<AsyncValue<OnThisDay?>> onThisDayProvider =
     Provider.autoDispose<AsyncValue<OnThisDay?>>((ref) {
       final today = ref.watch(todayProvider);
-      for (final (gap, date) in OnThisDay.candidates(today)) {
+      final firstMemory = ref.watch(firstMemoryDateProvider);
+      if (!firstMemory.hasValue) return const AsyncLoading();
+      final first = firstMemory.value;
+      if (first == null) return const AsyncData(null);
+      for (final (gap, date) in OnThisDay.candidates(today, first: first)) {
         switch (ref.watch(dayMemoryProvider(date.iso))) {
           case AsyncData(:final value) when !value.isEmpty:
-            return AsyncData(OnThisDay(gap: gap, date: date, memory: value));
+            return AsyncData(
+              OnThisDay(
+                gap: gap,
+                years: today.year - date.year,
+                date: date,
+                memory: value,
+              ),
+            );
           case AsyncData():
             continue;
           case AsyncError(:final error, :final stackTrace):
