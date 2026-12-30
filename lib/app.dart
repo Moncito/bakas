@@ -9,6 +9,7 @@ import 'package:bakas/core/theme/app_theme.dart';
 import 'package:bakas/core/theme/system_bars.dart';
 import 'package:bakas/features/community/data/friends_activity.dart';
 import 'package:bakas/features/home_widget/data/home_widget_sync.dart';
+import 'package:bakas/features/memories/data/on_this_day_notices.dart';
 import 'package:bakas/features/reminders/data/reminders.dart';
 import 'package:bakas/l10n/l10n.dart';
 import 'package:flutter/material.dart';
@@ -45,6 +46,9 @@ class BakasApp extends ConsumerWidget {
       ..watch(pushRegistrationProvider)
       ..watch(friendsActivityPromptProvider)
       ..watch(pushTapsProvider)
+      // Schedules "On this day" notifications; a tap on one opens its day.
+      ..watch(onThisDaySchedulerProvider)
+      ..watch(onThisDayTapsProvider)
       // Analytics and crash reports follow "Share anonymous usage".
       ..watch(analyticsSyncProvider);
     return MaterialApp.router(

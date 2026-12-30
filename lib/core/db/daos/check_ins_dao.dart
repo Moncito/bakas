@@ -110,6 +110,50 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
+  /// Every day [userId] left something on (a check-in or an imported
+  /// photo), by `yyyy-MM-dd`: whether it has a photo, a note or a voice
+  /// note, and whether it was marked Rough — on a check-in or in "How was
+  /// today?". Live; behind the "On this day" notifications.
+  Stream<Map<String, ({bool keepsake, bool rough})>> watchPastDays(
+    String userId,
+  ) {
+    final db = attachedDatabase;
+    return customSelect(
+      '''
+      SELECT day, MAX(keepsake) AS keepsake,
+        MAX(rough) OR EXISTS (
+          SELECT 1 FROM day_entries e
+          WHERE e.user_id = ?1 AND e.date = day AND e.mood = ?2
+        ) AS rough
+      FROM (
+        SELECT c.checked_date AS day,
+          (TRIM(COALESCE(c.note, '')) <> '' OR c.photo_path IS NOT NULL
+            OR c.voice_path IS NOT NULL) AS keepsake,
+          COALESCE(c.mood = ?2, 0) AS rough
+        FROM check_ins c JOIN habits h ON h.id = c.habit_id
+        WHERE c.user_id = ?1 AND c.deleted_at IS NULL AND c.frozen = 0
+          AND h.deleted_at IS NULL
+        UNION ALL
+        SELECT date, 1, 0 FROM imported_photos WHERE user_id = ?1
+      )
+      GROUP BY day
+      ''',
+      variables: [
+        Variable.withString(userId),
+        Variable.withInt(Mood.rough.index),
+      ],
+      readsFrom: {checkIns, habits, db.importedPhotos, db.dayEntries},
+    ).watch().map(
+      (rows) => {
+        for (final row in rows)
+          row.read<String>('day'): (
+            keepsake: row.read<bool>('keepsake'),
+            rough: row.read<bool>('rough'),
+          ),
+      },
+    );
+  }
+
   /// The stored voice note's path of [habitId] on [date], if any — even of
   /// an undone check-in, whose fields come back when it's checked in again.
   Future<String?> voicePathOf(String habitId, LocalDate date) =>

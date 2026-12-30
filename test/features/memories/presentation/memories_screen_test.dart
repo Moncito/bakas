@@ -208,6 +208,22 @@ void main() {
       expect(openDate(router), '2025-12-06');
     });
 
+    testWidgets('On this day goes back to older imported photos', (
+      tester,
+    ) async {
+      await checkIn(run, '2026-12-05');
+      await db.importedPhotosDao.addAll('u1', [
+        (photoPath: 'photos/old.jpg', takenAt: DateTime(2023, 12, 6, 9)),
+      ], newId: () => 'old');
+      final router = await open(tester);
+
+      expect(find.text('ON THIS DAY · 3 YEARS AGO'), findsOneWidget);
+      // Nothing written that day: just its date.
+      await tester.tap(find.text('Dec 6, 2023.'));
+      await tester.pumpAndSettle();
+      expect(openDate(router), '2023-12-06');
+    });
+
     testWidgets('On this day falls back to a month, then a week ago', (
       tester,
     ) async {

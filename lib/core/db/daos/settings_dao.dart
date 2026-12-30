@@ -30,6 +30,17 @@ abstract final class SettingsKeys {
   /// shared photo, `done` once made.
   static const String friendsActivityPrompt = 'friendsActivity.prompt';
 
+  /// Settings › "On this day": `true` or `false` (off if unset).
+  static const String onThisDay = 'onThisDay.enabled';
+
+  /// The one-time offer of "On this day" notifications: `due` after a day
+  /// was first opened from the card, `done` once made.
+  static const String onThisDayPrompt = 'onThisDay.prompt';
+
+  /// The days "a month ago" notifications came or are scheduled for,
+  /// `yyyy-MM-dd,yyyy-MM-dd` (at most one a week).
+  static const String onThisDayMonthNotices = 'onThisDay.monthNotices';
+
   /// This phone's Firebase Installation ID while the server may have it;
   /// empty otherwise.
   static const String pushFid = 'push.fid';
@@ -51,6 +62,12 @@ class SettingsDao extends DatabaseAccessor<AppDatabase>
   Stream<String?> watchValue(String key) {
     final query = select(settings)..where((s) => s.key.equals(key));
     return query.watchSingleOrNull().map((row) => row?.value);
+  }
+
+  /// The value stored under [key] now, or null.
+  Future<String?> value(String key) async {
+    final query = select(settings)..where((s) => s.key.equals(key));
+    return (await query.getSingleOrNull())?.value;
   }
 
   /// Stores [value] under [key] unless it already has one.

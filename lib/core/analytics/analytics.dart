@@ -22,6 +22,9 @@ abstract final class AnalyticsEvent {
 
   /// "Friends' activity" notifications turned on.
   static const String friendsActivityTurnedOn = 'friends_activity_turned_on';
+
+  /// "On this day" notifications turned on.
+  static const String onThisDayTurnedOn = 'on_this_day_turned_on';
   static const String dataExported = 'data_exported';
   static const String photosImported = 'photos_imported';
   static const String accountDeleted = 'account_deleted';
