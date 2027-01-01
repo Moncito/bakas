@@ -18,6 +18,7 @@ import 'package:bakas/features/community/presentation/community_screen.dart';
 import 'package:bakas/features/community/presentation/feed_screen.dart';
 import 'package:bakas/features/community/presentation/find_friends_screen.dart';
 import 'package:bakas/features/community/presentation/friend_profile_screen.dart';
+import 'package:bakas/features/community/presentation/shared_photos_screen.dart';
 import 'package:bakas/features/habits/presentation/check_in_done_screen.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
@@ -407,6 +408,12 @@ List<RouteBase> buildAppRoutes(GlobalKey<NavigatorState> rootKey) => [
                     name: AppRoute.blockedPeople.name,
                     parentNavigatorKey: rootKey,
                     builder: (context, state) => const BlockedPeopleScreen(),
+                  ),
+                  GoRoute(
+                    path: 'shared-photos',
+                    name: AppRoute.sharedPhotos.name,
+                    parentNavigatorKey: rootKey,
+                    builder: (context, state) => const SharedPhotosScreen(),
                   ),
                 ],
               ),

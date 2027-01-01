@@ -96,6 +96,10 @@ class SettingsScreen extends ConsumerWidget {
                 const FriendsSeeGridRow(),
                 const ShareUsageRow(),
                 SettingsRow(
+                  label: l10n.settingsSharedPhotos,
+                  onTap: () => context.pushNamed(AppRoute.sharedPhotos.name),
+                ),
+                SettingsRow(
                   label: l10n.settingsBlockedPeople,
                   onTap: () => context.pushNamed(AppRoute.blockedPeople.name),
                 ),

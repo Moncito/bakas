@@ -207,8 +207,15 @@ everyone. Sync only ever pulls the user's own rows.
 Feed (decided Dec 2026): a post is a check-in photo the user chose to share — a "Share this photo
 with friends" switch on the check-in sheet, shown only with a photo and off by default. It goes
 to the private `shared-photos` bucket and reaches the same people who can see the grid (so a
-private grid hides posts too); undoing the check-in hides the post. Followers react with a
+private grid hides posts too); undoing the check-in takes it back (below). Followers react with a
 groove. "Save" waits for a design; report / block (the card's ⋯) comes with its own task.
+
+Taking back a shared photo (decided Jan 2027): ⋯ › "Stop sharing" on the day's photo, or Settings ›
+"Photos you've shared" (online; also reaches photos shared from an earlier phone). Asked once, it
+deletes the post, its grooves and community shares, and the photo in Storage; the check-in, streak
+and the photo on the phone stay. Undoing the check-in or deleting the habit does the same. Queued on
+the phone (`photo_removals`), so it works offline and finishes on the next sync. Open reports outlive
+the post (reason and author, never the photo) until reviewed.
 
 Communities (decided Dec 2026): public groups about one kind of habit. We seed the list (migration
 `…_create_communities`); users only join and leave, and only member counts show, never who
@@ -473,6 +480,7 @@ Each task needs acceptance criteria written as Given / When / Then before coding
 ### M5 — v1.1 Social & richness
 - [ ] Follow / unfollow, public profile `/@username`
 - [ ] Feed of friends' shared check-ins; groove reaction (decided Dec 2026, §5.1); save — waits for a design
+- [ ] Take back a shared photo — decided Jan 2027, see §5.1
 - [ ] Low-data mode setting + Wi-Fi-only upload of shared photos (§6.3) — from M4
 - [ ] Report / block / hide + moderation queue + community guidelines (§6.2)
 - [ ] Communities (join, feed) — decided Dec 2026, see §5.1

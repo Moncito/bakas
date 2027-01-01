@@ -326,7 +326,7 @@ class _Photo extends StatelessWidget {
                 : CachedNetworkImage(
                     imageUrl: url,
                     // Signed URLs change; the photo doesn't.
-                    cacheKey: post.photoPath,
+                    cacheKey: photoCacheKey(post.id),
                     fit: BoxFit.cover,
                     placeholder: (_, _) => placeholder,
                     errorWidget: (_, _, _) => placeholder,

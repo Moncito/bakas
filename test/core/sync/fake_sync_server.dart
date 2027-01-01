@@ -207,4 +207,29 @@ class FakeSyncServer implements SyncRemote {
     }
     (communityPosts[postId] ??= {}).addAll(communityIds);
   }
+
+  /// When set, taking photos back throws it.
+  Exception? removeFailWith;
+
+  /// Every removal that went through: the habit and day, null for all days.
+  final List<(String, String?)> removals = [];
+
+  @override
+  Future<void> removeSharedPhotos({
+    required String userId,
+    required String habitId,
+    String? date,
+  }) async {
+    _check();
+    if (removeFailWith case final error?) throw error;
+    removals.add((habitId, date));
+    posts.removeWhere(
+      (id, p) =>
+          p['habit_id'] == habitId &&
+          (date == null || p['checked_date'] == date),
+    );
+    uploads.removeWhere(
+      (path, _) => path.startsWith('$userId/${habitId}_${date ?? ''}'),
+    );
+  }
 }

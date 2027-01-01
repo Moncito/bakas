@@ -119,6 +119,11 @@ final List<_Screen> _screens = [
     location: '/profile/settings/blocked',
     status: signedInStatus,
   ),
+  (
+    name: 'SharedPhotos',
+    location: '/profile/settings/shared-photos',
+    status: signedInStatus,
+  ),
   (name: 'EditProfile', location: '/profile/edit', status: signedInStatus),
   (name: 'Night', location: '/night', status: signedInStatus),
   (
@@ -192,6 +197,14 @@ FakeFriendsRepository _friends({bool posts = false}) {
       PublicProfile(userId: 'jun', username: 'jun_delacruz'),
     ],
     blockedIds: ['jun'],
+    shared: [
+      SharedPost(
+        id: 'mine',
+        habitId: 'h1',
+        habitName: 'Morning run',
+        date: LocalDate.parse('2026-12-05'),
+      ),
+    ],
     following: {bea.userId},
     posts: [if (posts) ...feedPosts],
     grids: {
@@ -232,15 +245,23 @@ void main() {
     db = openTestDatabase();
     await seedDemoData(db, today: LocalDate.parse('2026-12-06'), userId: 'u1');
     habit = (await db.select(db.habits).get()).first.id;
-    // A voice note, a place and its weather on the Day screen.
+    // A voice note, a shared photo, a place and its weather on Day.
     final placedAt = DateTime.utc(2026, 12, 5, 10);
     final placed = await db.checkInsDao.checkIn(
       habitId: habit,
       userId: 'u1',
       date: LocalDate.parse('2026-12-05'),
       voice: testVoiceNote('voice/a.m4a'),
+      photoPath: 'photos/placed.jpg',
       place: testPlace,
       now: placedAt,
+    );
+    await db.sharedPhotosDao.share(
+      userId: 'u1',
+      habitId: habit,
+      date: LocalDate.parse('2026-12-05'),
+      photoPath: 'photos/placed.jpg',
+      id: () => 'shared2',
     );
     await db.checkInsDao.setWeather(
       placed,

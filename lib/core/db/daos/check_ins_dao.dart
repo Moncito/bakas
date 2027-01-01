@@ -343,25 +343,37 @@ class CheckInsDao extends DatabaseAccessor<AppDatabase>
     });
   }
 
-  /// Undoes the check-in for [habitId] on [date], if there is one.
+  /// Undoes the check-in for [habitId] on [date], if there is one, and
+  /// takes back its photo if it was shared.
   Future<void> undoCheckIn({
     required String habitId,
     required LocalDate date,
     DateTime? now,
   }) async {
     final timestamp = (now ?? DateTime.now()).toUtc();
-    await (update(checkIns)..where(
-          (c) =>
-              c.habitId.equals(habitId) &
-              c.checkedDate.equals(date.iso) &
-              c.deletedAt.isNull() &
-              c.frozen.equals(false),
-        ))
-        .write(
-          CheckInsCompanion(
-            deletedAt: Value(timestamp),
-            updatedAt: Value(timestamp),
-          ),
+    await transaction(() async {
+      final undone =
+          await (update(checkIns)..where(
+                (c) =>
+                    c.habitId.equals(habitId) &
+                    c.checkedDate.equals(date.iso) &
+                    c.deletedAt.isNull() &
+                    c.frozen.equals(false),
+              ))
+              .writeReturning(
+                CheckInsCompanion(
+                  deletedAt: Value(timestamp),
+                  updatedAt: Value(timestamp),
+                ),
+              );
+      for (final checkIn in undone) {
+        await attachedDatabase.sharedPhotosDao.stopSharing(
+          userId: checkIn.userId,
+          habitId: habitId,
+          date: date,
+          now: timestamp,
         );
+      }
+    });
   }
 }

@@ -3,6 +3,7 @@ import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/db/tables/day_entries.dart';
 import 'package:bakas/core/db/tables/habits.dart';
 import 'package:bakas/core/db/tables/imported_photos.dart';
+import 'package:bakas/core/db/tables/photo_removals.dart';
 import 'package:bakas/core/db/tables/profiles.dart';
 import 'package:bakas/core/db/tables/settings.dart';
 import 'package:bakas/core/db/tables/shared_photos.dart';
@@ -20,6 +21,7 @@ part 'account_dao.g.dart';
     Profiles,
     ImportedPhotos,
     SharedPhotos,
+    PhotoRemovals,
   ],
 )
 class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
@@ -82,7 +84,7 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
 
   /// Erases everything stored for [userId] — habits, check-ins (with their
   /// private notes and moods), "How was today?" entries, imported
-  /// photos, the shared-photo outbox and per-user
+  /// photos, the shared-photo outboxes and per-user
   /// settings (sync bookkeeping, the night prompt) — and returns the
   /// relative paths of the user's photos and voice notes so the caller can
   /// delete the files.
@@ -114,6 +116,7 @@ class AccountDao extends DatabaseAccessor<AppDatabase> with _$AccountDaoMixin {
     await (delete(importedPhotos)..where((p) => p.userId.equals(userId))).go();
     // Shared photos point at check-in photos, already listed above.
     await (delete(sharedPhotos)..where((s) => s.userId.equals(userId))).go();
+    await (delete(photoRemovals)..where((r) => r.userId.equals(userId))).go();
     await (delete(checkIns)..where((c) => c.userId.equals(userId))).go();
     await (delete(habits)..where((h) => h.userId.equals(userId))).go();
     await (delete(dayEntries)..where((d) => d.userId.equals(userId))).go();

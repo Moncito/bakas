@@ -65,6 +65,8 @@ void main() {
 
   Future<void> openDelete(WidgetTester tester) async {
     await openSettings(tester);
+    await tester.ensureVisible(find.text('Delete account'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Delete account'));
     await tester.pumpAndSettle();
   }

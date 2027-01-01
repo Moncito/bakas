@@ -55,6 +55,9 @@ enum AppRoute {
   /// Settings › Blocked people; no artboard of its own.
   blockedPeople,
 
+  /// Settings › Photos you've shared; no artboard of its own.
+  sharedPhotos,
+
   // Friends (v1.1)
   feed,
   findFriends,

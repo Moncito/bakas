@@ -12,6 +12,7 @@ import 'package:bakas/core/db/tables/check_ins.dart';
 import 'package:bakas/core/db/tables/day_entries.dart';
 import 'package:bakas/core/db/tables/habits.dart';
 import 'package:bakas/core/db/tables/imported_photos.dart';
+import 'package:bakas/core/db/tables/photo_removals.dart';
 import 'package:bakas/core/db/tables/profiles.dart';
 import 'package:bakas/core/db/tables/settings.dart';
 import 'package:bakas/core/db/tables/shared_photos.dart';
@@ -32,6 +33,7 @@ part 'app_database.g.dart';
     Profiles,
     ImportedPhotos,
     SharedPhotos,
+    PhotoRemovals,
   ],
   daos: [
     HabitsDao,
@@ -54,7 +56,7 @@ class AppDatabase extends _$AppDatabase {
   /// Bump when a table changes, then run
   /// `dart run drift_dev make-migrations` and write the migration step.
   @override
-  int get schemaVersion => 13;
+  int get schemaVersion => 14;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -118,6 +120,10 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(schema.checkIns, schema.checkIns.placeAt);
         await m.addColumn(schema.checkIns, schema.checkIns.weatherCode);
         await m.addColumn(schema.checkIns, schema.checkIns.weatherTemp);
+      },
+      // v14: shared photos to take back off the server.
+      from13To14: (m, schema) async {
+        await m.createTable(schema.photoRemovals);
       },
     ),
     beforeOpen: (details) async {

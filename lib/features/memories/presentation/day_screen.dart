@@ -12,6 +12,9 @@ import 'package:bakas/core/theme/typography.dart';
 import 'package:bakas/core/utils/hex_color.dart';
 import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/core/utils/today.dart';
+import 'package:bakas/features/community/data/stop_sharing.dart';
+import 'package:bakas/features/community/presentation/moderation_sheets.dart';
+import 'package:bakas/features/community/presentation/stop_sharing_sheet.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/memories/domain/day_memory.dart';
 import 'package:bakas/features/memories/presentation/day_light_background.dart';
@@ -260,7 +263,7 @@ class _DayBody extends StatelessWidget {
               Spacing.md,
               0,
             ),
-            child: _Photos(photos: memory.photos),
+            child: _Photos(date: date, photos: memory.photos),
           ),
         for (final (i, voice) in memory.voices.indexed)
           Padding(
@@ -428,25 +431,38 @@ class _Chip extends StatelessWidget {
 }
 
 /// Every photo of the day, swipeable, with when it was left and its place
-/// in the set ("6:42 PM · 1 of 3").
-class _Photos extends StatefulWidget {
-  const _Photos({required this.photos});
+/// in the set ("6:42 PM · 1 of 3"). One that friends can see says so, with a
+/// ⋯ to stop sharing it.
+class _Photos extends ConsumerStatefulWidget {
+  const _Photos({required this.date, required this.photos});
 
+  final LocalDate date;
   final List<DayPhoto> photos;
 
   @override
-  State<_Photos> createState() => _PhotosState();
+  ConsumerState<_Photos> createState() => _PhotosState();
 }
 
-class _PhotosState extends State<_Photos> {
+class _PhotosState extends ConsumerState<_Photos> {
   int _index = 0;
+
+  Future<void> _options(String habitId) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final stopSharing = ref.read(stopSharingProvider);
+    if (!await showSharedPhotoActions(context) || !mounted) return;
+    if (!await confirmStopSharing(context)) return;
+    final result = await stopSharing(habitId: habitId, date: widget.date);
+    showMessage(messenger, stopSharingMessage(l10n, result));
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
-    final p = context.palette;
     final photos = widget.photos;
     final index = _index.clamp(0, photos.length - 1);
+    final share = photos[index].share;
+    final habitId = photos[index].habitId;
     String time(DateTime t) => DateFormat.jm(l10n.localeName).format(t);
 
     return SizedBox(
@@ -471,33 +487,101 @@ class _PhotosState extends State<_Photos> {
             Positioned(
               left: Spacing.smd,
               bottom: Spacing.smd,
-              child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: ShapeDecoration(
-                    color: p.ink.withValues(alpha: 0.55),
-                    shape: const StadiumBorder(),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    child: Text(
-                      l10n
-                          .dayPhotoPosition(
-                            time(photos[index].time),
-                            index + 1,
-                            photos.length,
-                          )
-                          .toUpperCase(),
-                      style: Theme.of(context).textTheme.labelSmall!.mono
-                          .copyWith(color: p.background),
-                    ),
-                  ),
+              child: _PhotoPill(
+                l10n.dayPhotoPosition(
+                  time(photos[index].time),
+                  index + 1,
+                  photos.length,
                 ),
               ),
             ),
+            if (share != null && habitId != null) ...[
+              PositionedDirectional(
+                start: Spacing.smd,
+                top: Spacing.smd,
+                end: Spacing.sm + ControlSizes.touch + Spacing.sm,
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _PhotoPill(switch (share) {
+                    PhotoShare.waiting => l10n.dayPhotoWaiting,
+                    PhotoShare.shared => l10n.dayPhotoShared,
+                  }),
+                ),
+              ),
+              PositionedDirectional(
+                end: Spacing.sm,
+                top: Spacing.sm,
+                child: _PhotoOptionsButton(
+                  onPressed: () => unawaited(_options(habitId)),
+                ),
+              ),
+            ],
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Mono label over a photo ("6:42 PM · 1 OF 3", "SHARED").
+class _PhotoPill extends StatelessWidget {
+  const _PhotoPill(this.label);
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return IgnorePointer(
+      child: DecoratedBox(
+        decoration: ShapeDecoration(
+          color: p.ink.withValues(alpha: 0.55),
+          shape: const StadiumBorder(),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          child: Text(
+            label.toUpperCase(),
+            style: Theme.of(
+              context,
+            ).textTheme.labelSmall!.mono.copyWith(color: p.background),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A shared photo's ⋯.
+class _PhotoOptionsButton extends StatelessWidget {
+  const _PhotoOptionsButton({required this.onPressed});
+
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = context.palette;
+    return Semantics(
+      container: true,
+      button: true,
+      label: context.l10n.dayPhotoOptions,
+      excludeSemantics: true,
+      onTap: onPressed,
+      child: Material(
+        color: p.ink.withValues(alpha: 0.55),
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onPressed,
+          customBorder: const CircleBorder(),
+          child: SizedBox.square(
+            dimension: ControlSizes.touch,
+            child: Icon(
+              Icons.more_horiz_rounded,
+              size: 20,
+              color: p.background,
+            ),
+          ),
         ),
       ),
     );

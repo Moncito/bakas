@@ -2718,5 +2718,97 @@
   "skyStormAdjective": "stormy",
   "@skyStormAdjective": {
     "description": "dayTitleWeather {weather}, lowercase. In Filipino it carries its linker (na / -ng)."
+  },
+  "dayPhotoShared": "Shared",
+  "@dayPhotoShared": {
+    "description": "Day: over a photo friends can see."
+  },
+  "dayPhotoWaiting": "Waiting to share",
+  "@dayPhotoWaiting": {
+    "description": "Day: over a photo the user shared that hasn’t uploaded yet."
+  },
+  "dayPhotoOptions": "Options for this shared photo",
+  "@dayPhotoOptions": {
+    "description": "Day: screen reader label of a shared photo’s ⋯ button."
+  },
+  "stopSharing": "Stop sharing",
+  "@stopSharing": {
+    "description": "A shared photo’s sheet: takes it back. Also the confirm sheet’s button."
+  },
+  "stopSharingTitle": "Stop sharing this photo?",
+  "@stopSharingTitle": {
+    "description": "Confirm sheet title. Contains stopSharingTitleEmphasis."
+  },
+  "stopSharingTitleEmphasis": "this photo",
+  "@stopSharingTitleEmphasis": {
+    "description": "The italic part of stopSharingTitle; must appear in it exactly."
+  },
+  "stopSharingBody": "Friends and communities won’t see it anymore, and its grooves go too. This can’t be undone, and someone may already have saved it. Your check-in, your streak and the photo on your phone stay.",
+  "@stopSharingBody": {
+    "description": "Confirm sheet: what stopping does."
+  },
+  "stopSharingCancel": "Cancel",
+  "@stopSharingCancel": {
+    "description": "Confirm sheet: keeps the photo shared."
+  },
+  "stopSharingDone": "Photo no longer shared.",
+  "@stopSharingDone": {
+    "description": "Snackbar: the photo was taken back."
+  },
+  "stopSharingWhenOnline": "Will stop sharing when you’re online.",
+  "@stopSharingWhenOnline": {
+    "description": "Snackbar: taken back on the phone; the server follows when there is a connection."
+  },
+  "stopSharingKeepsTrying": "Couldn’t finish yet. Bakas will keep trying.",
+  "@stopSharingKeepsTrying": {
+    "description": "Snackbar: the server refused or broke; it is retried by itself."
+  },
+  "settingsSharedPhotos": "Photos you’ve shared",
+  "@settingsSharedPhotos": {
+    "description": "Settings › PRIVACY row: opens the photos others can see."
+  },
+  "sharedPhotosTitle": "Photos you’ve shared",
+  "@sharedPhotosTitle": {
+    "description": "SharedPhotos screen title."
+  },
+  "sharedPhotosBack": "Back",
+  "@sharedPhotosBack": {
+    "description": "SharedPhotos: back button label."
+  },
+  "sharedPhotosEmpty": "You’re not sharing any photos.",
+  "@sharedPhotosEmpty": {
+    "description": "SharedPhotos: nothing shared."
+  },
+  "sharedPhotosOffline": "You’re offline. Seeing what you’ve shared needs a connection.",
+  "@sharedPhotosOffline": {
+    "description": "SharedPhotos: the list couldn’t load without a connection."
+  },
+  "sharedPhotosLoadFailed": "Couldn’t load the photos you’ve shared.",
+  "@sharedPhotosLoadFailed": {
+    "description": "SharedPhotos: the list failed to load."
+  },
+  "sharedPhotosTryAgain": "Try again",
+  "@sharedPhotosTryAgain": {
+    "description": "SharedPhotos: reloads the list after an error."
+  },
+  "sharedPhotosLoading": "Loading",
+  "@sharedPhotosLoading": {
+    "description": "SharedPhotos: screen reader label of the spinner."
+  },
+  "sharedPhotosStop": "Stop",
+  "@sharedPhotosStop": {
+    "description": "SharedPhotos: a row’s button; opens the confirm sheet."
+  },
+  "sharedPhotosStopSemantics": "Stop sharing {habit}, {day}",
+  "@sharedPhotosStopSemantics": {
+    "description": "SharedPhotos: screen reader label of a row’s Stop button.",
+    "placeholders": {
+      "habit": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
   }
 }

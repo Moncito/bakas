@@ -91,7 +91,8 @@ class HabitsDao extends DatabaseAccessor<AppDatabase> with _$HabitsDaoMixin {
   );
 
   /// Deletes a habit **and its check-ins** (prototype EditHabit: "Delete
-  /// habit and its check-ins"), as tombstones so the deletion can sync.
+  /// habit and its check-ins"), as tombstones so the deletion can sync, and
+  /// takes back the photos shared for it.
   Future<void> deleteHabitAndCheckIns(String id, {DateTime? now}) {
     final timestamp = (now ?? DateTime.now()).toUtc();
     return transaction(() async {
@@ -104,6 +105,15 @@ class HabitsDao extends DatabaseAccessor<AppDatabase> with _$HabitsDaoMixin {
         ),
       );
       await deleteHabit(id, now: timestamp);
+      final habit = await (select(
+        habits,
+      )..where((h) => h.id.equals(id))).getSingleOrNull();
+      if (habit == null) return;
+      await attachedDatabase.sharedPhotosDao.stopSharing(
+        userId: habit.userId,
+        habitId: id,
+        now: timestamp,
+      );
     });
   }
 

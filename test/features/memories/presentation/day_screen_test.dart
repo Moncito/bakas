@@ -127,6 +127,75 @@ void main() {
       expect(find.textContaining('1 OF 2'), findsOneWidget);
     });
 
+    Future<void> shareRun() => db.sharedPhotosDao.share(
+      userId: 'u1',
+      habitId: run,
+      date: _day,
+      photoPath: 'photos/run.jpg',
+      id: () => 's1',
+    );
+
+    testWidgets('a photo nobody else sees has no label', (tester) async {
+      await leaveDay();
+      await open(tester, '/memories/2026-12-05');
+
+      expect(find.text('SHARED'), findsNothing);
+      expect(
+        find.bySemanticsLabel('Options for this shared photo'),
+        findsNothing,
+      );
+    });
+
+    testWidgets('a shared photo says so, only on that photo', (tester) async {
+      await leaveDay();
+      await shareRun();
+      await db.sharedPhotosDao.markUploaded('s1', DateTime.utc(2026, 12, 5));
+      await open(tester, '/memories/2026-12-05');
+
+      expect(find.text('SHARED'), findsOneWidget);
+
+      await tester.fling(find.byType(PageView), const Offset(-400, 0), 1000);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('2 OF 2'), findsOneWidget);
+      expect(find.text('SHARED'), findsNothing);
+    });
+
+    testWidgets('one not uploaded yet waits', (tester) async {
+      await leaveDay();
+      await shareRun();
+      await open(tester, '/memories/2026-12-05');
+
+      expect(find.text('WAITING TO SHARE'), findsOneWidget);
+    });
+
+    testWidgets('⋯ › Stop sharing asks, then takes the photo back', (
+      tester,
+    ) async {
+      await leaveDay();
+      await shareRun();
+      await open(tester, '/memories/2026-12-05');
+
+      await tester.tap(find.bySemanticsLabel('Options for this shared photo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Stop sharing'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Stop sharing this photo?', findRichText: true),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Stop sharing'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Photo no longer shared.'), findsOneWidget);
+      expect(find.text('WAITING TO SHARE'), findsNothing);
+      // The photo itself stays on the day.
+      expect(find.textContaining('1 OF 2'), findsOneWidget);
+      final removal = await tester.runAsync(
+        () => db.sharedPhotosDao.removals('u1'),
+      );
+      expect(removal!.single.habitId, run);
+    });
+
     // 5 Dec 2026 in Sampaloc: sunset is worked out on the phone.
     Future<void> leavePlace({
       required DateTime at,

@@ -49,6 +49,10 @@ abstract interface class FriendsRepository {
   /// newest first.
   Future<FeedPage> feed({required String viewerId});
 
+  /// Every photo [viewerId] shared that is still on the server, by day, the
+  /// latest first.
+  Future<List<SharedPost>> mySharedPhotos({required String viewerId});
+
   /// The viewer grooves the post [postId]. Grooving twice is fine.
   Future<void> groove(String postId);
 
@@ -279,6 +283,40 @@ class SupabaseFriendsRepository implements FriendsRepository {
     ).posts;
   }
 
+  @override
+  Future<List<SharedPost>> mySharedPhotos({required String viewerId}) async {
+    final posts = await _all(
+      () => _client
+          .from('posts')
+          .select('id, habit_id, checked_date, photo_path')
+          .eq('user_id', viewerId)
+          .order('checked_date', ascending: false)
+          .order('id'),
+    );
+    if (posts.isEmpty) return const [];
+    final habits = await _client
+        .from('habits')
+        .select('id, name')
+        .eq('user_id', viewerId);
+    final bucket = _client.storage.from(sharedPhotosBucket);
+    final urls = <String, String>{};
+    for (var i = 0; i < posts.length; i += _signAtOnce) {
+      final signed = await bucket.createSignedUrlsResult([
+        for (final p in posts.skip(i).take(_signAtOnce))
+          p['photo_path'] as String,
+      ], photoUrlSeconds);
+      for (final s in signed) {
+        if (s case SignedUrlSuccess(:final path, :final signedUrl)) {
+          urls[path] = signedUrl;
+        }
+      }
+    }
+    return sharedPostsFromRemote(posts: posts, habits: habits, photoUrls: urls);
+  }
+
+  /// Photo URLs signed per request.
+  static const int _signAtOnce = 200;
+
   static const String _postColumns =
       'id, user_id, habit_id, checked_date, photo_path, created_at';
 
@@ -447,6 +485,29 @@ List<PublicProfile> blockedFromRemote({
     for (final u in users) u['id'] as String: profileFromRemote(u),
   };
   return [for (final b in blocks) ?profiles[b['blocked_id']]];
+}
+
+/// The viewer's own `posts` and `habits` rows as shared photos, in the order
+/// of [posts]; [photoUrls] holds signed URLs by photo path. A post always
+/// shows, so that it can be taken back.
+List<SharedPost> sharedPostsFromRemote({
+  required List<Map<String, dynamic>> posts,
+  required List<Map<String, dynamic>> habits,
+  required Map<String, String> photoUrls,
+}) {
+  final names = {
+    for (final h in habits) h['id'] as String: h['name'] as String,
+  };
+  return [
+    for (final p in posts)
+      SharedPost(
+        id: p['id'] as String,
+        habitId: p['habit_id'] as String,
+        habitName: names[p['habit_id']] ?? '',
+        date: LocalDate.parse(p['checked_date'] as String),
+        photoUrl: photoUrls[p['photo_path']],
+      ),
+  ];
 }
 
 /// The private Storage bucket of shared check-in photos.

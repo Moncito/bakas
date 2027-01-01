@@ -8,6 +8,7 @@ import 'package:bakas/features/auth/data/auth_providers.dart';
 import 'package:bakas/features/community/data/communities_providers.dart';
 import 'package:bakas/features/community/data/friends_repository.dart';
 import 'package:bakas/features/community/data/posts_controller.dart';
+import 'package:bakas/features/community/data/stop_sharing.dart';
 import 'package:bakas/features/community/domain/feed.dart';
 import 'package:bakas/features/community/domain/friend.dart';
 import 'package:bakas/features/profile/data/profile_providers.dart';
@@ -218,5 +219,57 @@ class BlockedPeopleController extends AsyncNotifier<List<PublicProfile>> {
       ..invalidate(feedProvider)
       ..invalidate(communityProvider)
       ..invalidate(userSearchProvider);
+  }
+}
+
+/// The photos the signed-in user shared that others can still see, the
+/// latest first (Settings › Photos you've shared). Online: errors from a
+/// lost connection come through as they are (see `isOfflineError`), and it
+/// doesn't retry by itself.
+final AsyncNotifierProvider<MySharedPhotosController, List<SharedPost>>
+mySharedPhotosProvider =
+    AsyncNotifierProvider.autoDispose<
+      MySharedPhotosController,
+      List<SharedPost>
+    >(
+      MySharedPhotosController.new,
+      // No automatic retries: the screen shows the error with Try again.
+      retry: (_, _) => null,
+    );
+
+/// Loads the photos shared and takes them back.
+class MySharedPhotosController extends AsyncNotifier<List<SharedPost>> {
+  @override
+  Future<List<SharedPost>> build() async {
+    final user = ref.watch(signedInUserProvider);
+    if (user == null) return const [];
+    final dao = ref.watch(appDatabaseProvider).sharedPhotosDao;
+    final posts = await ref
+        .watch(friendsRepositoryProvider)
+        .mySharedPhotos(viewerId: user.userId);
+    // Already taken back, waiting for a connection.
+    final removals = {
+      for (final r in await dao.removals(user.userId)) (r.habitId, r.date),
+    };
+    return [
+      for (final post in posts)
+        if (!removals.contains((post.habitId, post.date.iso)) &&
+            !removals.contains((post.habitId, '')))
+          post,
+    ];
+  }
+
+  /// Stops sharing [post]: off the list at once, then on the server.
+  Future<StopSharingResult> stop(SharedPost post) {
+    // Kept alive meanwhile: the screen may be closed.
+    final stopSharing = ref.read(stopSharingProvider);
+    if (state.value case final posts?) {
+      state = AsyncData([...posts.where((p) => p.id != post.id)]);
+    }
+    return stopSharing(
+      habitId: post.habitId,
+      date: post.date,
+      onServer: true,
+    );
   }
 }

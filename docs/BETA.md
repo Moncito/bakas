@@ -120,6 +120,7 @@ On an iPhone and a cheap Android (₱8–10k), with the build from the store:
 - [ ] Daily reminder arrives. Android may hold it back up to an hour to save battery.
 - [ ] "On this day": turn it on in Settings (needs a check-in from a year or a month ago).
 - [ ] Two phones: follow, share a photo, groove it. The notification arrives on Android.
+- [ ] Stop sharing a photo (⋯ on the day). It leaves the other phone's feed after a refresh.
 - [ ] Report and block. The report is in `private.moderation_queue`.
 - [ ] Home-screen widget shows the grid, also the next day.
 - [ ] The grid and time-dial feel smooth on the cheap Android.
@@ -150,7 +151,6 @@ These aren't needed for internal testing, but are for Play *closed testing*, Tes
 *external testers* and the public launch:
 
 - [ ] **A way in for reviewers.** Apple and Google need to sign in, but codes only go to email.
-- [ ] **Taking back a shared photo.** Today it can only be done by writing to us; needs a design.
 - [ ] Screenshots, feature graphic and store descriptions (English and Filipino).
 - [ ] Filipino text reviewed.
 - [ ] Paid Open-Meteo plan before Bakas earns money.
