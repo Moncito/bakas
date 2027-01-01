@@ -160,8 +160,8 @@ These aren't needed for internal testing, but are for Play *closed testing*, Tes
       3. Sign in to the beta app once as `review@bakas.example` with that code. This also makes the
          sample friend, *Bakas Sample*.
       4. Apple → App Review Information, and Google → App content → Sign-in details: username
-         `review@bakas.example`, password the six digits. In the notes: "Type this email, continue,
-         then enter the six digits as the code. No email is sent. The code always works. The Friends
+         `review@bakas.example`, password the six digits. In the notes: "Tap Continue with
+         email, type this email, tap Send code, then enter the six digits. No email is sent. The code always works. The Friends
          tab has a sample post to try report and block on."
 
       Keep it on: Google expects it to keep working. Deleting `REVIEW_CODE` closes it at once.
