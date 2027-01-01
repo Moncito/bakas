@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:bakas/core/supabase/supabase_providers.dart';
 import 'package:bakas/core/sync/sync_remote.dart' show sharedPhotosBucket;
+import 'package:bakas/core/utils/local_date.dart';
 import 'package:bakas/features/auth/domain/auth_failure.dart';
 import 'package:bakas/features/auth/domain/auth_status.dart';
 import 'package:bakas/features/auth/domain/username.dart';
@@ -17,9 +18,19 @@ const String usernameMetadataKey = 'username';
 /// Email one-time-code sign-in, sign-out, username claim and the current
 /// [AuthStatus]. The only place in the app that talks to Supabase Auth.
 class AuthRepository {
-  AuthRepository(this._client);
+  AuthRepository(this._client, {DateTime Function() now = DateTime.now})
+    : _now = now;
 
   final SupabaseClient _client;
+  final DateTime Function() _now;
+
+  /// The account app store reviewers use. They can't receive emailed codes,
+  /// so the `review-sign-in` Edge Function checks a fixed one, which only
+  /// the server knows. It opens this account and no other.
+  static const String reviewEmail = 'review@bakas.example';
+
+  static bool _isReview(String email) =>
+      email.trim().toLowerCase() == reviewEmail;
 
   GoTrueClient get _auth => _client.auth;
 
@@ -32,21 +43,36 @@ class AuthRepository {
       .distinct();
 
   /// Sends a 6-digit sign-in code to [email]. Creates the account if needed.
-  Future<void> sendEmailCode(String email) => _guard(
-    () => _auth.signInWithOtp(email: email.trim()),
-  );
+  /// Nothing is sent to [reviewEmail]: its code is fixed.
+  Future<void> sendEmailCode(String email) async {
+    if (_isReview(email)) return;
+    await _guard(() => _auth.signInWithOtp(email: email.trim()));
+  }
 
   /// Signs in with the [code] sent to [email].
   Future<void> verifyEmailCode({
     required String email,
     required String code,
-  }) => _guard(
-    () => _auth.verifyOTP(
+  }) => _guard(() async {
+    if (_isReview(email)) return _verifyReviewCode(code.trim());
+    await _auth.verifyOTP(
       type: OtpType.email,
       email: email.trim(),
       token: code.trim(),
-    ),
-  );
+    );
+  });
+
+  Future<void> _verifyReviewCode(String code) async {
+    final response = await _client.functions.invoke(
+      'review-sign-in',
+      body: {'code': code, 'today': LocalDate.fromDateTime(_now()).iso},
+    );
+    final data = response.data as Map<String, dynamic>;
+    await _auth.verifyOTP(
+      type: OtpType.email,
+      tokenHash: data['token_hash'] as String,
+    );
+  }
 
   /// Whether nobody has claimed [username] yet. Needs the network; throws
   /// [NetworkFailure] offline.
@@ -129,6 +155,12 @@ class AuthRepository {
       throw mapAuthException(e);
     } on PostgrestException catch (e) {
       throw mapPostgrestException(e);
+    } on FunctionException catch (e) {
+      throw switch (e.status) {
+        401 => const InvalidCode(),
+        429 => const RateLimited(),
+        _ => UnknownAuthFailure(e),
+      };
     } on StorageException catch (e) {
       throw UnknownAuthFailure(e);
     } on SocketException {

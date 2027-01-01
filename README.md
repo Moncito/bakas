@@ -86,7 +86,13 @@ Android only for now (PROJECT_PLAN.md §5.1). Without these the app runs, just w
    `select vault.create_secret('https://<ref>.supabase.co', 'project_url');`
 
 The function is `supabase/functions/push`, deployed without JWT checks (each call needs an event's
-one-time id). Its tests: `node --test supabase/functions/push/push_test.ts` (Node 24+).
+one-time id). Its tests: `node --test supabase/functions/*/*_test.ts` (Node 24+).
+
+## Store reviewers
+
+`supabase/functions/review-sign-in` signs `review@bakas.example` in with a fixed code, the
+`REVIEW_CODE` secret, and refills its sample data each time. Without the secret it is closed. Also
+deployed without JWT checks. Setup: `docs/BETA.md` §10.
 
 ## Supabase (bakas-dev)
 

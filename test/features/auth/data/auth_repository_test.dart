@@ -12,6 +12,8 @@ class _MockSupabaseClient extends Mock implements SupabaseClient {}
 
 class _MockGoTrueClient extends Mock implements GoTrueClient {}
 
+class _MockFunctionsClient extends Mock implements FunctionsClient {}
+
 class _MockStorageClient extends Mock implements SupabaseStorageClient {}
 
 class _MockBucket extends Mock implements StorageFileApi {}
@@ -226,6 +228,83 @@ void main() {
 
       verify(() => auth.signOut()).called(1);
     });
+  });
+
+  group('store review sign-in', () {
+    late _MockFunctionsClient functions;
+
+    setUp(() {
+      functions = _MockFunctionsClient();
+      when(() => client.functions).thenReturn(functions);
+      repository = AuthRepository(
+        client,
+        now: () => DateTime(2027, 1, 2, 23, 30),
+      );
+    });
+
+    test('sends no email to the review account', () async {
+      await repository.sendEmailCode(' Review@bakas.example ');
+
+      verifyNever(() => auth.signInWithOtp(email: any(named: 'email')));
+    });
+
+    test('trades the fixed code for a session', () async {
+      when(
+        () => functions.invoke(any(), body: any(named: 'body')),
+      ).thenAnswer(
+        (_) async => const FunctionResponse(
+          data: <String, dynamic>{'token_hash': 'hash'},
+          status: 200,
+        ),
+      );
+      when(
+        () => auth.verifyOTP(
+          type: any(named: 'type'),
+          tokenHash: any(named: 'tokenHash'),
+        ),
+      ).thenAnswer((_) async => AuthResponse());
+
+      await repository.verifyEmailCode(
+        email: 'review@bakas.example',
+        code: '123456',
+      );
+
+      verify(
+        () => functions.invoke(
+          'review-sign-in',
+          body: {'code': '123456', 'today': '2027-01-02'},
+        ),
+      ).called(1);
+      verify(
+        () => auth.verifyOTP(type: OtpType.email, tokenHash: 'hash'),
+      ).called(1);
+    });
+
+    for (final (status, failure) in [
+      (401, isA<InvalidCode>()),
+      (429, isA<RateLimited>()),
+      (500, isA<UnknownAuthFailure>()),
+    ]) {
+      test('a $status from the function signs nobody in', () async {
+        when(
+          () => functions.invoke(any(), body: any(named: 'body')),
+        ).thenThrow(FunctionException(status: status));
+
+        await expectLater(
+          repository.verifyEmailCode(
+            email: 'review@bakas.example',
+            code: '000000',
+          ),
+          throwsA(failure),
+        );
+        verifyNever(
+          () => auth.verifyOTP(
+            type: any(named: 'type'),
+            tokenHash: any(named: 'tokenHash'),
+          ),
+        );
+      });
+    }
   });
 
   group('mapAuthException', () {
