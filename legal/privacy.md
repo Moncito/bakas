@@ -121,7 +121,11 @@ Under the Data Privacy Act of 2012 (Republic Act No. 10173) you can:
 - **Get a copy** of your data: You › Settings › Export my data (a .zip with
   your habits, check-ins, notes, voice notes, places, moods and photos).
 - **Correct it:** edit your habits and check-ins in the app.
-- **Take back a shared photo:** email us and we'll remove it.
+- **Take back a shared photo:** tap ⋯ on the photo in the app, or You ›
+  Settings › Photos you've shared. It is deleted from our servers; someone
+  may already have saved it. Undoing a check-in takes its photo back too. If
+  the photo was reported, we keep the reason and your account, not the photo,
+  until we've reviewed the report.
 - **Delete it:** You › Settings › Delete account, or [without the
   app](../delete-account/).
 - **Ask us anything, or object** to how we use your data: email us at

@@ -30,5 +30,5 @@ account". We'll delete it within 30 days and write back when it's done.
   notes, places, moods and photos in Bakas there. If you ask by email, remove
   the app to erase them.
 
-To remove a single shared photo and keep your account, write to us at the same
-address.
+To remove a single shared photo and keep your account, open You › Settings ›
+Photos you've shared in the app, or write to us at the same address.
