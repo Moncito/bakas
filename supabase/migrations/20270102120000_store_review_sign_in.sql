@@ -134,7 +134,8 @@ begin
   insert into public.posts (id, user_id, habit_id, checked_date, photo_path)
   values (gen_random_uuid(), friend, sketch, today - 1, photo);
 
-  delete from private.review_attempts;
+  -- The API refuses a delete without a condition.
+  delete from private.review_attempts where tried_at <= now();
 
   return jsonb_build_object(
     'photo_path', photo,
