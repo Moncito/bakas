@@ -9,7 +9,7 @@ _Effective: [FILL IN: date of publishing]_
 
 Bakas is a habit tracker where each day you show up becomes a memory you can
 step back into. This policy says what Bakas keeps, where, and what you can do
-about it. Bakas is made by [FILL IN: your name or business name], in the
+about it. Bakas is made by Black Saint, in the
 Philippines ("we").
 
 ## The short version
@@ -17,7 +17,8 @@ Philippines ("we").
 - **Your notes, voice notes, places and moods stay on your phone.** So do your
   photos, unless you choose to share one with friends.
 - **What we keep on our servers is small:** your email, your username and
-  name, your habits, and which days you checked in.
+  name, your habits, which days you checked in, and what you choose to share
+  or do with friends.
 - **No ads, no selling, no tracking across other apps.** Anonymous usage
   events and crash reports help us improve Bakas, and you can turn them off.
 - **You can export everything or delete your account** inside the app, any time:
@@ -33,6 +34,9 @@ Philippines ("we").
 | Check-in days and times | Our servers | To light up your grid and keep it backed up |
 | Private notes, voice notes, moods | **Only on your phone** | They're yours; they never leave the device |
 | Photos | **Only on your phone**, unless you share one | A photo you share goes to our servers so friends can see it |
+| People you follow, communities you join, grooves you give | Our servers | To show you friends' and communities' shared photos |
+| People you block, posts you hide or report (and why) | Our servers | To keep them away from you, and to review reports |
+| If you turn on "Friends' activity": an ID for Bakas on your phone, its language and time zone | Our servers | To send you notifications, without sound at night |
 | Places you add to a check-in, and their weather | **Only on your phone** | To show where a day was. We keep the area (about 1 km wide), not the exact spot |
 | App language | Only on your phone | To show Bakas in English or Filipino |
 
@@ -42,11 +46,33 @@ ask Apple's or Google's maps service. To get the weather, the app asks
 Open-Meteo, sending only an area about 11 km wide and the hour, without your
 name or account.
 
+**Notifications.** The daily reminder and "On this day" are made on your
+phone; we never receive them. Only "Friends' activity" goes through our
+servers and Google's (see below).
+
 **The microphone** is used only while you record a voice note.
 
 We don't collect your contacts, or anything from the rest of your photo
 library. When you add a photo, the phone's own picker shares only the
 photo you choose. The camera is used only when you tap to take a photo.
+
+## Who can see what
+
+- **Everyone signed in to Bakas** can see your username, display name and the
+  line about you.
+- **People who follow you** can see your habits' names, your grid and the
+  photos you share with friends. Turn this off any time: You › Settings ›
+  **Friends can see my grid**.
+- **Members of a community** can see the photos you share to it, and your name.
+- **We** look at a shared photo when someone reports it.
+- Nobody else ever sees your notes, voice notes, moods or places: not
+  friends, and not us.
+
+## Phone backups
+
+We keep Bakas out of your phone's Google and iCloud backups, so your private
+notes don't end up there either. That also means a lost phone takes them with
+it: export your data now and then (You › Settings › Export my data).
 
 ## Usage analytics and crash reports
 
@@ -71,8 +97,10 @@ service to us:
   (region ap-southeast-1).
 - **Resend** sends the sign-in code emails.
 - **PostHog** receives the anonymous usage events, in the EU.
-- **Sentry** receives crash reports. [FILL IN / CHECK: the Sentry data region
-  you pick when creating the project, EU or US.]
+- **Sentry** receives crash reports, in the EU.
+- **Google (Firebase)** delivers "Friends' activity" notifications, only if
+  you turn them on. It handles the notification's text (such as "Ana started
+  following you") and the ID for Bakas on your phone.
 - **Open-Meteo** provides the weather for places you add, as described above.
   Like any website, it sees your internet (IP) address when the app asks.
 - **Apple and Google** distribute the app through their stores, under their
@@ -84,8 +112,7 @@ We never sell your data or share it for advertising.
 
 As long as you have an account. When you delete your account, your server data
 is deleted right away and Bakas erases its data on that phone.
-[FILL IN / CHECK: whether your hosting plan keeps database backups, and for
-how long, e.g. "Copies in our host's backups are gone within 7 days."]
+Copies can stay in our host's backups for up to 7 days.
 
 ## Your rights
 
@@ -94,9 +121,11 @@ Under the Data Privacy Act of 2012 (Republic Act No. 10173) you can:
 - **Get a copy** of your data: You › Settings › Export my data (a .zip with
   your habits, check-ins, notes, voice notes, places, moods and photos).
 - **Correct it:** edit your habits and check-ins in the app.
-- **Delete it:** You › Settings › Delete account.
+- **Take back a shared photo:** email us and we'll remove it.
+- **Delete it:** You › Settings › Delete account, or [without the
+  app](../delete-account/).
 - **Ask us anything, or object** to how we use your data: email us at
-  [FILL IN: contact email].
+  moncitoglenn03@gmail.com.
 - **Complain** to the National Privacy Commission (privacy.gov.ph) if you
   think we've mishandled your data.
 
@@ -108,7 +137,7 @@ phone's own lock and encryption, so keep your phone locked.
 
 ## Children
 
-Bakas is not meant for children under [FILL IN: 13]. If you think a child has
+Bakas is not meant for children under 13. If you think a child has
 made an account, email us and we'll delete it.
 
 ## Changes
@@ -118,4 +147,4 @@ you in the app before they take effect.
 
 ## Contact
 
-[FILL IN: contact email]
+moncitoglenn03@gmail.com

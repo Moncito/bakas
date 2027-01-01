@@ -1,8 +1,8 @@
-# Publishes legal/ (Privacy Policy, Terms) to GitHub Pages:
-# https://moncito.github.io/bakas/privacy/ and /terms/.
+# Publishes legal/ (Privacy Policy, Terms, Delete your account) to GitHub
+# Pages: https://moncito.github.io/bakas/privacy/, /terms/, /delete-account/.
 # Run by hand (Actions › Pages › Run workflow) after the pages change.
 # Needs Settings › Pages › Source: "GitHub Actions" (done once by Sainty),
-# and the [FILL IN] parts of legal/ filled before the first run.
+# and no [FILL IN] left in legal/ (checked below).
 name: Pages
 
 on:
@@ -22,6 +22,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Nothing left to fill in
+        run: "! grep -rn 'FILL IN' legal"
       - uses: actions/configure-pages@v5
       - uses: actions/jekyll-build-pages@v1
         with:
