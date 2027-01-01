@@ -150,7 +150,22 @@ Voice notes, notes and moods: not collected, they stay on the phone.
 These aren't needed for internal testing, but are for Play *closed testing*, TestFlight
 *external testers* and the public launch:
 
-- [ ] **A way in for reviewers.** Apple and Google need to sign in, but codes only go to email.
+- [ ] **A way in for reviewers.** They can't get emailed codes, so one account opens with a fixed one.
+      1. Put the function in production, from the project folder:
+         ```bash
+         npx supabase functions deploy review-sign-in --no-verify-jwt --project-ref <prod-ref>
+         ```
+      2. Make up six digits (not 123456, not the `bakas-dev` ones). Save them in your password
+         manager and in `bakas-prod` → Edge Functions → Secrets as `REVIEW_CODE`.
+      3. Sign in to the beta app once as `review@bakas.example` with that code. This also makes the
+         sample friend, *Bakas Sample*.
+      4. Apple → App Review Information, and Google → App content → Sign-in details: username
+         `review@bakas.example`, password the six digits. In the notes: "Tap Continue with
+         email, type this email, tap Send code, then enter the six digits. No email is sent. The code always works. The Friends
+         tab has a sample post to try report and block on."
+
+      Keep it on: Google expects it to keep working. Deleting `REVIEW_CODE` closes it at once.
+      Five tries in 15 minutes lock it for a while.
 - [ ] Screenshots, feature graphic and store descriptions (English and Filipino).
 - [ ] Filipino text reviewed.
 - [ ] Paid Open-Meteo plan before Bakas earns money.

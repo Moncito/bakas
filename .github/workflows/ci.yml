@@ -60,4 +60,4 @@ jobs:
           node-version: 24
 
       - name: Test the Edge Functions
-        run: node --test supabase/functions/push/push_test.ts
+        run: node --test supabase/functions/*/*_test.ts

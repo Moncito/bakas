@@ -61,3 +61,6 @@ GoogleService-Info.plist
 # Code generation output (rebuilt by `dart run build_runner build`)
 *.g.dart
 *.freezed.dart
+
+# Supabase CLI cache
+supabase/.temp/
