@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:bakas/core/demo/demo_mode.dart';
 import 'package:bakas/core/supabase/supabase_providers.dart';
+import 'package:bakas/core/sync/sync_engine.dart' show sharedPhotoObjectPath;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -60,6 +61,15 @@ abstract interface class SyncRemote {
   /// Sends the post [postId] to the communities [communityIds] too. One
   /// already there counts as done; one the user left is skipped.
   Future<void> shareToCommunities(String postId, List<String> communityIds);
+
+  /// Takes back what [userId] shared for [habitId] on [date] (`yyyy-MM-dd`),
+  /// or on every day when null: the post, with its grooves and community
+  /// shares, then the photo itself. Nothing there counts as done.
+  Future<void> removeSharedPhotos({
+    required String userId,
+    required String habitId,
+    String? date,
+  });
 }
 
 /// The `shared-photos` Storage bucket (migration
@@ -144,6 +154,48 @@ class SupabaseSyncRemote implements SyncRemote {
       }
     }
   }
+
+  @override
+  Future<void> removeSharedPhotos({
+    required String userId,
+    required String habitId,
+    String? date,
+  }) async {
+    // The post first: nobody can open the photo from then on.
+    var posts = _client
+        .from('posts')
+        .delete()
+        .eq('user_id', userId)
+        .eq('habit_id', habitId);
+    if (date != null) posts = posts.eq('checked_date', date);
+    await posts;
+    final bucket = _client.storage.from(sharedPhotosBucket);
+    if (date != null) {
+      await bucket.remove([
+        sharedPhotoObjectPath(userId: userId, habitId: habitId, date: date),
+      ]);
+      return;
+    }
+    // What's removed leaves the list, so the first page is always next.
+    while (true) {
+      final page = await bucket.list(
+        path: userId,
+        searchOptions: SearchOptions(
+          limit: _storagePage,
+          search: '${habitId}_',
+        ),
+      );
+      if (page.isEmpty) return;
+      final removed = await bucket.remove([
+        for (final file in page) '$userId/${file.name}',
+      ]);
+      if (page.length < _storagePage) return;
+      if (removed.isEmpty) throw StateError('Shared photos were not removed');
+    }
+  }
+
+  /// Objects listed or removed per Storage request (Storage's maximum).
+  static const int _storagePage = 1000;
 
   Future<List<RemoteRow>> _since(
     String table,

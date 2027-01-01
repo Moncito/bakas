@@ -9,6 +9,36 @@ const int feedLimit = 30;
 /// post's day (prototype Feed).
 const int feedStripDays = 14;
 
+/// A photo of the viewer's own that others can see, for Settings › Photos
+/// you've shared.
+@immutable
+class SharedPost {
+  const SharedPost({
+    required this.id,
+    required this.habitId,
+    required this.habitName,
+    required this.date,
+    this.photoUrl,
+  });
+
+  final String id;
+  final String habitId;
+  final String habitName;
+
+  /// The check-in's day.
+  final LocalDate date;
+
+  /// A signed URL for the photo; null when it couldn't be signed.
+  final String? photoUrl;
+
+  /// The photo's cache key, as signed URLs change.
+  String get photoKey => photoCacheKey(id);
+}
+
+/// The cache key of the post [id]'s photo. By post, not by path: a day
+/// shared again after it was taken back has the same path.
+String photoCacheKey(String id) => 'post-$id';
+
 /// A check-in photo a friend chose to share (PROJECT_PLAN §5.1), as the
 /// Friends feed shows it.
 @immutable
@@ -37,8 +67,7 @@ class FeedPost {
   /// When it was shared (UTC).
   final DateTime createdAt;
 
-  /// Object name in the `shared-photos` bucket: the photo's cache key, as
-  /// signed URLs change.
+  /// Object name in the `shared-photos` bucket.
   final String photoPath;
 
   /// A signed URL for the photo; null when it couldn't be signed.

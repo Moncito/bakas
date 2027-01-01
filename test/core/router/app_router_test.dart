@@ -10,6 +10,7 @@ import 'package:bakas/features/community/presentation/community_screen.dart';
 import 'package:bakas/features/community/presentation/feed_screen.dart';
 import 'package:bakas/features/community/presentation/find_friends_screen.dart';
 import 'package:bakas/features/community/presentation/friend_profile_screen.dart';
+import 'package:bakas/features/community/presentation/shared_photos_screen.dart';
 import 'package:bakas/features/habits/presentation/check_in_done_screen.dart';
 import 'package:bakas/features/habits/presentation/check_in_sheet.dart';
 import 'package:bakas/features/habits/presentation/habit_detail_screen.dart';
@@ -71,6 +72,7 @@ const Map<AppRoute, String> _locations = {
   AppRoute.deleteAccount: '/profile/settings/delete-account',
   AppRoute.communityGuidelines: '/profile/settings/community-guidelines',
   AppRoute.blockedPeople: '/profile/settings/blocked',
+  AppRoute.sharedPhotos: '/profile/settings/shared-photos',
   AppRoute.feed: '/feed',
   AppRoute.findFriends: '/feed/find',
   AppRoute.friendProfile: '/feed/u/sainty',
@@ -178,6 +180,7 @@ void main() {
             AppRoute.feed => find.byType(FeedScreen),
             AppRoute.findFriends => find.byType(FindFriendsScreen),
             AppRoute.blockedPeople => find.byType(BlockedPeopleScreen),
+            AppRoute.sharedPhotos => find.byType(SharedPhotosScreen),
             AppRoute.friendProfile => find.byType(FriendProfileScreen),
             AppRoute.community => find.byType(CommunityScreen),
             _ => stubFor(route),

@@ -100,4 +100,24 @@ void main() {
     final rows = await db.select(db.sharedPhotos).get();
     expect(rows.map((r) => r.id), ['p2']);
   });
+
+  test('a removal asked for again meanwhile stays queued', () async {
+    final day = LocalDate.parse('2026-12-09');
+    Future<void> stop(int minute) => db.sharedPhotosDao.stopSharing(
+      userId: 'u1',
+      habitId: 'h1',
+      date: day,
+      now: at(minute),
+    );
+    await stop(1);
+    final first = (await db.sharedPhotosDao.removals('u1')).single;
+    await stop(2);
+
+    await db.sharedPhotosDao.markRemoved(first);
+    final second = (await db.sharedPhotosDao.removals('u1')).single;
+    expect(second.createdAt, at(2));
+
+    await db.sharedPhotosDao.markRemoved(second);
+    expect(await db.sharedPhotosDao.hasPending('u1'), isFalse);
+  });
 }

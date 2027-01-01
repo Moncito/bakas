@@ -152,6 +152,9 @@ void main() {
       id: () => 's3',
     );
 
+    await db.sharedPhotosDao.stopSharing(userId: 'u1', habitId: 'gone');
+    await db.sharedPhotosDao.stopSharing(userId: 'u2', habitId: 'other');
+
     final data = await db.accountDao.exportUser('u1');
     expect(data.shared.map((s) => s.id), ['s1', 's2']);
 
@@ -161,5 +164,7 @@ void main() {
     expect(photos, unorderedEquals(['photos/a.jpg', 'photos/b.jpg']));
     final left = await db.select(db.sharedPhotos).get();
     expect([for (final s in left) s.id], ['s3']);
+    expect(await db.sharedPhotosDao.removals('u1'), isEmpty);
+    expect(await db.sharedPhotosDao.removals('u2'), hasLength(1));
   });
 }

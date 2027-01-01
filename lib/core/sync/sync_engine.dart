@@ -101,6 +101,8 @@ class SyncEngine {
 
   Future<SyncOutcome> sync() async {
     try {
+      // First, so nothing else can hold up what the user took back.
+      final removed = await _removeSharedPhotos();
       await _pushProfile();
       // Habits first: check-ins point at them on both sides.
       await _pushHabits();
@@ -123,7 +125,7 @@ class SyncEngine {
         ),
       );
       await _pullProfile();
-      return SyncOutcome.synced;
+      return removed ? SyncOutcome.synced : SyncOutcome.failed;
     } on Object catch (error) {
       if (isOfflineError(error)) return SyncOutcome.offline;
       debugPrint('Sync failed: $error');
@@ -171,6 +173,44 @@ class SyncEngine {
         chunk.map((c) => (c.id, c.updatedAt)),
       );
     }
+  }
+
+  /// Takes the photos the user stopped sharing off the server now. Never
+  /// throws; what fails stays queued for the next run.
+  Future<SyncOutcome> removeSharedPhotos() async {
+    try {
+      return await _removeSharedPhotos()
+          ? SyncOutcome.synced
+          : SyncOutcome.failed;
+    } on Object catch (error) {
+      if (isOfflineError(error)) return SyncOutcome.offline;
+      debugPrint('Removing shared photos failed: $error');
+      return SyncOutcome.failed;
+    }
+  }
+
+  /// Whether every queued removal is done; throws only when offline.
+  Future<bool> _removeSharedPhotos() async {
+    var done = true;
+    for (final removal in await db.sharedPhotosDao.removals(userId)) {
+      try {
+        await _removeOne(removal);
+      } on Object catch (error) {
+        if (isOfflineError(error)) rethrow;
+        done = false;
+        debugPrint('Removing a shared photo failed: $error');
+      }
+    }
+    return done;
+  }
+
+  Future<void> _removeOne(PhotoRemovalRow removal) async {
+    await remote.removeSharedPhotos(
+      userId: userId,
+      habitId: removal.habitId,
+      date: removal.date.isEmpty ? null : removal.date,
+    );
+    await db.sharedPhotosDao.markRemoved(removal);
   }
 
   /// Uploads the photos the user chose to share and posts them, once their
@@ -231,6 +271,12 @@ class SyncEngine {
     if (bytes == null) {
       await db.sharedPhotosDao.remove(shared.id);
       return _Upload.gone;
+    }
+    // Shared again after being taken back: the old one goes first.
+    for (final removal in await db.sharedPhotosDao.removals(userId)) {
+      if (removal.habitId == shared.habitId && removal.date == shared.date) {
+        await _removeOne(removal);
+      }
     }
     final objectPath = sharedPhotoObjectPath(
       userId: userId,

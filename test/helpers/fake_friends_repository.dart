@@ -17,10 +17,12 @@ class FakeFriendsRepository implements FriendsRepository {
     Map<String, SharedGrid> grids = const {},
     List<FeedPost> posts = const [],
     List<String> blockedIds = const [],
+    List<SharedPost> shared = const [],
     List<Community> communities = const [],
     Map<String, List<FeedPost>> communityPosts = const {},
   }) : communityList = [...communities],
        communityPosts = {...communityPosts},
+       shared = [...shared],
        people = [...people],
        following = {...following},
        grids = {...grids},
@@ -28,6 +30,9 @@ class FakeFriendsRepository implements FriendsRepository {
        blockedIds = [...blockedIds];
 
   final List<PublicProfile> people;
+
+  /// What the viewer shared, the latest first.
+  final List<SharedPost> shared;
 
   /// Every community, in order; `joined` says whether the viewer joined.
   final List<Community> communityList;
@@ -155,6 +160,12 @@ class FakeFriendsRepository implements FriendsRepository {
       posts: visible,
       followsAnyone: following.isNotEmpty || visible.isNotEmpty,
     );
+  }
+
+  @override
+  Future<List<SharedPost>> mySharedPhotos({required String viewerId}) async {
+    _check();
+    return [...shared];
   }
 
   @override

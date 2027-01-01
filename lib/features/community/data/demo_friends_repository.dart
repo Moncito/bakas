@@ -375,6 +375,11 @@ class DemoFriendsRepository implements FriendsRepository {
   ];
 
   @override
+  Future<List<SharedPost>> mySharedPhotos({
+    required String viewerId,
+  }) async => const [];
+
+  @override
   Future<List<Community>> communities({required String viewerId}) async => [
     for (final c in _communities) c.withJoined(on: _joined.contains(c.id)),
   ];

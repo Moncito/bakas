@@ -9,7 +9,7 @@ import 'package:flutter_riverpod/misc.dart' show StreamProviderFamily;
 // Hand-written: riverpod_generator can't reference Drift's generated types.
 
 /// Everything the signed-in user left on one day (keyed by `yyyy-MM-dd`),
-/// imported photos included, live.
+/// imported photos and what was shared included, live.
 final StreamProviderFamily<DayMemory, String> dayMemoryProvider = StreamProvider
     .autoDispose
     .family<DayMemory, String>((ref, iso) {
@@ -18,8 +18,16 @@ final StreamProviderFamily<DayMemory, String> dayMemoryProvider = StreamProvider
       final db = ref.watch(appDatabaseProvider);
       final date = LocalDate.parse(iso);
       return combineLatest2(
-        db.checkInsDao.watchDayWithHabits(user.userId, date),
-        db.importedPhotosDao.watchDay(user.userId, date),
-        (entries, imported) => DayMemory.from(entries, imported: imported),
+        combineLatest2(
+          db.checkInsDao.watchDayWithHabits(user.userId, date),
+          db.importedPhotosDao.watchDay(user.userId, date),
+          (entries, imported) => (entries: entries, imported: imported),
+        ),
+        db.sharedPhotosDao.watchDay(user.userId, date),
+        (day, shared) => DayMemory.from(
+          day.entries,
+          imported: day.imported,
+          shared: shared,
+        ),
       );
     });

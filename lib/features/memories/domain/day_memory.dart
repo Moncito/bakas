@@ -31,8 +31,23 @@ enum PartOfDay {
   };
 }
 
-/// A photo left on a day, with when it was left (local time).
-typedef DayPhoto = ({String path, DateTime time});
+/// Whether friends can see a photo of a day.
+enum PhotoShare {
+  /// Shared, waiting to upload.
+  waiting,
+
+  /// Shared and uploaded.
+  shared,
+}
+
+/// A photo left on a day, with when it was left (local time). One that is
+/// shared has its [PhotoShare] and the habit it was left for.
+typedef DayPhoto = ({
+  String path,
+  DateTime time,
+  PhotoShare? share,
+  String? habitId,
+});
 
 /// A note left on a day, with the habit it was left for.
 typedef DayNote = ({String text, String habitName});
@@ -71,11 +86,23 @@ class DayMemory {
   });
 
   /// Merges a day's check-ins (oldest first, each with its habit) and the
-  /// photos imported for it (oldest first).
+  /// photos imported for it (oldest first). [shared] holds what was shared
+  /// that day.
   factory DayMemory.from(
     List<(CheckInRow, HabitRow)> entries, {
     List<ImportedPhotoRow> imported = const [],
+    List<SharedPhotoRow> shared = const [],
   }) {
+    PhotoShare? shareOf(CheckInRow checkIn) {
+      for (final s in shared) {
+        // The same photo: one added later isn't what friends see.
+        if (s.habitId == checkIn.habitId && s.photoPath == checkIn.photoPath) {
+          return s.uploadedAt == null ? PhotoShare.waiting : PhotoShare.shared;
+        }
+      }
+      return null;
+    }
+
     final moods = <Mood>[];
     for (final (checkIn, _) in entries) {
       if (checkIn.mood case final mood? when !moods.contains(mood)) {
@@ -87,9 +114,19 @@ class DayMemory {
       photos: [
         for (final (checkIn, _) in entries)
           if (checkIn.photoPath case final path?)
-            (path: path, time: checkIn.createdAt.toLocal()),
+            (
+              path: path,
+              time: checkIn.createdAt.toLocal(),
+              share: shareOf(checkIn),
+              habitId: checkIn.habitId,
+            ),
         for (final photo in imported)
-          (path: photo.photoPath, time: parseTakenAt(photo.takenAt)),
+          (
+            path: photo.photoPath,
+            time: parseTakenAt(photo.takenAt),
+            share: null,
+            habitId: null,
+          ),
       ]..sort((a, b) => a.time.compareTo(b.time)),
       voices: [
         for (final (checkIn, habit) in entries)

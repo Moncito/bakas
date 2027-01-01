@@ -22,7 +22,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///   shared photos held back by low-data mode go then.
 ///
 /// Runs never overlap; a request during a run queues one more. Uploading
-/// one photo on its own ([uploadSharedPhoto]) takes turns with runs too.
+/// one photo ([uploadSharedPhoto]) or taking some back
+/// ([removeSharedPhotos]) on its own takes turns with runs too.
 class SyncController {
   SyncController({
     required SyncEngine engine,
@@ -94,6 +95,17 @@ class SyncController {
   Future<PhotoUpload> uploadSharedPhoto(String id, {bool force = false}) =>
       _serial(() => _engine.uploadSharedPhoto(id, force: force));
 
+  /// Takes the photos the user stopped sharing off the server now (after
+  /// any run in progress); tries again later by itself when that fails.
+  Future<SyncOutcome> removeSharedPhotos() async {
+    final outcome = await _serial(_engine.removeSharedPhotos);
+    if (outcome != SyncOutcome.synced && !_disposed) {
+      _retryTimer?.cancel();
+      _retryTimer = Timer(retryAfter, () => unawaited(syncNow()));
+    }
+    return outcome;
+  }
+
   void _scheduleAfterChange() {
     // Writes made by a pull also land here; they are never pending, so the
     // check below keeps them from starting another run.
@@ -129,7 +141,10 @@ class SyncController {
     return outcome;
   }
 
+  bool _disposed = false;
+
   void dispose() {
+    _disposed = true;
     _debounceTimer?.cancel();
     _retryTimer?.cancel();
     unawaited(_changes?.cancel());

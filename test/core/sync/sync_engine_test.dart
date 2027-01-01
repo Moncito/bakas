@@ -728,6 +728,189 @@ void main() {
       expect(await phoneA.sharedPhotosDao.pending(_user), isEmpty);
     });
 
+    group('taken back', () {
+      final path = RegExp('.*_2026-12-09.jpg');
+
+      test('the post and the photo leave the server', () async {
+        final habit = await addHabit(phoneA);
+        await checkInWithPhoto(phoneA, habit);
+        await sync(phoneA);
+        expect(server.uploads.keys.single, matches(path));
+
+        expect(
+          await phoneA.sharedPhotosDao.stopSharing(
+            userId: _user,
+            habitId: habit,
+            date: _day,
+          ),
+          isTrue,
+        );
+        expect(await sync(phoneA), SyncOutcome.synced);
+
+        expect(server.posts, isEmpty);
+        expect(server.uploads, isEmpty);
+        // The check-in and its private photo stay.
+        expect(server.checkIns.values.single['deleted_at'], isNull);
+        final row = await phoneA.select(phoneA.checkIns).getSingle();
+        expect(row.photoPath, 'photos/a.jpg');
+        expect(row.deletedAt, isNull);
+
+        // Once is enough.
+        await sync(phoneA);
+        expect(server.removals, hasLength(1));
+      });
+
+      test('offline: kept for the next run', () async {
+        final habit = await addHabit(phoneA);
+        await checkInWithPhoto(phoneA, habit);
+        await sync(phoneA);
+        await phoneA.sharedPhotosDao.stopSharing(
+          userId: _user,
+          habitId: habit,
+          date: _day,
+        );
+        server.failWith = const SocketException('x');
+        expect(
+          await engineFor(phoneA).removeSharedPhotos(),
+          SyncOutcome.offline,
+        );
+        expect(await phoneA.sharedPhotosDao.hasPending(_user), isTrue);
+
+        server.failWith = null;
+        expect(
+          await engineFor(phoneA).removeSharedPhotos(),
+          SyncOutcome.synced,
+        );
+        expect(server.uploads, isEmpty);
+        expect(await phoneA.sharedPhotosDao.hasPending(_user), isFalse);
+      });
+
+      test('a refused removal is retried and holds nothing else up', () async {
+        final habit = await addHabit(phoneA);
+        await checkInWithPhoto(phoneA, habit);
+        await sync(phoneA);
+        await phoneA.sharedPhotosDao.stopSharing(
+          userId: _user,
+          habitId: habit,
+          date: _day,
+        );
+        await addHabit(phoneA, name: 'Read', minute: 2);
+        server.removeFailWith = Exception('boom');
+
+        expect(await sync(phoneA), SyncOutcome.failed);
+        expect(server.habits, hasLength(2));
+        expect(server.uploads, hasLength(1));
+
+        server.removeFailWith = null;
+        expect(await sync(phoneA), SyncOutcome.synced);
+        expect(server.uploads, isEmpty);
+      });
+
+      test('a waiting photo never goes up', () async {
+        final habit = await addHabit(phoneA);
+        await checkInWithPhoto(phoneA, habit);
+        expect(
+          await phoneA.sharedPhotosDao.stopSharing(
+            userId: _user,
+            habitId: habit,
+            date: _day,
+          ),
+          isFalse,
+        );
+
+        await sync(phoneA);
+
+        expect(server.uploadCalls, 0);
+        expect(server.posts, isEmpty);
+      });
+
+      test('undone and checked in again: the old photo stays gone', () async {
+        final habit = await addHabit(phoneA);
+        await checkInWithPhoto(phoneA, habit);
+        await sync(phoneA);
+        await phoneA.checkInsDao.undoCheckIn(
+          habitId: habit,
+          date: _day,
+          now: at(5),
+        );
+        // Before any sync: the server never hears of the undo.
+        await phoneA.checkInsDao.checkIn(
+          habitId: habit,
+          userId: _user,
+          date: _day,
+          now: at(6),
+        );
+
+        expect(await sync(phoneA), SyncOutcome.synced);
+
+        expect(server.checkIns.values.single['deleted_at'], isNull);
+        expect(server.posts, isEmpty);
+        expect(server.uploads, isEmpty);
+      });
+
+      test('undone on a phone that did not share it', () async {
+        final habit = await addHabit(phoneA);
+        await checkInWithPhoto(phoneA, habit);
+        await sync(phoneA);
+        await sync(phoneB);
+        await phoneB.checkInsDao.undoCheckIn(
+          habitId: habit,
+          date: _day,
+          now: at(5),
+        );
+
+        await sync(phoneB);
+
+        expect(server.posts, isEmpty);
+        expect(server.uploads, isEmpty);
+      });
+
+      test('shared again: a new post with the new photo', () async {
+        final habit = await addHabit(phoneA);
+        final first = await checkInWithPhoto(phoneA, habit);
+        await sync(phoneA);
+        await phoneA.sharedPhotosDao.stopSharing(
+          userId: _user,
+          habitId: habit,
+          date: _day,
+        );
+        final second = await checkInWithPhoto(
+          phoneA,
+          habit,
+          photo: 'photos/b.jpg',
+          minute: 7,
+        );
+        expect(second, isNot(first));
+
+        // Even uploaded on its own, the old one goes first.
+        expect(
+          await engineFor(phoneA).uploadSharedPhoto(second),
+          PhotoUpload.uploaded,
+        );
+
+        expect(server.posts.keys, [second]);
+        expect(server.uploads, hasLength(1));
+        await sync(phoneA);
+        expect(server.posts.keys, [second]);
+        expect(server.uploads, hasLength(1));
+      });
+
+      test('a deleted habit takes all its photos along', () async {
+        final habit = await addHabit(phoneA);
+        final other = await addHabit(phoneA, name: 'Read', minute: 1);
+        await checkInWithPhoto(phoneA, habit);
+        await checkInWithPhoto(phoneA, other, photo: 'photos/b.jpg');
+        await sync(phoneA);
+
+        await phoneA.habitsDao.deleteHabitAndCheckIns(habit, now: at(9));
+        expect(await sync(phoneA), SyncOutcome.synced);
+
+        expect(server.removals, [(habit, null)]);
+        expect(server.posts.values.single['habit_id'], other);
+        expect(server.uploads.keys.single, contains(other));
+      });
+    });
+
     group('low-data mode (Wi-Fi gate)', () {
       var gateOpen = true;
       setUp(() => gateOpen = true);

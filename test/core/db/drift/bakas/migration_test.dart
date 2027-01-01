@@ -10,6 +10,7 @@ import 'generated/schema_v10.dart' as v10;
 import 'generated/schema_v11.dart' as v11;
 import 'generated/schema_v12.dart' as v12;
 import 'generated/schema_v13.dart' as v13;
+import 'generated/schema_v14.dart' as v14;
 import 'generated/schema_v2.dart' as v2;
 import 'generated/schema_v3.dart' as v3;
 import 'generated/schema_v4.dart' as v4;
@@ -559,6 +560,37 @@ void main() {
         expect(c.placeName, isNull);
         expect(c.placeAt, isNull);
         expect(c.weatherCode, isNull);
+      },
+    );
+  });
+
+  // v13 → v14 adds the removal outbox: what was shared stays shared.
+  test('migration from v13 to v14 keeps shared photos', () async {
+    await verifier.testWithDataIntegrity(
+      oldVersion: 13,
+      newVersion: 14,
+      createOld: v13.DatabaseAtV13.new,
+      createNew: v14.DatabaseAtV14.new,
+      openTestedDatabase: AppDatabase.new,
+      createItems: (batch, oldDb) {
+        batch.insert(
+          oldDb.sharedPhotos,
+          const v13.SharedPhotosData(
+            id: 's1',
+            userId: 'u1',
+            habitId: 'h1',
+            date: '2026-12-18',
+            photoPath: 'photos/a.jpg',
+            createdAt: '2026-12-18T07:00:00.000Z',
+            communityIds: '',
+            uploadedAt: '2026-12-18T07:01:00.000Z',
+          ),
+        );
+      },
+      validateItems: (newDb) async {
+        final s = (await newDb.select(newDb.sharedPhotos).get()).single;
+        expect(s.uploadedAt, '2026-12-18T07:01:00.000Z');
+        expect(await newDb.select(newDb.photoRemovals).get(), isEmpty);
       },
     );
   });

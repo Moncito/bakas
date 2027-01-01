@@ -92,6 +92,35 @@ void main() {
     ]);
   });
 
+  test('sharedPostsFromRemote shows every post, even a nameless one', () {
+    final shared = sharedPostsFromRemote(
+      posts: [
+        {
+          'id': 'p1',
+          'habit_id': 'h1',
+          'checked_date': '2026-12-05',
+          'photo_path': 'u1/h1_2026-12-05.jpg',
+        },
+        {
+          'id': 'p2',
+          'habit_id': 'gone',
+          'checked_date': '2026-12-04',
+          'photo_path': 'u1/gone_2026-12-04.jpg',
+        },
+      ],
+      habits: [
+        {'id': 'h1', 'name': 'Run'},
+      ],
+      photoUrls: {'u1/h1_2026-12-05.jpg': 'https://x/1'},
+    );
+
+    expect([for (final s in shared) s.habitName], ['Run', '']);
+    expect([for (final s in shared) s.photoUrl], ['https://x/1', null]);
+    expect(shared.first.date, LocalDate.parse('2026-12-05'));
+    // By post: a day shared again never shows the old picture.
+    expect(shared.first.photoKey, isNot(shared.last.photoKey));
+  });
+
   group('feedFromRemote', () {
     Map<String, dynamic> post(
       String id, {
