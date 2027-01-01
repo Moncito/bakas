@@ -7,27 +7,29 @@ permalink: /terms/
 
 _Effective: [FILL IN: date of publishing]_
 
-These terms are the agreement between you and [FILL IN: your name or business
-name] ("we") for using Bakas. By making an account, you agree to them.
+These terms are the agreement between you and Black Saint ("we") for using Bakas. By making an account, you agree to them.
 
 ## Your account
 
 - You need an email address to sign in. Keep access to it: it's how you sign in.
 - Pick a username that isn't offensive and doesn't pretend to be someone else.
   We may change or remove usernames that break this.
-- You must be at least [FILL IN: 13] years old to use Bakas.
+- You must be at least 13 years old to use Bakas.
 
 ## Your content
 
 Your habits, check-ins, notes, moods and photos are yours. We only use the
 parts we store (see the [Privacy Policy](../privacy/)) to run Bakas for you.
-Notes, photos and moods stay on your phone, so if you lose your phone without
-exporting them, we can't bring them back.
+When you share a photo, you let us show it to the people you shared it with.
+Notes, moods and photos you didn't share stay on your phone, so if you lose your
+phone without exporting them, we can't bring them back.
 
 ## Using Bakas fairly
 
 Don't break the law with Bakas, don't try to get into other people's accounts,
-and don't overload or attack the service. We may suspend accounts that do.
+and don't overload or attack the service. Follow the community guidelines in the
+app (You › Settings › Community guidelines) in what you share. We may remove
+shared photos and suspend accounts that don't.
 
 ## Bakas as it is
 
@@ -53,4 +55,4 @@ These terms are governed by the laws of the Republic of the Philippines.
 
 ## Contact
 
-[FILL IN: contact email]
+moncitoglenn03@gmail.com

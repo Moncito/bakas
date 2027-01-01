@@ -9,3 +9,4 @@ Build habits. Keep the days. Every day you show up becomes a day you can step ba
 
 - [Privacy Policy](privacy/)
 - [Terms](terms/)
+- [Delete your account](delete-account/)

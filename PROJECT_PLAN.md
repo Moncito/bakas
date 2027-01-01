@@ -466,7 +466,9 @@ Each task needs acceptance criteria written as Given / When / Then before coding
 - [ ] Daily reminder + nightly "How was today?" (local notifications)
 - [ ] Analytics events + retention funnel (§6.4), Sentry
 - [ ] Performance pass on budget Android; accessibility pass (text scale, screen reader labels, reduce motion)
-- [ ] Play Console internal testing + TestFlight → closed beta
+- [ ] Play Console internal testing + TestFlight → closed beta — steps in `docs/BETA.md`.
+  Decided Jan 2027: testers use a new `bakas-prod` set up by Sainty; phone backups (Google,
+  iCloud) leave Bakas out, so private memories really never leave the phone
 
 ### M5 — v1.1 Social & richness
 - [ ] Follow / unfollow, public profile `/@username`

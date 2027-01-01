@@ -100,6 +100,11 @@ One-time dashboard setup for email sign-in with a 6-digit code:
 
 The app never connects to the production project during development.
 
+## Beta builds
+
+`tool/build_beta.sh android|ios <build number>` — accounts, keys and steps are in
+[`docs/BETA.md`](docs/BETA.md).
+
 ## Branches
 
 | Branch | Purpose | Merges into |
